@@ -32,6 +32,15 @@ async function listExamples(folder) {
   });
 }
 
+/**
+ * All codes of the examples by their paths, for a site where many small files take too long: see site_files.js.
+ * @returns {Promise<Record<string, string>>} the texts as a page gets them, without the mark of UTF-8
+ */
+export async function packCodes(root) {
+  const texts = await readTexts(join(root, "samples/expression2"));
+  return Object.fromEntries(texts.map(({ file, text }) => [file, text.replace(/^\uFEFF/, "")]));
+}
+
 /** E2 tests with what their "## SHOULD_..." header expects. */
 async function listTests(folder, folderPath) {
   const manifest = { tests: [], lua_tests: [], missing_header: [] };

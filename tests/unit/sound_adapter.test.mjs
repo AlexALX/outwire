@@ -174,6 +174,46 @@ test("Web Audio caches decoded samples and cancels notes stopped while loading",
   }
 });
 
+test("sounds that the code names are loaded before they are played, a missing one stops nothing", async (t) => {
+  const waiting = new Map(), previous = globalThis.AudioContext;
+  t.mock.method(globalThis, "fetch", (url) => new Promise((resolve) => waiting.set(decodeURI(url.split("/").pop()), resolve)));
+  let decoded = 0;
+  globalThis.AudioContext = class {
+    state = "suspended";
+    addEventListener() {}
+    async resume() {}
+    async decodeAudioData() { decoded += 1; return { duration: 1 }; }
+  };
+  t.after(() => {
+    if (previous === undefined) delete globalThis.AudioContext;
+    else globalThis.AudioContext = previous;
+  });
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const answer = (name, ok = true) => waiting.get(name)({ ok, status: ok ? 200 : 404, arrayBuffer: async () => new ArrayBuffer(8) });
+
+  const registry = createCoreRegistry({ sound: createBrowserSound() });
+  const names = Array.from({ length: 10 }, (_, index) => `n${index}.wav`);
+  await createChip(`#include "lib"
+# "comment.wav"
+Names = array("${names.join('", "')}", "n0.wav", "song.mp3", "last.wav")`, registry, {
+    loadInclude: async () => 'function string getSound() { return "inc.wav" }'
+  });
+  await settle();
+  assert.deepEqual([...waiting.keys()], names.slice(0, 8), "not all at once");
+
+  answer("n0.wav", false);
+  for (const name of names.slice(1, 8)) answer(name);
+  await settle();
+  assert.deepEqual([...waiting.keys()], [...names, "last.wav", "inc.wav"]);
+  for (const name of ["n8.wav", "n9.wav", "last.wav", "inc.wav"]) answer(name);
+  await settle();
+  assert.equal(decoded, 11);
+
+  await createChip('Name = "n1.wav"', registry);
+  await settle();
+  assert.equal(globalThis.fetch.mock.callCount(), 12, "a sound that is there is not loaded again");
+});
+
 test("Web Audio resumes pending notes after a user gesture", async () => {
   const previousAudioContext = globalThis.AudioContext;
   const previousFetch = globalThis.fetch;

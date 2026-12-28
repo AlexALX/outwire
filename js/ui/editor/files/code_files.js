@@ -6,8 +6,8 @@
 import { normalizeIncludeKey } from "../../../expression2/base/preprocessor.js";
 import { getTextSize, hashText, normalizeText } from "../../../libs/text_hash.js";
 import { getIncludes } from "../expression2/include_files.js";
+import { createSiteFiles } from "./site_files.js";
 
-const SITE_FOLDER = "./samples/expression2/";
 const NAME = /^[ \t]*@name[ \t]+(.+?)[ \t]*$/m; // as in scripts/manifests.mjs
 
 /**
@@ -31,19 +31,6 @@ const NAME = /^[ \t]*@name[ \t]+(.+?)[ \t]*$/m; // as in scripts/manifests.mjs
  * @property {(path: string) => Promise<void>} remove
  * @property {(listener: (path: string|null) => void) => void} watch the listener hears what other pages change, null: maybe everything
  */
-
-async function loadSiteFile(path) {
-  const res = await fetch(`${SITE_FOLDER}${path.split("/").map(encodeURIComponent).join("/")}`, { cache: "no-store" });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`Failed to load "${path}" (HTTP ${res.status})`);
-  return res.text();
-}
-
-async function loadSiteList() {
-  const res = await fetch(`${SITE_FOLDER}manifest.json`, { cache: "no-store" });
-  if (!res.ok) throw new Error(`Failed to load the list of files (HTTP ${res.status})`);
-  return res.json();
-}
 
 /** The game does not care about upper and lower case, but the server of the site does. */
 const getKey = (path) => path.toLowerCase();
@@ -101,7 +88,7 @@ export class CodeFiles {
    * @param {CodeStore} options.store
    * @param {{ loadFile: (path: string) => Promise<string|null>, loadList: () => Promise<object[]> }} [options.site] null: no such file
    */
-  constructor({ store, site = { loadFile: loadSiteFile, loadList: loadSiteList } }) {
+  constructor({ store, site = createSiteFiles() }) {
     this.#store = store;
     this.#site = site;
     this.#loading = this.#loadSaved();

@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { cp, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { defineConfig } from "vite";
-import { makeManifest, MANIFESTS } from "./scripts/manifests.mjs";
+import { makeManifest, MANIFESTS, packCodes } from "./scripts/manifests.mjs";
 
 const ROOT = import.meta.dirname;
 
@@ -16,12 +16,16 @@ const LICENSES = ["LICENSE", "licenses"];
 const VERSION = ["ver.txt", "CHANGELOG.md"];
 // The picture that messengers show for a link to the site: they need its whole address, so it has to keep its name
 const PREVIEW = "preview.png";
+// All E2 codes of samples/expression2/ in one file: a chip of ALX PC needs a hundred of them, one after another
+const CODES = "samples/expression2/codes.json";
 // Examples that are only for the development
 const SKIPPED = join(ROOT, "samples/expression2/test");
 
 function copyContent() {
   return {
     name: "copy-content",
+    // The pages ask for the file only if this is there, see js/ui/editor/files/site_files.js
+    transformIndexHtml: () => [{ tag: "meta", attrs: { name: "e2js-codes", content: `./${CODES}` }, injectTo: "head" }],
     async writeBundle({ dir }) {
       for (const folder of CONTENT) {
         if (existsSync(join(ROOT, folder))) {
@@ -41,6 +45,8 @@ function copyContent() {
         if (manifest) await writeFile(join(dir, path), JSON.stringify(manifest));
         else this.warn(`There is no folder ${dirname(path)}/, "npm run fetch" brings it. The site will be without it.`);
       }
+
+      await writeFile(join(dir, CODES), JSON.stringify(await packCodes(dir)));
 
       for (const item of [...LICENSES, ...VERSION, PREVIEW]) await cp(join(ROOT, item), join(dir, item), { recursive: true });
 

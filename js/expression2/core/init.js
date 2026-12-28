@@ -129,7 +129,8 @@ function convertListResults(registry) {
  * themselves, what they need of it comes from js/platform/:
  * @param {object} [options]
  * @param {object} [options.sound] plays sounds: play, stop, fadeOut, setVolume, setPitch, emit,
- *   stopEmitted and setMasterVolume, all of them optional. Without it there is no sound.
+ *   stopEmitted, setMasterVolume and preload, which gets the paths of sounds that a chip may play, all of
+ *   them optional. Without it there is no sound.
  * @param {{ read: Function, write: Function, list: Function }} [options.files] read(path) gives a text, bytes
  *   or null, write(path, text, append), list(folder) gives the paths of all files below a folder, which is "" or
  *   ends with "/"; read and list may be async. Without it files are only kept in memory.

@@ -2,6 +2,12 @@
 // Sounds of chips in the browser, played with Web Audio or, if it is not there, with <audio>.
 
 const LONG_SOUND_S = 30; // music: decoded it takes 10 MB for each minute, so it is not kept
+const PRELOADS_AT_ONCE = 8;
+
+/** Does the user pay for what is loaded? Not all browsers tell it. */
+function isCostly({ connection } = globalThis.navigator ?? {}) {
+  return Boolean(connection?.saveData) || connection?.type === "cellular";
+}
 
 /** @returns {{ url: string, ownPath: string }} where the site has a sound, and what it is called in UserFiles */
 function resolveSound(path) {
@@ -307,8 +313,8 @@ export function createBrowserSound(options = {}) {
     }
   };
 
-  const fetchSound = async (url) => {
-    const response = await globalThis.fetch(url);
+  const fetchSound = async (url, priority = "auto") => {
+    const response = await globalThis.fetch(url, { priority });
     if (!response.ok) throw new Error(`HTTP ${response.status} while loading "${url}"`);
     return response.arrayBuffer();
   };
@@ -319,8 +325,8 @@ export function createBrowserSound(options = {}) {
     return bytes.slice().buffer; // the decoder takes it away
   };
 
-  const loadAsset = (path, context) => {
-    if (userFiles && !userFiles.isReady) return userFiles.ready.then(() => loadAsset(path, context));
+  const loadAsset = (path, context, priority) => {
+    if (userFiles && !userFiles.isReady) return userFiles.ready.then(() => loadAsset(path, context, priority));
     const { url, ownPath } = resolveSound(path);
     const own = userFiles?.find(ownPath);
     const key = own ? `${ownPath.toLowerCase()} ${own.updatedAt}` : url;
@@ -330,7 +336,7 @@ export function createBrowserSound(options = {}) {
     const forget = () => {
       if (decodedAssets.get(key) === request) decodedAssets.delete(key);
     };
-    const request = (own ? readOwnSound(ownPath) : fetchSound(url)).then(async (data) => {
+    const request = (own ? readOwnSound(ownPath) : fetchSound(url, priority)).then(async (data) => {
       const loopMeta = parseWavLoopMetadata(data.slice(0));
       const buffer = await context.decodeAudioData(data);
       if (buffer.duration > LONG_SOUND_S) forget();
@@ -340,6 +346,23 @@ export function createBrowserSound(options = {}) {
     decodedAssets.set(key, request);
     request.catch(forget);
     return request;
+  };
+
+  const waitingPreloads = new Set();
+  let preloadCount = 0; // of those that are loading
+
+  // A sound that is played meanwhile does not wait for the others, see loadAsset()
+  const continuePreload = (context) => {
+    for (const path of waitingPreloads) {
+      if (preloadCount >= PRELOADS_AT_ONCE) return;
+      waitingPreloads.delete(path);
+      preloadCount += 1;
+      // Scripts also name sounds of the game that the site does not have. If one is played, it says so
+      Promise.resolve().then(() => loadAsset(path, context, "low")).catch(() => {}).finally(() => {
+        preloadCount -= 1;
+        continuePreload(context);
+      });
+    }
   };
 
   const trackPlayback = (playback) => {
@@ -568,6 +591,15 @@ export function createBrowserSound(options = {}) {
   document?.addEventListener?.("keydown", retryPendingPlayback, true);
 
   return {
+    /** Loads sounds before they are played, in the background. @param {string[]} paths */
+    preload(paths) {
+      if (!paths.length || isCostly() || typeof globalThis.fetch !== "function") return;
+      const context = getAudioContext();
+      if (!context) return;
+      for (const path of paths) waitingPreloads.add(path);
+      continuePreload(context);
+    },
+
     setMasterVolume(volume) {
       masterVolume = clamp(volume, 0, 1);
       for (const sounds of activeByEntity.values()) {

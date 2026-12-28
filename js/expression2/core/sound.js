@@ -35,9 +35,20 @@ function pushSoundLog(state, msg) {
   if (Array.isArray(logs)) logs.push(msg);
 }
 
+const SOUND_NAME = /"([^"\n]+\.wav)"/gi;
+
+/** Short sounds that the code of a chip has the whole names of, those that it puts together are not known. */
+function findSounds({ source, includeSources }) {
+  const found = new Set();
+  for (const code of [source.buffer, ...Object.values(includeSources)]) {
+    for (const [, name] of code.matchAll(SOUND_NAME)) found.add(name);
+  }
+  return [...found];
+}
+
 /** `adapter` plays the sounds, see createCoreRegistry(). */
 export function registerSoundLib(registry, { sound: adapter = null } = {}) {
-  const { clock, convars } = registry.world;
+  const { __e2: e2, world: { clock, convars } } = registry;
   const defineLimit = (name, value, options) => {
     convars.define(name, value, options);
     return () => convars.getNumber(name);
@@ -50,6 +61,9 @@ export function registerSoundLib(registry, { sound: adapter = null } = {}) {
   convars.onChange((name, value) => {
     if (name === "volume") adapter?.setMasterVolume?.(value);
   });
+
+  // The game has its sounds on the disk, here they come from the site: too late for the first notes of a song
+  if (adapter?.preload) e2.registerCallback("construct", ({ chip }) => adapter.preload(findSounds(chip.program)));
 
   // chipId -> { sounds, count, burst, lastRefill, stopTimers, fadeTimers }
   const chipStates = new Map();
