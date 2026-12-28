@@ -1,0 +1,8 @@
+## SHOULD_PASS:EXECUTE
+
+dsJoinGroup("group")
+assert(dsGetGroups():count() == 1)
+assert(dsGetGroups()[1, string] == "group")
+
+dsLeaveGroup("group")
+assert(dsGetGroups():count() == 0)

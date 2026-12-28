@@ -1,0 +1,161 @@
+/* css/editor_page.css */
+/* The editor page with the editor. The toolbar, the panel at the left, menus, tabs and the status line are in page.css.
+   js/ui/editor/page/page_frame.js keeps in data-... of the body what is shown */
+
+/* Toolbar */
+
+.toolbar-brand .icon {
+  color: var(--kind-e2);
+}
+
+/* The code */
+
+.code-body .editor-tabs {
+  height: calc(var(--segment-height) + 15px); /* as high as the tabs of the output beside it */
+}
+
+/* Below the tabs: the name of the chip and where its code is from */
+.code-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  height: var(--segment-height);
+  padding: 0 14px;
+  overflow: hidden;
+  background: var(--e2-background);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+@media (max-height: 520px) {
+  .code-header {
+    display: none;
+  }
+}
+
+.code-header :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.code-header strong {
+  flex: none; /* the path behind it gives up its room */
+  max-width: 70%;
+  font-weight: 600;
+}
+
+.code-header small {
+  flex: 0 1 auto;
+  color: var(--muted);
+}
+
+/* The file is a changed one of the site: opens the window that compares both */
+.code-state {
+  flex: none;
+  padding: 2px 9px;
+  color: var(--mark);
+  background: color-mix(in srgb, var(--mark) 12%, transparent);
+  border: 0;
+  border-radius: 9px;
+  font-size: var(--text-tiny);
+}
+
+.code-state:hover {
+  background: color-mix(in srgb, var(--mark) 24%, transparent);
+}
+
+.code-state:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.code-body {
+  flex: 1;
+  min-height: 0;
+}
+
+body[data-code-text="m"] .e2-editor { font-size: 15px; }
+body[data-code-text="l"] .e2-editor { font-size: 17px; }
+
+/* Console, chat and more */
+
+.output-pane .output-tabs {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (max-width: 1250px) {
+  .output-pane .output-tabs {
+    gap: 2px;
+  }
+
+  .output-pane .output-tab {
+    padding: 5px 7px;
+  }
+}
+
+.output-pane:not([data-tab="console"], [data-tab="chat"]) #clearBtn {
+  display: none;
+}
+
+.output-data {
+  display: block;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  color: var(--e2-operator);
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  font: var(--text-small)/1.45 var(--font-mono);
+  white-space: pre;
+}
+
+/* 100 lines each, see js/ui/editor/page/json_view.js. The browser leaves out those that cannot be seen, and cuts off what is wider
+   than they are: some letters are wider than a column */
+.output-data > div {
+  width: max-content;
+  min-width: max(100%, var(--columns) * 1ch);
+  content-visibility: auto;
+  contain-intrinsic-width: 0;
+  contain-intrinsic-height: auto 145em;
+}
+
+/* The colors of JavaScript, see editor.css */
+.output-data .tok-key { color: var(--e2-variable); }
+.output-data .tok-string { color: var(--e2-string); }
+.output-data .tok-number { color: var(--e2-number); }
+.output-data .tok-constant { color: var(--e2-constant); }
+
+/* Lines of the console */
+
+.log-meta {
+  color: var(--muted);
+}
+
+.convar-console-line summary {
+  cursor: pointer;
+}
+
+.status-line-info > * {
+  flex: none;
+}
+
+/* The text of the error only gets the room that the others leave */
+.status-line-info > .is-error {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-line .is-warning {
+  color: var(--status-warn);
+}
+
+.status-line .is-warning:hover {
+  background: rgba(240, 240, 160, 0.14);
+}

@@ -1,0 +1,155 @@
+{
+  "info": {
+    "name": "USB Mono Sound Card",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_plug_2",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":0,"y":36},
+        "name": "USB Plug",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "usb",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_value_3",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":40,"y":206},
+        "name": "Name",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "guessType": false,
+        "values": [{"name":"Name","type":"s","value":"USB Mono Sound Card"}],
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_4",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":330,"y":40},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/USB_Device.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_5",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":680,"y":60},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/SPU.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_socket_6",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":1040,"y":110},
+        "name": "Audio",
+        "cardView": "minimal",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "audio"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_plug_2.A->gmod_wire_expression2_4.InA",
+      "fromId": "gmod_wire_plug_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_plug_2.Wirelink->gmod_wire_expression2_4.UsbBoard",
+      "fromId": "gmod_wire_plug_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "UsbBoard"
+    },
+    {
+      "id": "gmod_wire_value_3.Name->gmod_wire_expression2_4.USB_NAME",
+      "fromId": "gmod_wire_value_3",
+      "fromPort": "Name",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "USB_NAME"
+    },
+    {
+      "id": "gmod_wire_expression2_5.EntID->gmod_wire_expression2_4.ContID",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "ContID"
+    },
+    {
+      "id": "gmod_wire_expression2_4.A->gmod_wire_expression2_5.InA",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_expression2_4.Board->gmod_wire_expression2_5.Board",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "Board",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "Board"
+    },
+    {
+      "id": "gmod_wire_socket_6.D->gmod_wire_expression2_5.SpeakerSocketD",
+      "fromId": "gmod_wire_socket_6",
+      "fromPort": "D",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "SpeakerSocketD"
+    },
+    {
+      "id": "gmod_wire_expression2_5.EntID->gmod_wire_socket_6.D",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_6",
+      "toPort": "D"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1240,
+      "height": 290,
+      "name": "USB Mono Sound Card",
+      "color": "#2b5f96",
+      "look": "plain",
+      "wires": "curves"
+    }
+  ]
+}

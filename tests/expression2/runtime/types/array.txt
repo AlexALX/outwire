@@ -1,0 +1,30 @@
+## SHOULD_PASS:EXECUTE
+
+# remove() shifts the elements after it
+local Items = array(10, "remove", 40)
+assert(Items:remove(2) == 1)
+assert(Items:count() == 2)
+assert(Items[1, number] == 10)
+assert(Items[2, number] == 40)
+assert(!Items:exists(3))
+
+# unset() does not
+Items = array(10, 20)
+assert(Items:unset(1) == 1)
+assert(!Items:exists(1))
+assert(Items[2, number] == 20)
+
+# Functions read arrays from index 1
+local Letters = array("a", "b", "c")
+assert(Letters:concat() == "abc")
+assert(Letters:concat(",") == "a,b,c")
+assert(Letters:concat("/", 2) == "b/c")
+assert(Letters:concat("/", 1, 2) == "a/b")
+
+local Inverted = invert(array("a", "b"))
+assert(Inverted:count() == 2)
+assert(Inverted["a", number] == 1)
+assert(Inverted["b", number] == 2)
+
+# Entities in the text of an array look like in Lua
+assert(array(world(), noentity()):toString() == "array(Entity [0][worldspawn], [NULL Entity])")

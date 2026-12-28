@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "Speaker",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "prop_physics_2",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":330,"y":80},
+        "name": "Speaker",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "model": "",
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      }
+    },
+    {
+      "id": "gmod_wire_gate_3",
+      "className": "gmod_wire_gate",
+      "node": {
+        "position": {"x":640,"y":46},
+        "name": "Entity ID",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "action": "entity_entid"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_4",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":46},
+        "name": "Audio Cord",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "audio"
+      }
+    },
+    {
+      "id": "gmod_wire_plug_5",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":-420,"y":69},
+        "cardView": "minimal",
+        "side": "left"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "audio"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "prop_physics_2.Entity->gmod_wire_gate_3.A",
+      "fromId": "prop_physics_2",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_gate_3",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_gate_3.Out->gmod_wire_socket_4.D",
+      "fromId": "gmod_wire_gate_3",
+      "fromPort": "Out",
+      "toId": "gmod_wire_socket_4",
+      "toPort": "D"
+    }
+  ],
+  "constraints": [
+    {
+      "type": "Rope",
+      "entities": [
+        "gmod_wire_plug_5",
+        "gmod_wire_socket_4"
+      ],
+      "color": "",
+      "length": 7100
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 940,
+      "height": 190,
+      "name": "Speaker",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves"
+    }
+  ]
+}

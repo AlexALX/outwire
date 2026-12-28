@@ -1,0 +1,58 @@
+## SHOULD_PASS:EXECUTE
+
+# Every one begins at 0 and ends at 1
+
+let Names = array("Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circ", "Back", "Elastic", "Bounce")
+let Directions = array("In", "Out", "InOut")
+
+foreach (_:number, Name:string = Names) {
+  foreach (_:number, Direction:string = Directions) {
+    let Ease = "ease" + Direction + Name
+    assert(abs(Ease(0)[number]) < 0.00001, Ease)
+    assert(abs(Ease(1)[number] - 1) < 0.00001, Ease)
+  }
+}
+
+# Those of both sides are half the way in the middle
+
+foreach (_:number, Name:string = Names) {
+  let Ease = "easeInOut" + Name
+  assert(abs(Ease(0.5)[number] - 0.5) < 0.00001, Ease)
+}
+
+# The way in between
+
+function near(Value:number, Expected:number) {
+  assert(abs(Value - Expected) < 0.00001, Value + " is not " + Expected)
+}
+
+near(easeInSine(0.5), 0.292893)
+near(easeOutSine(0.5), 0.707107)
+near(easeInOutSine(0.25), 0.146447)
+
+near(easeInQuad(0.5), 0.25)
+near(easeOutQuad(0.5), 0.75)
+near(easeInOutQuad(0.25), 0.125)
+near(easeInOutQuad(0.75), 0.875)
+
+near(easeInCubic(0.5), 0.125)
+near(easeOutQuart(0.5), 0.9375)
+near(easeInOutQuint(0.25), 0.015625)
+
+near(easeInExpo(0.5), 0.03125)
+near(easeOutExpo(0.5), 0.96875)
+near(easeInOutExpo(0.25), 0.015625)
+
+near(easeInCirc(0.6), 0.2)
+near(easeOutCirc(0.4), 0.8)
+near(easeInOutCirc(0.3), 0.1)
+
+near(easeInBack(0.5), -0.0876975)
+near(easeOutBack(0.5), 1.0876975)
+
+near(easeInElastic(0.5), -0.015625)
+near(easeOutElastic(0.5), 1.015625)
+
+near(easeInBounce(0.5), 0.234375)
+near(easeOutBounce(0.5), 0.765625)
+near(easeInOutBounce(0.25), 0.1171875)

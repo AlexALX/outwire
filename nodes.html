@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'" />
+  <title>E2 Nodes - Outwire</title>
+  <meta name="description" content="Build circuits of Wiremod chips, screens, gates and drives in the browser, or boot ALX PC, a computer made of Expression 2 chips." />
+  <meta property="og:title" content="E2 Nodes - Outwire" />
+  <meta property="og:description" content="Build circuits of Wiremod chips, screens, gates and drives in the browser, or boot ALX PC, a computer made of Expression 2 chips." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://alexalx.github.io/outwire/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./css/expression2/e2_editor.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/editor.css" />
+  <link rel="stylesheet" href="./css/window.css" />
+  <link rel="stylesheet" href="./css/dialogs.css" />
+  <link rel="stylesheet" href="./css/expression2/e2_editor_completion.css" />
+  <link rel="stylesheet" href="./css/expression2/e2_editor_helper.css" />
+  <link rel="stylesheet" href="./css/nodes.css" />
+  <link rel="stylesheet" href="./css/page.css" />
+  <link rel="stylesheet" href="./css/nodes_page.css" />
+  <link rel="stylesheet" href="./css/windows.css" />
+</head>
+<body>
+  <!-- Only seen if the script of the page, which removes it, does not load -->
+  <div id="load-note" class="load-note" role="alert">
+    <strong>The scripts of this page have not loaded.</strong>
+    Browsers block them if the page is opened as a file. You can start a local server in the folder of the
+    project with <code>npm run serve</code> or <code>node serve.js</code> (needs Node.js 24 or newer).
+  </div>
+  <div class="nodes-app page is-loading">
+    <header class="toolbar">
+      <div class="toolbar-group">
+        <button id="toggleLibraryBtn" class="toolbar-square" type="button" data-hint="Library and nodes" data-hint-key="L" aria-label="Library and nodes"><i data-icon="panel"></i></button>
+      </div>
+      <div class="toolbar-group toolbar-brand"><button type="button" data-about data-hint="About this page and the project" aria-label="E2 Nodes: about this page" aria-haspopup="dialog"><i data-icon="logo"></i><b>E2 Nodes</b></button></div>
+      <div class="toolbar-group">
+        <button id="addComponentBtn" class="toolbar-main" type="button" data-hint="Add a component or find a node" data-hint-key="Tab"><i data-icon="plus"></i>Add<kbd>Tab</kbd></button>
+      </div>
+      <div class="toolbar-group">
+        <button id="toggleSimBtn" class="toolbar-run" type="button"></button>
+        <button id="playerInputBtn" type="button" data-overflow="5" aria-pressed="false" aria-label="Player input"><i data-icon="gamepad"></i><span class="toolbar-label">Player input</span></button>
+      </div>
+      <div class="toolbar-group">
+        <button id="sceneBtn" type="button" data-overflow="6" data-hint="Only the screens, buttons and cards of the scene" data-hint-key="S" aria-label="Scene"><i data-icon="scene"></i><span class="toolbar-label">Scene</span><small data-scene-count></small></button>
+        <button id="arrangeSceneBtn" type="button" data-hint="Move, resize and remove what is in the scene&#10;Ctrl + click or a frame drawn with Ctrl selects several, the arrow keys move them, Delete takes them out of the scene&#10;A panel takes along what lies on it, Shift + Delete removes that too&#10;A double click on a label or a panel changes it, on everything else it is a usual click" aria-label="Arrange the scene" hidden><i data-icon="edit"></i><span class="toolbar-label">Arrange</span></button>
+        <button id="addToSceneBtn" type="button" data-hint="Add nodes, labels and panels to the scene" aria-label="Add nodes, labels and panels to the scene" hidden><i data-icon="plus"></i><span class="toolbar-label">Add</span></button>
+        <button id="undoSceneBtn" type="button" data-overflow="0" aria-label="Undo" hidden><i data-icon="back"></i><span class="toolbar-label">Undo</span></button>
+        <button id="redoSceneBtn" type="button" data-overflow="0" aria-label="Redo" hidden><i data-icon="forward"></i><span class="toolbar-label">Redo</span></button>
+      </div>
+      <div class="toolbar-space"></div>
+      <div class="toolbar-group">
+        <label class="toolbar-volume" data-overflow="4" data-hint="Master volume">
+          <i data-icon="volume"></i>
+          <input id="masterVolumeSlider" type="range" min="0" max="1" step="0.01" value="1" aria-label="Master sound volume" />
+        </label>
+        <button id="toggleChatBtn" type="button" data-hint="Chat and console" data-hint-key="`" aria-label="Chat and console"><i data-icon="chat"></i><span class="toolbar-label">Chat</span></button>
+      </div>
+      <div class="toolbar-group">
+        <button id="blueprintsBtn" type="button" data-overflow="3" data-hint="Saved circuits, parts and files" aria-label="Blueprints"><i data-icon="open"></i><span class="toolbar-label">Blueprints</span></button>
+        <button id="saveCircuitBtn" type="button" data-overflow="2" data-hint="Save the circuit in the browser or to a file" data-hint-key="Ctrl+S" aria-label="Save the circuit"><i data-icon="save"></i><span class="toolbar-label">Save</span></button>
+        <button id="userFilesBtn" type="button" data-overflow="1" data-hint="Files and sounds for chips, kept in this browser" aria-label="Files and sounds for chips"><i data-icon="folder"></i><span class="toolbar-label">Data</span></button>
+        <button id="keptDupeBtn" class="toolbar-dupe" type="button" data-hint="The circuit was made of this AdvDupe2 file, and can become one again with your changes" hidden><i data-icon="package"></i><span class="toolbar-label"></span></button>
+      </div>
+      <div class="toolbar-group">
+        <button id="viewMenuBtn" type="button" data-hint="What the page shows" aria-label="View"><i data-icon="view"></i><span class="toolbar-label">View</span></button>
+        <a href="./editor.html" target="_blank" data-overflow="1" data-hint="E2 code editor" aria-label="E2 code editor"><i data-icon="code"></i><span class="toolbar-label">Editor</span></a>
+      </div>
+    </header>
+
+    <div class="nodes-workspace">
+      <div id="rete" class="rete-canvas"></div>
+
+      <!-- Lies on the canvas, so that nothing there moves when it slides out -->
+      <aside id="library" class="library" aria-label="Library and nodes">
+        <div class="segments" role="group" aria-label="What the list shows">
+          <button type="button" data-library-tab="components">Library</button>
+          <button type="button" data-library-tab="nodes">In circuit <small data-node-count></small></button>
+        </div>
+        <label class="search-field">
+          <i data-icon="search"></i>
+          <input type="text" placeholder="Search" aria-label="Search" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="side-list"></div>
+      </aside>
+
+      <div id="canvasTools" class="canvas-tools">
+        <div id="canvasMap" class="canvas-map"><canvas></canvas><i></i></div>
+        <div class="canvas-zoom">
+          <button class="touch-only" type="button" data-tool="undo" aria-label="Undo"><i data-icon="back"></i></button>
+          <button class="touch-only" type="button" data-tool="redo" aria-label="Redo"><i data-icon="forward"></i></button>
+          <button class="touch-only" type="button" data-tool="select" aria-label="Select several nodes"><i data-icon="select"></i></button>
+          <button type="button" data-zoom="out" data-hint="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+          <button type="button" data-zoom="reset" data-hint="Back to 100 %">100%</button>
+          <button type="button" data-zoom="in" data-hint="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+          <button type="button" data-zoom="fit" data-hint="Show everything" data-hint-key="F" aria-label="Show everything"><i data-icon="fit"></i></button>
+          <!-- Below the picture, or it would be pressed instead of a place on the map -->
+          <button id="toggleMapBtn" type="button" data-hint="Map" data-hint-key="M" aria-label="Map"><i data-icon="map"></i><i data-icon="close"></i></button>
+        </div>
+      </div>
+
+      <!-- A narrow page has no room beside the canvas: the inspector is closed there and opened by this button -->
+      <div id="selectionBar" class="canvas-selection" hidden>
+        <button type="button"></button>
+        <button type="button" aria-label="Menu"><i data-icon="more"></i></button>
+      </div>
+      <div class="inspector-bar">
+        <strong>Settings</strong>
+        <button id="closeInspectorBtn" class="output-btn" type="button" aria-label="Close the settings"><i data-icon="close"></i></button>
+      </div>
+      <aside id="inspector" class="inspector">
+        <div class="inspector-empty">
+          <h3>Nothing selected</h3>
+          <p>Click a node to see its settings.</p>
+          <dl class="touch-help">
+            <dt>Tap</dt><dd>Select a node</dd>
+            <dt>One finger</dt><dd>Move the canvas, or a selected node by its title</dd>
+            <dt>Two fingers</dt><dd>Zoom</dd>
+            <dt>Long press</dt><dd>Menu, also of a wire</dd>
+            <dt>From an output</dt><dd>Draw a wire to an input</dd>
+            <dt><i data-icon="select"></i></dt><dd>Select several with taps and frames</dd>
+          </dl>
+          <dl class="key-help">
+            <dt><kbd>Tab</kbd></dt><dd>Add a component</dd>
+            <dt><kbd>Ctrl</kbd> + drag</dt><dd>Select with a frame</dd>
+            <dt><kbd>Ctrl</kbd> + click</dt><dd>Select several</dd>
+            <dt><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd></dt><dd data-hint="With Shift faster, with Ctrl in small steps">Move the selected ones</dd>
+            <dt><kbd>Ctrl</kbd><kbd>D</kbd></dt><dd>Duplicate</dd>
+            <dt><kbd>Delete</kbd></dt><dd>Delete, of a board only itself</dd>
+            <dt><kbd>Shift</kbd><kbd>Delete</kbd></dt><dd>A board with all that is on it</dd>
+            <dt><kbd>Ctrl</kbd><kbd>S</kbd></dt><dd>Save the circuit</dd>
+            <dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt><dd>Undo</dd>
+            <dt><kbd>Ctrl</kbd><kbd>Y</kbd></dt><dd>Redo</dd>
+            <dt><kbd>F</kbd></dt><dd>Show everything</dd>
+            <dt><kbd>L</kbd></dt><dd>Library and nodes</dd>
+            <dt><kbd>M</kbd></dt><dd>Map</dd>
+            <dt><kbd>I</kbd></dt><dd>This panel</dd>
+            <dt><kbd>S</kbd></dt><dd>Scene</dd>
+            <dt><kbd>`</kbd></dt><dd>Chat and console</dd>
+            <dt>Right click</dt><dd>Menu</dd>
+          </dl>
+        </div>
+      </aside>
+      <div id="inspectorGrip" class="pane-grip" data-hint="Pull to change the width&#10;Double click: the usual one"></div>
+
+      <!-- Lies on the canvas and on all of its panels, but the chat stays -->
+      <section id="scene" class="scene" aria-label="Scene" hidden></section>
+
+      <section id="nodesChatDrawer" class="nodes-chat-drawer" hidden>
+        <div class="output-header">
+          <div class="output-tabs" role="tablist" aria-label="Chat and console">
+            <button type="button" class="output-tab" data-output-tab="chat" role="tab" aria-selected="true">Chat</button>
+            <button type="button" class="output-tab" data-output-tab="console" role="tab" aria-selected="false">Console</button>
+          </div>
+          <button id="clearOutputBtn" class="output-btn" type="button" data-hint="Clear all of it" aria-label="Clear all of it"><i data-icon="trash"></i></button>
+          <button id="copyOutputBtn" class="output-btn output-copy" type="button" data-hint="Copy all of it" aria-label="Copy all of it"><i data-icon="copy"></i><i data-icon="check"></i></button>
+          <button id="dockChatBtn" class="output-btn" type="button" aria-label="Dock the chat or make it a window"></button>
+          <button id="foldChatBtn" class="output-btn" type="button" data-hint="Fold or unfold" aria-label="Fold or unfold the chat"><i data-icon="down"></i></button>
+          <button id="closeNodesOutputBtn" class="output-btn" type="button" data-hint="Close" data-hint-key="`" aria-label="Close the chat"><i data-icon="close"></i></button>
+        </div>
+        <div class="output-body">
+          <div id="nodesChatPanel" class="output-view"></div>
+          <div id="nodesConsolePanel" class="output-view console-panel" role="tabpanel" hidden>
+            <div id="nodesConsoleOutput" class="convar-console-log">
+              <div id="nodesConsoleLog" class="convar-console-messages"></div>
+            </div>
+            <form id="nodesConsoleCommandForm" class="convar-console-form">
+              <label for="nodesConsoleCommandInput">&gt;</label>
+              <input id="nodesConsoleCommandInput" type="text" autocomplete="off" spellcheck="false" aria-label="Console command" />
+              <button type="submit">Submit</button>
+            </form>
+          </div>
+        </div>
+        <div id="chatGrip" class="chat-grip" data-hint="Pull to change the height"></div>
+      </section>
+    </div>
+
+    <footer id="statusLine" class="status-line"></footer>
+  </div>
+
+  <script type="module" src="./js/ui/nodes_page.js"></script>
+</body>
+</html>

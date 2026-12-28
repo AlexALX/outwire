@@ -1,0 +1,146 @@
+{
+  "info": {
+    "name": "Image Accelerator",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_expression2_2",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":340,"y":48},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/jpg_reader/alxos.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":340,"y":216},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/gif_reader/alxos.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_4",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":740,"y":132},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/png_reader/alxos.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_5",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1220,"y":106},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/ImageAccelerator.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_plug_6",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":0,"y":46},
+        "name": "PCI Plug",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "pci",
+        "wirelinkOutput": true
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_plug_6.A->gmod_wire_expression2_5.InA",
+      "fromId": "gmod_wire_plug_6",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_plug_6.Wirelink->gmod_wire_expression2_5.Board",
+      "fromId": "gmod_wire_plug_6",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "Board"
+    },
+    {
+      "id": "gmod_wire_expression2_2.WL->gmod_wire_expression2_5.JPGReader",
+      "fromId": "gmod_wire_expression2_2",
+      "fromPort": "WL",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "JPGReader"
+    },
+    {
+      "id": "gmod_wire_expression2_5.DS->gmod_wire_expression2_2.DS",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "DS",
+      "toId": "gmod_wire_expression2_2",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_expression2_3.WL->gmod_wire_expression2_5.GIFReader",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "WL",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "GIFReader"
+    },
+    {
+      "id": "gmod_wire_expression2_5.DS->gmod_wire_expression2_3.DS",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "DS",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_expression2_4.WL->gmod_wire_expression2_5.PNGReader",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "WL",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "PNGReader"
+    },
+    {
+      "id": "gmod_wire_expression2_5.DS->gmod_wire_expression2_4.DS",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "DS",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "DS"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 2000,
+      "height": 404,
+      "name": "Image Accelerator",
+      "color": "#7a5a2f",
+      "look": "pcb",
+      "wires": "traces"
+    }
+  ]
+}

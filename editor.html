@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'" />
+  <title>E2 Editor - Outwire</title>
+  <meta name="description" content="Write and run Expression 2, the language of Wiremod chips in Garry's Mod, right in the browser." />
+  <meta property="og:title" content="E2 Editor - Outwire" />
+  <meta property="og:description" content="Write and run Expression 2, the language of Wiremod chips in Garry's Mod, right in the browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://alexalx.github.io/outwire/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./css/expression2/e2_editor.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/editor.css" />
+  <link rel="stylesheet" href="./css/window.css" />
+  <link rel="stylesheet" href="./css/dialogs.css" />
+  <link rel="stylesheet" href="./css/expression2/e2_editor_completion.css" />
+  <link rel="stylesheet" href="./css/expression2/e2_editor_helper.css" />
+  <link rel="stylesheet" href="./css/page.css" />
+  <link rel="stylesheet" href="./css/editor_page.css" />
+</head>
+<body>
+<!-- Only seen if the script of the page, which removes it, does not load -->
+<div id="load-note" class="load-note" role="alert">
+  <strong>The scripts of this page have not loaded.</strong>
+  Browsers block them if the page is opened as a file. You can start a local server in the folder of the
+  project with <code>npm run serve</code> or <code>node serve.js</code> (needs Node.js 24 or newer).
+</div>
+<div class="app page is-loading">
+  <header class="toolbar">
+    <div class="toolbar-group">
+      <button id="toggleLibraryBtn" class="toolbar-square" type="button" data-hint="Files" data-hint-key="L" aria-label="Files"><i data-icon="panel"></i></button>
+    </div>
+    <div class="toolbar-group toolbar-brand"><button type="button" data-about data-hint="About this page and the project" aria-label="E2 Editor: about this page" aria-haspopup="dialog"><i data-icon="chip"></i><b>E2 Editor</b></button></div>
+    <div class="toolbar-group">
+      <button id="runBtn" class="toolbar-go" type="button" data-hint="Compile the code and start it" data-hint-key="Ctrl+Enter"><i data-icon="play"></i>Run<kbd>Ctrl+Enter</kbd></button>
+      <button id="stopBtn" class="toolbar-stop" type="button" data-hint="Stop the chip" aria-label="Stop" disabled><i data-icon="stop"></i><span class="toolbar-label">Stop</span></button>
+      <button id="playerInputBtn" type="button" data-overflow="6" aria-pressed="false" aria-label="Player input"><i data-icon="gamepad"></i><span class="toolbar-label">Player input</span></button>
+    </div>
+    <div class="toolbar-space"></div>
+    <div class="toolbar-group">
+      <label class="toolbar-volume" data-overflow="5" data-hint="Master volume">
+        <i data-icon="volume"></i>
+        <input id="masterVolumeSlider" type="range" min="0" max="1" step="0.01" value="1" aria-label="Master sound volume" />
+      </label>
+      <button id="toggleOutputBtn" type="button" data-hint="Console, chat and more" data-hint-key="`" aria-label="Console, chat and more"><i data-icon="console"></i><span class="toolbar-label">Output</span></button>
+    </div>
+    <div class="toolbar-group">
+      <button id="saveBtn" type="button" data-overflow="7" data-hint="Save the file in this browser" data-hint-key="Ctrl+S" aria-label="Save"><i data-icon="disk"></i><span class="toolbar-label">Save</span></button>
+      <button id="saveAsBtn" type="button" data-overflow="2" data-hint="Save under another path" data-hint-key="Ctrl+Shift+S" aria-label="Save as"><i data-icon="saveAs"></i><span class="toolbar-label">Save as</span></button>
+      <button id="importBtn" type="button" data-overflow="4" data-hint="Open a .txt file, or codes from a .zip or an AdvDupe2 file. 100% local: your files are not uploaded to any server" aria-label="Import"><i data-icon="open"></i><span class="toolbar-label">Import</span></button>
+      <button id="exportBtn" type="button" data-overflow="3" data-hint="Save this file, the opened tabs or all files on your disk" aria-label="Export"><i data-icon="save"></i><span class="toolbar-label">Export</span></button>
+      <button id="keptDupeBtn" class="toolbar-dupe" type="button" data-hint="This AdvDupe2 file is kept, to export it with the codes that you change" hidden><i data-icon="package"></i><span class="toolbar-label"></span></button>
+      <input type="file" id="importFile" accept=".txt,.e2,.zip" hidden />
+    </div>
+    <div class="toolbar-group">
+      <button id="userFilesBtn" type="button" data-overflow="0" data-hint="Files and sounds for chips, kept in this browser" aria-label="Files and sounds for chips"><i data-icon="folder"></i><span class="toolbar-label">Data</span></button>
+      <button id="helperBtn" type="button" data-overflow="8" data-hint="All functions of E2, with descriptions" data-hint-key="F1" aria-label="E2 Helper"><i data-icon="book"></i><span class="toolbar-label">Helper</span></button>
+      <button id="viewMenuBtn" type="button" data-hint="What the page shows" aria-label="View"><i data-icon="view"></i><span class="toolbar-label">View</span></button>
+      <a href="./nodes.html" target="_blank" data-overflow="1" data-hint="Circuits with chips and other components" aria-label="Nodes"><i data-icon="logo"></i><span class="toolbar-label">Nodes</span></a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside id="library" class="library" aria-label="Files"></aside>
+
+    <main class="main-pane">
+      <div class="code-header">
+        <strong id="chipName"></strong>
+        <small id="chipSource"></small>
+        <button id="chipState" type="button" class="code-state" hidden></button>
+      </div>
+      <div class="code-body" id="codeEditor"></div>
+    </main>
+
+    <section id="output" class="side-pane output-pane" aria-label="Console, chat and more">
+      <div class="output-header">
+        <div class="output-tabs" role="tablist" aria-label="Output">
+          <button type="button" class="output-tab" data-output-tab="console" role="tab">Console</button>
+          <button type="button" class="output-tab" data-output-tab="chat" role="tab">Chat</button>
+          <button type="button" class="output-tab" data-output-tab="vars" role="tab">Variables</button>
+          <button type="button" class="output-tab" data-output-tab="tokens" role="tab">Tokens</button>
+          <button type="button" class="output-tab" data-output-tab="ast" role="tab">AST</button>
+        </div>
+        <button id="clearBtn" class="output-btn" type="button" data-hint="Clear all of it" aria-label="Clear all of it"><i data-icon="trash"></i></button>
+        <button id="copyOutputBtn" class="output-btn output-copy" type="button" data-hint="Copy all of it" aria-label="Copy all of it"><i data-icon="copy"></i><i data-icon="check"></i></button>
+        <button id="moveOutputBtn" class="output-btn move-pane" type="button" data-hint="Beside or below the code" aria-label="Beside or below the code"><i data-icon="dock"></i><i data-icon="side"></i></button>
+        <button id="closeOutputBtn" class="output-btn" type="button" data-hint="Close" data-hint-key="`" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <div class="output-body">
+        <div class="output-view console-panel" data-output-view="console" role="tabpanel" aria-label="Console">
+          <div class="convar-console-log">
+            <div id="consoleLogOutput" class="convar-console-messages"></div>
+          </div>
+          <form id="consoleCommandForm" class="convar-console-form">
+            <label for="consoleCommandInput">&gt;</label>
+            <input id="consoleCommandInput" type="text" autocomplete="off" spellcheck="false" aria-label="Console command" />
+            <button type="submit">Submit</button>
+          </form>
+        </div>
+        <div id="chatView" class="output-view" data-output-view="chat" role="tabpanel" aria-label="Chat" hidden></div>
+        <pre id="varsView" class="output-view output-data" data-output-view="vars" role="tabpanel" aria-label="Variables" tabindex="0" hidden></pre>
+        <pre id="tokensView" class="output-view output-data" data-output-view="tokens" role="tabpanel" aria-label="Tokens" tabindex="0" hidden></pre>
+        <pre id="astView" class="output-view output-data" data-output-view="ast" role="tabpanel" aria-label="AST" tabindex="0" hidden></pre>
+      </div>
+      <div class="pane-grip" data-hint="Pull to change the size"></div>
+    </section>
+  </div>
+
+  <footer class="status-line">
+    <div id="statusInfo" class="status-line-info"></div>
+    <span id="cursorPos" class="status-line-tip">Ln 1, Col 1</span>
+  </footer>
+</div>
+
+<script type="module" src="./js/ui/editor_page.js"></script>
+</body>
+</html>

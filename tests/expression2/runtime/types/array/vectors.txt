@@ -1,0 +1,38 @@
+## SHOULD_PASS:EXECUTE
+
+# Vectors and angles that functions return can be kept in arrays and tables.
+# Those of ang():forward() and others are not exact in the game, so they are rounded.
+
+local R = array()
+R[1, vector] = toWorld(vec(1, 2, 3), ang(), vec(10, 20, 30), ang())
+R[2, vector] = ang():forward()
+R[3, vector] = hsv2rgb(vec(120, 1, 1))
+R[4, angle] = vec(0, 1, 0):toAngle()
+R[5, vector4] = vec4(vec2(1, 2), vec2(3, 4))
+
+assert(R[1, vector] == vec(11, 22, 33))
+assert(round(R[2, vector]) == vec(1, 0, 0))
+assert(R[3, vector] == vec(0, 255, 0))
+assert(round(R[4, angle]) == ang(0, 90, 0))
+assert(R[5, vector4] == vec4(1, 2, 3, 4))
+
+local T = table()
+T[1, vector] = toWorld(vec(1, 2, 3), ang(), vec(10, 20, 30), ang())
+T[2, vector] = ang():forward()
+T[3, vector] = hsv2rgb(vec(120, 1, 1))
+T[4, angle] = vec(0, 1, 0):toAngle()
+T[5, vector4] = vec4(vec2(1, 2), vec2(3, 4))
+
+assert(T[1, vector] == vec(11, 22, 33))
+assert(round(T[2, vector]) == vec(1, 0, 0))
+assert(T[3, vector] == vec(0, 255, 0))
+assert(round(T[4, angle]) == ang(0, 90, 0))
+assert(T[5, vector4] == vec4(1, 2, 3, 4))
+
+# The same when they are arguments
+assert(round(array(ang():forward())[1, vector]) == vec(1, 0, 0))
+assert(round(array(vec(0, 1, 0):toAngle())[1, angle]) == ang(0, 90, 0))
+assert(round(table("a" = ang():forward())["a", vector]) == vec(1, 0, 0))
+assert(round(table("a" = vec(0, 1, 0):toAngle())["a", angle]) == ang(0, 90, 0))
+
+assert(array(hsv2rgb(vec(120, 1, 1))):toString() == "array(vec(0,255,0))")

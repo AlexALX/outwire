@@ -1,0 +1,448 @@
+{
+  "info": {
+    "name": "Motherboard",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":960,"y":1422},
+        "name": "PCI-E 1",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "pcie"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_3",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":70,"y":102},
+        "name": "CPU",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "cpu"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_4",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":960,"y":2072},
+        "name": "PCI 2",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "pci"
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_5",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":540,"y":1456},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/BIOS_Chipset.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_dhdd_6",
+      "className": "gmod_wire_dhdd",
+      "node": {
+        "position": {"x":100,"y":1416},
+        "name": "ROM",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "wirelinkOutput": true
+      },
+      "dupeInfo": {
+        "ROM": true,
+        "DHDD": {"Memory":{},"AllowWrite":true}
+      }
+    },
+    {
+      "id": "prop_physics_7",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":100,"y":1606},
+        "name": "PC Speaker",
+        "board": "board_1"
+      },
+      "config": {
+        "model": "",
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      }
+    },
+    {
+      "id": "gmod_wire_value_8",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":100,"y":1786},
+        "name": "No Fan Sound",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "guessType": false,
+        "values": [{"name":"NoFanSound","type":"n","value":"1"}],
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_9",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":100,"y":1880},
+        "name": "Power LED",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#00ff00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_10",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":100,"y":1948},
+        "name": "HDD LED",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#ff0000",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_socket_11",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":960,"y":2512},
+        "name": "PCI 3",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "pci"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_12",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":2396,"y":1820},
+        "name": "Front Buttons",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "front_buttons"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_13",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":2976,"y":1840},
+        "name": "PS/2",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "ps2"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_14",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":960,"y":542},
+        "name": "PCI-E 0",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "pcie"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_15",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":960,"y":102},
+        "name": "PCI 0",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "pci"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_16",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":960,"y":982},
+        "name": "PCI 1",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "pci"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_dhdd_6.Wirelink->gmod_wire_expression2_5.ROM",
+      "fromId": "gmod_wire_dhdd_6",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "ROM"
+    },
+    {
+      "id": "prop_physics_7.Entity->gmod_wire_expression2_5.Speaker",
+      "fromId": "prop_physics_7",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "Speaker"
+    },
+    {
+      "id": "gmod_wire_value_8.NoFanSound->gmod_wire_expression2_5.NoFanSound",
+      "fromId": "gmod_wire_value_8",
+      "fromPort": "NoFanSound",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "NoFanSound"
+    },
+    {
+      "id": "gmod_wire_expression2_5.PowerInd->gmod_wire_indicator_9.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "PowerInd",
+      "toId": "gmod_wire_indicator_9",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_5.HDDInd->gmod_wire_indicator_10.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "HDDInd",
+      "toId": "gmod_wire_indicator_10",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_3.A->gmod_wire_expression2_5.CPU_SOCKET",
+      "fromId": "gmod_wire_socket_3",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "CPU_SOCKET"
+    },
+    {
+      "id": "gmod_wire_expression2_5.BIOS_ID->gmod_wire_socket_3.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "BIOS_ID",
+      "toId": "gmod_wire_socket_3",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_14.A->gmod_wire_expression2_5.PCIE_SOCKET0",
+      "fromId": "gmod_wire_socket_14",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "PCIE_SOCKET0"
+    },
+    {
+      "id": "gmod_wire_expression2_5.BIOS_ID->gmod_wire_socket_14.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "BIOS_ID",
+      "toId": "gmod_wire_socket_14",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_2.A->gmod_wire_expression2_5.PCIE_SOCKET1",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "PCIE_SOCKET1"
+    },
+    {
+      "id": "gmod_wire_expression2_5.BIOS_ID->gmod_wire_socket_2.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "BIOS_ID",
+      "toId": "gmod_wire_socket_2",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_15.A->gmod_wire_expression2_5.PCI_SOCKET0",
+      "fromId": "gmod_wire_socket_15",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "PCI_SOCKET0"
+    },
+    {
+      "id": "gmod_wire_expression2_5.BIOS_ID->gmod_wire_socket_15.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "BIOS_ID",
+      "toId": "gmod_wire_socket_15",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_16.A->gmod_wire_expression2_5.PCI_SOCKET1",
+      "fromId": "gmod_wire_socket_16",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "PCI_SOCKET1"
+    },
+    {
+      "id": "gmod_wire_expression2_5.BIOS_ID->gmod_wire_socket_16.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "BIOS_ID",
+      "toId": "gmod_wire_socket_16",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_4.A->gmod_wire_expression2_5.PCI_SOCKET2",
+      "fromId": "gmod_wire_socket_4",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "PCI_SOCKET2"
+    },
+    {
+      "id": "gmod_wire_expression2_5.BIOS_ID->gmod_wire_socket_4.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "BIOS_ID",
+      "toId": "gmod_wire_socket_4",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_11.A->gmod_wire_expression2_5.PCI_SOCKET3",
+      "fromId": "gmod_wire_socket_11",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "PCI_SOCKET3"
+    },
+    {
+      "id": "gmod_wire_expression2_5.BIOS_ID->gmod_wire_socket_11.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "BIOS_ID",
+      "toId": "gmod_wire_socket_11",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_13.A->gmod_wire_expression2_5.KeyboardSocket",
+      "fromId": "gmod_wire_socket_13",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "KeyboardSocket"
+    },
+    {
+      "id": "gmod_wire_expression2_5.BIOS_ID->gmod_wire_socket_13.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "BIOS_ID",
+      "toId": "gmod_wire_socket_13",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_12.H->gmod_wire_expression2_5.Power",
+      "fromId": "gmod_wire_socket_12",
+      "fromPort": "H",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "Power"
+    },
+    {
+      "id": "gmod_wire_socket_12.G->gmod_wire_expression2_5.Reset",
+      "fromId": "gmod_wire_socket_12",
+      "fromPort": "G",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "Reset"
+    },
+    {
+      "id": "gmod_wire_expression2_5.PowerInd->gmod_wire_socket_12.H",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "PowerInd",
+      "toId": "gmod_wire_socket_12",
+      "toPort": "H"
+    },
+    {
+      "id": "gmod_wire_expression2_5.HDDInd->gmod_wire_socket_12.G",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "HDDInd",
+      "toId": "gmod_wire_socket_12",
+      "toPort": "G"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 3226,
+      "height": 2906,
+      "name": "Motherboard",
+      "color": "#2f7a4d",
+      "look": "pcb",
+      "wires": "traces"
+    }
+  ]
+}

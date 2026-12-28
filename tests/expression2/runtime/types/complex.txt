@@ -1,0 +1,96 @@
+## SHOULD_PASS:EXECUTE
+
+function number near(A:complex, B:complex) { return abs(A - B) < 0.001 }
+function number near(A:number, B:number) { return abs(A - B) < 0.001 }
+
+local A = 3 + 4i
+local B = comp(1, -2)
+
+# There are several ways to write a number
+assert(A == comp(3, 4))
+assert(i() == 1i)
+assert(i(2.5) == 2.5i)
+assert(comp(3) == 3 + 0i)
+assert(comp() == comp(0, 0))
+assert(A != B)
+assert(A != comp(3))
+assert(A ? 1 : 0)
+assert(1i ? 1 : 0)
+assert(!comp())
+
+assert(-A == comp(-3, -4))
+assert(A + B == comp(4, 2))
+assert(A + 1 == comp(4, 4))
+assert(1 + A == comp(4, 4))
+assert(A - B == comp(2, 6))
+assert(A - 1 == comp(2, 4))
+assert(1 - A == comp(-2, -4))
+assert(A * B == comp(11, -2))
+assert(A * 2 == comp(6, 8))
+assert(2 * A == comp(6, 8))
+assert(1i * 1i == comp(-1))
+assert(near(A / B, comp(-1, 2)))
+assert(near(A / 2, comp(1.5, 2)))
+assert(near(25 / A, comp(3, -4)))
+assert(near(A ^ 2, A * A))
+assert(near(1i ^ 1i, comp(exp(-_PI / 2))))
+assert(near(_E * comp(1) ^ 1i, comp(_E)))
+
+assert(real(A) == 3)
+assert(imag(A) == 4)
+assert(conj(A) == comp(3, -4))
+assert(abs(A) == 5)
+assert(near(arg(1i), _PI / 2))
+assert(near(arg(-1i), -_PI / 2))
+assert(arg(comp()) == 0)
+assert(near(atan2(comp(-1, 0)), _PI))
+
+# Roots, powers and logarithms
+assert(near(exp(1i * _PI), comp(-1)))
+assert(near(log(comp(-1)), 1i * _PI))
+assert(near(exp(log(A)), A))
+assert(near(sqrt(A), comp(2, 1)))
+assert(csqrt(-4) == 2i)
+assert(csqrt(4) == comp(2))
+
+# Trigonometry
+assert(near(sin(A) ^ 2 + cos(A) ^ 2, comp(1)))
+assert(near(cosh(A) ^ 2 - sinh(A) ^ 2, comp(1)))
+assert(near(sin(1i), i(sinh(1))))
+assert(near(cos(1i), comp(cosh(1))))
+assert(near(tan(B), sin(B) / cos(B)))
+assert(near(cot(B) * tan(B), comp(1)))
+assert(near(sec(B) * cos(B), comp(1)))
+assert(near(csc(B) * sin(B), comp(1)))
+assert(near(tanh(B), sinh(B) / cosh(B)))
+assert(near(coth(B) * tanh(B), comp(1)))
+assert(near(sech(B) * cosh(B), comp(1)))
+assert(near(csch(B) * sinh(B), comp(1)))
+assert(near(sin(asin(comp(0.5))), comp(0.5)))
+assert(near(sin(asin(2i)), 2i))
+assert(near(cos(acos(A)), A))
+
+# The text has three digits after the point
+assert(toString(A) == "3+4i")
+assert(B:toString() == "1-2i")
+assert(comp(1.23456, 0):toString() == "1.235")
+assert((-0.5i):toString() == "-0.5i")
+assert(comp():toString() == "0")
+
+# Containers keep complex numbers
+local Array = array(A, "text")
+Array:pushComplex(B)
+assert(Array[1, complex] == A)
+assert(Array[2, complex] == comp())
+assert(Array:complex(3) == B)
+assert(Array:popComplex() == B)
+assert(Array:count() == 2)
+
+local Table = table("a" = A)
+Table["b", complex] = B
+assert(Table["a", complex] == A)
+assert(Table:removeComplex("b") == B)
+assert(Table["b", complex] == comp())
+foreach (Key:string, Value:complex = Table) {
+	assert(Key == "a" & Value == A)
+}

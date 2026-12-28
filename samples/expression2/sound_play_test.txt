@@ -1,0 +1,16 @@
+@name Browser soundPlay test
+@outputs Calls:number SoundPlaying:number
+@persist
+@trigger none
+
+if (first()) {
+    timer("browserSoundTest", 1000)
+}
+
+if (clk("browserSoundTest")) {
+    soundStop("browser-test")
+    soundPlay("browser-test", 0, "generaluser-gs/agogo.wav")
+    Calls++
+    SoundPlaying = soundPlaying("browser-test")
+    timer("browserSoundTest", 3000)
+}

@@ -1,0 +1,1922 @@
+/* css/windows.css */
+/* Windows of the nodes page, what they have beside the common look of dialogs.css */
+
+/* Code of a chip */
+
+.e2-modal {
+  width: min(1280px, calc(100vw - 24px));
+  height: min(800px, calc(100dvh - 24px));
+}
+
+.e2-modal .window-header {
+  padding-bottom: 8px;
+  border-bottom: 0;
+}
+
+.e2-modal-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 10px 16px;
+}
+
+.e2-modal-toolbar button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.e2-modal-space {
+  flex: 1;
+}
+
+/* The list of the editor page and the code, see page.css */
+.e2-modal-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+
+.e2-modal .library {
+  flex: none;
+}
+
+.e2-modal[data-library="false"] .library {
+  display: none;
+}
+
+.e2-modal .library button {
+  min-height: 0;
+}
+
+.e2-modal-editor {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Too narrow for both: the list lies on the code */
+@media (max-width: 960px) {
+  .e2-modal .library {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+.e2-modal .window-footer {
+  padding-block: 10px;
+}
+
+.e2-modal-cursor {
+  margin-right: 8px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Which file the chip runs, orange: it gets another one with the next upload */
+.e2-modal-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.e2-modal-main[hidden] {
+  display: none;
+}
+
+.e2-modal-main > span {
+  flex: none;
+}
+
+.window #e2ModalMain {
+  min-width: 0;
+  max-width: 320px;
+  padding: 0 10px;
+}
+
+#e2ModalMain span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#e2ModalMain .icon {
+  flex: none;
+}
+
+#e2ModalMain .icon:first-child {
+  color: var(--kind-e2);
+}
+
+/* There is nothing to choose from */
+.window #e2ModalMain:disabled {
+  background: none;
+  border-color: transparent;
+  opacity: 1;
+}
+
+#e2ModalMain:disabled .icon:last-child {
+  display: none;
+}
+
+.e2-modal-main[data-is-new="true"] > span,
+.e2-modal-main[data-is-new="true"] button {
+  color: var(--status-warn);
+}
+
+@media (max-width: 680px) {
+  .e2-modal-cursor,
+  .e2-modal-long,
+  .e2-modal-main[data-is-new="false"] > span {
+    display: none;
+  }
+}
+
+.e2-modal-toolbar [data-is-unsaved="true"]::after {
+  width: 7px;
+  height: 7px;
+  background: var(--status-warn);
+  border-radius: 50%;
+  content: "";
+}
+
+.node-menu.target-menu {
+  width: min(400px, calc(100vw - 16px));
+  max-height: min(440px, 70dvh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.window .node-menu button {
+  justify-content: flex-start;
+  min-height: var(--item-height);
+  color: var(--text);
+  background: none;
+  border-color: transparent;
+  font-size: var(--text-base);
+}
+
+.window .node-menu button:hover {
+  background: var(--accent-soft);
+}
+
+.target-menu span {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+.target-menu small {
+  flex: 1;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+.target-menu [aria-checked="false"] .icon {
+  visibility: hidden;
+}
+
+/* A small window with a text to copy, see js/ui/nodes/windows/text_popup.js */
+.text-popup {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 250px;
+  max-width: min(460px, calc(100vw - 16px));
+  max-height: min(420px, 60vh);
+  font-size: var(--text-base);
+}
+
+.text-popup header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 8px 12px;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+.text-popup header > div {
+  flex: 1;
+  min-width: 0;
+  margin: 0 8px 0 4px;
+  line-height: 1.35;
+}
+
+.text-popup :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text-popup strong {
+  font-weight: 600;
+}
+
+.text-popup small {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.text-popup button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  min-height: 0;
+  padding: 0 8px;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-small);
+}
+
+.text-popup button:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.text-popup pre {
+  flex: 1;
+  min-height: 0;
+  margin: 0 8px 8px;
+  padding: 8px 10px;
+  overflow: auto;
+  color: var(--e2-directive);
+  background: var(--field);
+  border-radius: 6px;
+  font: var(--text-small)/1.5 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable; /* or the longest line would get another one as soon as there is a scrollbar */
+  user-select: text;
+}
+
+/* The value of a port that was clicked, see js/ui/nodes/canvas/port_popups.js: above the canvas and its tools, below all panels */
+.port-popup {
+  z-index: 25;
+}
+
+.port-popup.is-held {
+  z-index: 26;
+}
+
+/* Warnings and errors of a chip. The status in the footer opens them */
+.e2-details {
+  min-width: min(420px, calc(100vw - 48px));
+  max-width: min(720px, calc(100vw - 48px));
+}
+
+/* The same colors as the status */
+.e2-details[data-tone="warn"] pre { color: var(--status-warn); }
+.e2-details[data-tone="error"] pre { color: var(--status-err); }
+
+/* The chip has other files than those here */
+.window #e2ModalDownload[data-is-other="true"] {
+  color: var(--status-warn);
+  background: rgba(240, 240, 160, 0.1);
+  border-color: var(--status-warn);
+}
+
+.window #e2ModalDownload[data-is-other="true"]:hover {
+  background: rgba(240, 240, 160, 0.2);
+}
+
+.window .e2-status-button {
+  justify-content: flex-start;
+  max-width: 100%;
+  min-height: 0;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  color: inherit;
+  background: none;
+  border-color: transparent;
+  font-size: inherit;
+  text-align: left;
+  white-space: normal;
+}
+
+/* Opens the whole text, beside the one that goes to its line */
+.window-message:has(.e2-status-button + .e2-status-button) {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.window .e2-status-button + .e2-status-button {
+  flex: none;
+}
+
+.window .e2-status-button:is(:hover, [aria-expanded="true"]) {
+  background: var(--raised);
+}
+
+.e2-status-button span {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+/* The whole value of a port or of a field */
+
+.value-modal {
+  width: min(900px, calc(100vw - 24px));
+}
+
+.value-text {
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  background: var(--field);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.window .value-text {
+  font-size: var(--text-base);
+}
+
+/* A disc for a drive in the scene */
+
+.disc-picker {
+  width: min(420px, calc(100vw - 24px));
+  height: min(600px, calc(100dvh - 24px));
+}
+
+.disc-picker .cd-library {
+  border: 0;
+}
+
+/* What is in an AdvDupe2 file, see js/ui/nodes/blueprints/dupe_modal.js */
+
+.dupe-modal {
+  width: min(520px, calc(100vw - 24px));
+  max-height: min(640px, calc(100dvh - 24px));
+}
+
+.dupe-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  overflow: auto;
+}
+
+.dupe-summary h3,
+.dupe-summary p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.dupe-summary h3 {
+  color: inherit;
+  font-weight: 600;
+}
+
+.dupe-summary ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dupe-summary li {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.dupe-props {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.dupe-props[hidden] {
+  display: none;
+}
+
+.dupe-props small {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+/* What has changed since an AdvDupe2 file was opened, before it becomes one again */
+
+.dupe-changes-modal {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+}
+
+.dupe-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  overflow: auto;
+}
+
+/* The whole body is scrolled, a list must not give way for that */
+.dupe-changes > * {
+  flex: none;
+}
+
+.dupe-changes p,
+.dupe-changes h3,
+.dupe-changes small,
+.dupe-changes summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.dupe-changes h3 {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* What nobody should be surprised by in the game, in the look of .inspector-extension */
+.dupe-changes .dupe-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--e2-typename) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--e2-typename) 45%, transparent);
+  border-radius: 8px;
+}
+
+.dupe-changes .dupe-warning h3 {
+  color: var(--e2-typename);
+  font-size: var(--text-base);
+}
+
+.dupe-changes .dupe-warning p {
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.dupe-changes .dupe-warning strong {
+  color: var(--e2-typename);
+}
+
+.dupe-changes section {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.dupe-changes .window-switch + .window-switch {
+  margin-top: 12px;
+}
+
+.dupe-changes summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dupe-changes details:not([open]) summary .icon {
+  transform: rotate(-90deg);
+}
+
+.dupe-changes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 152px;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.dupe-changes li {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+/* Saved circuits and parts */
+
+.blueprints-modal {
+  width: min(620px, calc(100vw - 24px));
+  height: min(640px, calc(100dvh - 24px));
+}
+
+.blueprints-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0 0;
+}
+
+.blueprints-body .segments {
+  flex: none;
+  margin: 0 16px;
+}
+
+.blueprints-body .local-note {
+  margin: 0 16px;
+}
+
+/* Not the accent color: with it the button looks as if it had the focus */
+.window .blueprints-file:enabled {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--status-ok) 20%, var(--panel));
+  color: color-mix(in srgb, var(--status-ok) 60%, white);
+}
+
+.window .blueprints-file:enabled:hover {
+  background: color-mix(in srgb, var(--status-ok) 30%, var(--panel));
+}
+
+.blueprints-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 8px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.blueprints-list h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  margin: 0;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.blueprints-list h3 span,
+.blueprints-item {
+  display: flex;
+}
+
+.blueprints-list p {
+  margin: 4px 8px;
+  color: var(--muted);
+}
+
+.blueprints-list button {
+  flex: none;
+  padding: 0 9px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
+
+.blueprints-list button:hover {
+  color: var(--text);
+}
+
+/* Above the same button of what is in the folder */
+.blueprints-list summary button {
+  align-self: stretch;
+  margin-right: 25px;
+}
+
+.blueprints-list .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.blueprints-item {
+  border-radius: 7px;
+}
+
+.blueprints-item:hover {
+  background: var(--raised);
+}
+
+.blueprints-item.is-active {
+  background: var(--pressed);
+}
+
+/* The one with the name */
+.blueprints-item > button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px;
+  color: var(--text);
+  text-align: left;
+  white-space: normal;
+}
+
+.blueprints-item > button:first-child .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.blueprints-item[data-kind] > button:first-child .icon {
+  color: var(--kind);
+}
+
+.blueprints-item > button:focus-visible {
+  outline-offset: -2px;
+}
+
+.blueprints-item > button[data-action="remove"]:hover {
+  color: var(--status-err);
+}
+
+.blueprints-item span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.blueprints-item small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+/* Saves a circuit or a part */
+
+.save-blueprint-modal {
+  width: min(500px, calc(100vw - 24px));
+}
+
+.save-blueprint-modal .window-form {
+  gap: 18px;
+}
+
+.save-blueprint-modal .segments {
+  flex: none;
+}
+
+.save-blueprint-modal .window-note {
+  margin-top: -8px;
+}
+
+.save-blueprint-modal [hidden] {
+  display: none;
+}
+
+.save-blueprint-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 10px;
+}
+
+/* Only for small screens, see the end of the file */
+.cd-tabs {
+  display: none;
+}
+
+/* Lists at the left of the disc and the drive window */
+
+.cd-library {
+  padding: 10px 8px;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+
+.cd-library h3 {
+  margin: 14px 0 4px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.cd-library h3:first-child {
+  margin-top: 2px;
+}
+
+/* Blank discs or those with data, always at the top of the list */
+.cd-disc-tabs {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin-bottom: 10px;
+  box-shadow: 0 0 0 10px var(--panel);
+}
+
+/* Buttons beside the title of a group, without making its line higher */
+.cd-library h3 span {
+  display: flex;
+  float: right;
+  margin: -5px -8px -5px 0;
+}
+
+.cd-library h3 button {
+  min-height: 0;
+  padding: 5px 8px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
+
+.cd-library h3 button:hover {
+  color: var(--text);
+  background: var(--raised);
+}
+
+.cd-library h3 button .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.cd-library p {
+  margin: 4px 8px;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.cd-library-item {
+  position: relative;
+  display: flex;
+  border-radius: 6px;
+}
+
+.cd-library-item:hover {
+  background: var(--raised);
+}
+
+.cd-library-item.is-active {
+  background: var(--pressed);
+}
+
+.cd-library-item button,
+.cd-library-item button:hover {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 8px;
+  text-align: left;
+  white-space: normal;
+  background: none;
+  border: 0;
+  font-size: var(--text-small);
+}
+
+.cd-library-item button:focus-visible {
+  outline-offset: -2px;
+}
+
+.cd-library-item svg:not(.icon) {
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.cd-library-item span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cd-library-item small {
+  color: var(--muted);
+  font-size: var(--text-tiny);
+}
+
+.cd-library-item button:is(.cd-library-rename, .cd-library-remove) {
+  flex: none;
+  color: var(--muted);
+}
+
+.cd-library-item .cd-library-remove:hover,
+.cd-part header .cd-part-remove:hover {
+  color: var(--status-err);
+}
+
+.cd-library-item .cd-library-rename:hover {
+  color: var(--text);
+}
+
+/* The list is narrow: with a mouse this button is in the place of the note, so that nothing moves */
+@media (hover: hover) {
+  .cd-library-item button.cd-library-rename {
+    position: absolute;
+    right: 30px;
+    top: 0;
+    bottom: 0;
+    opacity: 0;
+  }
+
+  .cd-library-item:is(:hover, :has(:focus-visible)) .cd-library-rename {
+    opacity: 1;
+  }
+
+  .cd-disc-list .cd-library-item:is(:hover, :has(:focus-visible)):has(.cd-library-rename) small {
+    visibility: hidden;
+  }
+}
+
+:is(.cd-library-rename, .cd-library-remove, .cd-part-remove) .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* A name and its field in one line */
+:is(.cd-form, .cd-part-fields) label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 170px);
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  margin-bottom: 7px;
+  color: var(--soft);
+  font-size: var(--text-small);
+}
+
+/* Disc window */
+
+.cd-disc-modal {
+  width: min(1040px, calc(100vw - 24px));
+  height: min(740px, calc(100dvh - 24px));
+}
+
+.cd-disc-body {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 230px minmax(0, 1.05fr) minmax(0, 1fr);
+}
+
+.cd-disc-picture {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 14px;
+  overflow: hidden;
+  background: var(--bg-deep);
+  container-type: size;
+}
+
+/* The whole disc, whatever is smaller: the width or the height */
+.cd-disc-picture canvas {
+  width: min(100cqw, 100cqh, 460px);
+  aspect-ratio: 1;
+}
+
+.cd-form {
+  padding: 14px 16px;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+
+.cd-form h3 {
+  margin: 16px 0 6px;
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.cd-form pre {
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--soft);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  background: var(--field);
+  border-radius: 6px;
+}
+
+.cd-form p {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.cd-form p:empty {
+  display: none;
+}
+
+/* Windows with the cells of a memory: a sector of a disc, a DHDD. As wide as the bytes and their text */
+
+.memory-modal {
+  width: min-content;
+  height: min(760px, calc(100dvh - 24px));
+}
+
+.memory-modal .window-header {
+  padding-bottom: 4px;
+  border-bottom: 0;
+}
+
+.memory-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px 16px 0;
+}
+
+.memory-bar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.memory-bar :is(input, select) {
+  width: 56px;
+}
+
+.memory-bar .memory-cell-field {
+  width: 88px;
+}
+
+.memory-modes {
+  margin-left: auto;
+}
+
+.window .segments button {
+  min-height: var(--segment-height);
+  padding: 0 10px;
+  font-size: var(--text-small);
+}
+
+.window .segments button:hover {
+  color: var(--text);
+}
+
+.memory-line {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 16px;
+}
+
+.memory-line > button {
+  flex: none;
+  min-height: var(--field-height);
+  padding: 0 11px;
+  font-size: var(--text-small);
+}
+
+/* Edit Mode has to be noticed at once, also whether it is on */
+.memory-line > button[data-action="edit"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.memory-line > button[data-action="edit"]:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.memory-line > button[data-action="edit"][aria-pressed="true"] {
+  background: var(--status-warn);
+  border-color: var(--status-warn);
+}
+
+/* There is always room for two lines, so that nothing moves when the text gets longer */
+.memory-info {
+  flex: 1;
+  align-content: center;
+  min-width: 0;
+  min-height: 2.5em;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.25;
+}
+
+.memory-place {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  margin: 0 16px 10px;
+  font-size: var(--text-small);
+}
+
+.memory-place output {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memory-place select {
+  flex: none;
+  width: 190px;
+}
+
+.memory-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+
+.memory-view {
+  flex: none;
+  box-sizing: border-box;
+  /* Addresses, bytes and text; the spaces around them and the scroll bar */
+  width: calc(74ch + 72px + 18px);
+  max-width: calc(100vw - 26px);
+  min-height: 0;
+  overflow: auto;
+  /* Rows come and go while it scrolls */
+  overflow-anchor: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: normal;
+  background: var(--bg-deep);
+}
+
+.memory-view:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.memory-dump {
+  display: grid;
+  grid-template-columns: max-content max-content 1fr;
+  column-gap: 24px;
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  line-height: 18px;
+  cursor: default;
+  user-select: none;
+}
+
+.memory-dump.is-raw {
+  grid-template-columns: max-content 1fr;
+}
+
+.memory-dump b {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* The background also covers the space between the columns */
+  margin-right: -24px;
+  padding: 4px 0;
+  color: var(--muted);
+  font-weight: 400;
+  white-space: pre;
+  background: var(--panel);
+}
+
+.memory-dump b:last-of-type {
+  margin-right: 0;
+  padding-right: 12px;
+}
+
+.memory-dump.is-raw b:last-of-type {
+  text-align: right;
+}
+
+.memory-dump > :is(b:first-child, .memory-address) {
+  padding-left: 12px;
+}
+
+.memory-address {
+  position: relative;
+  color: var(--muted);
+}
+
+.memory-dump pre {
+  margin: 0;
+  font: inherit;
+}
+
+.memory-dump [data-pane] {
+  position: relative;
+  justify-self: start;
+  isolation: isolate;
+  cursor: text;
+}
+
+.memory-dump [data-pane="raw"] {
+  justify-self: end;
+  margin-right: 12px;
+}
+
+.memory-rows {
+  position: absolute;
+  left: 0;
+}
+
+.memory-address .memory-rows {
+  left: 12px;
+}
+
+/* Soft lines between the cells of 4 bytes */
+.memory-dump [data-pane="hex"] .memory-rows {
+  --cell-line: linear-gradient(var(--border), var(--border));
+  background:
+    var(--cell-line) 12ch 0 / 1px 100% no-repeat,
+    var(--cell-line) 25ch 0 / 1px 100% no-repeat,
+    var(--cell-line) 38ch 0 / 1px 100% no-repeat;
+}
+
+.memory-dump [data-pane] i i {
+  position: absolute;
+  z-index: -1;
+}
+
+.memory-dump .is-hover i {
+  background: var(--accent-soft);
+}
+
+.memory-dump .is-selection i {
+  background: var(--accent-soft);
+}
+
+.memory-dump .is-selection.is-active i {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* Lines between two parts of the memory, e.g. sectors. They start under the line with the names. */
+.memory-parts {
+  position: absolute;
+  inset: 26px 0 auto;
+  pointer-events: none;
+}
+
+.memory-parts i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* The second digit of a byte is awaited */
+.memory-dump [data-pane="hex"] .is-half.is-active i {
+  clip-path: inset(0 0 0 50%);
+}
+
+.memory-dump .is-zero {
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.memory-dump .is-lossy {
+  color: var(--status-err);
+}
+
+/* Changed by the user, but not saved yet */
+.memory-dump .is-changed {
+  color: var(--status-err);
+  background: color-mix(in srgb, var(--status-err) 22%, transparent);
+}
+
+/* The cell under the cursor: its place and its value, each in a line of its own */
+.memory-cell {
+  flex: 1;
+  align-content: center;
+  min-width: 0;
+  min-height: 2.6em;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.memory-cell.is-message {
+  white-space: normal;
+}
+
+.memory-cell.is-error {
+  color: var(--status-err);
+}
+
+.memory-map {
+  position: relative;
+  flex: none;
+  width: 84px;
+}
+
+.memory-map canvas {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  touch-action: none;
+}
+
+.memory-edit {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.memory-edit label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: var(--text-small);
+}
+
+.memory-edit input {
+  width: 130px;
+}
+
+.memory-edit p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.memory-modal .window-footer {
+  padding-block: 10px;
+}
+
+/* Drive window */
+
+.cd-drive-modal {
+  width: min(1280px, calc(100vw - 24px));
+  height: min(940px, calc(100dvh - 24px));
+}
+
+.cd-drive-modal .window-title {
+  flex: none;
+}
+
+.window-header .cd-drive-name {
+  flex: 0 1 320px;
+  margin-right: auto;
+  font: var(--text-base) var(--font-ui);
+}
+
+.cd-drive-body {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: clamp(150px, 18vw, 220px) minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+/* The types of discs are under the name of a drive */
+.cd-drive-body .cd-library-item button[aria-pressed] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+}
+
+.cd-drive-body .cd-library-item span {
+  flex: none;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.cd-drive-body .cd-library-item small {
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.cd-drive-picture {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.cd-drive-picture canvas {
+  display: block;
+  flex: 1;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  background: var(--bg-deep);
+  touch-action: none;
+}
+
+.cd-drive-picture .cd-drive-status {
+  flex: none;
+  height: 50px;
+  overflow: hidden;
+  border-color: var(--line);
+}
+
+.cd-drive-zoom {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: flex;
+  overflow: hidden;
+  background: var(--popup);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+
+.cd-drive-zoom button {
+  min-width: 32px;
+  min-height: 30px;
+  padding: 0 6px;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-small);
+}
+
+.cd-drive-zoom button:focus-visible {
+  outline-offset: -2px;
+}
+
+.cd-drive-zoom button[data-zoom="all"] {
+  min-width: 56px;
+}
+
+.cd-drive-trial {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.cd-drive-trial select {
+  height: var(--button-height);
+}
+
+.cd-drive-trial button {
+  flex: none;
+  min-width: 130px;
+}
+
+.cd-drive-side {
+  padding: 12px;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+
+.cd-part {
+  margin-top: 6px;
+  background: var(--raised);
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.cd-part:not(.is-active):hover {
+  border-color: var(--border-strong);
+}
+
+.cd-part.is-active {
+  background: var(--bg);
+  border-color: var(--accent);
+}
+
+.cd-part header {
+  display: flex;
+  align-items: center;
+}
+
+.cd-part header button,
+.cd-part header button:hover {
+  justify-content: flex-start;
+  gap: 0;
+  padding: 4px 10px;
+  text-align: left;
+  white-space: normal;
+  background: none;
+  border: 0;
+  font-size: var(--text-small);
+}
+
+.cd-part header button:focus-visible {
+  outline-offset: -2px;
+}
+
+.cd-part header button[data-pick] {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cd-part header > span {
+  padding: 5px 0 5px 10px;
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.cd-part header > small {
+  flex: 1;
+}
+
+.cd-part header small {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: var(--text-tiny);
+  font-weight: 400;
+}
+
+.cd-part header .cd-part-remove {
+  padding-inline: 10px;
+  color: var(--muted);
+}
+
+.cd-part-fields {
+  padding: 10px 10px 3px;
+  border-top: 1px solid var(--line);
+}
+
+.cd-part-fields .cd-part-value {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.cd-part-info {
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.cd-vector {
+  display: grid;
+  grid-template-columns: minmax(64px, 1fr) repeat(3, minmax(0, 64px));
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 7px;
+  color: var(--soft);
+  font-size: var(--text-small);
+}
+
+.cd-vector--two {
+  grid-template-columns: minmax(64px, 1fr) repeat(2, minmax(0, 98.5px));
+}
+
+.cd-vector input {
+  padding: 0 6px;
+}
+
+.cd-vector button {
+  min-height: var(--field-height);
+  padding: 0 6px;
+  font-size: var(--text-small);
+}
+
+.cd-drive-wiring {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.cd-drive-wiring summary {
+  padding: 4px 0;
+  color: var(--accent);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.cd-drive-wiring dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 6px 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-tiny);
+}
+
+.cd-drive-wiring dd {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.cd-drive-wiring dd strong {
+  color: var(--status-err);
+}
+
+/* Window "Choose a Gate" */
+
+.gate-modal {
+  width: min(860px, calc(100vw - 24px));
+  height: min(680px, calc(100dvh - 24px));
+}
+
+.gate-modal .window-title {
+  flex: none;
+}
+
+.gate-search {
+  flex: 1;
+  height: var(--button-height);
+  margin-left: 12px;
+}
+
+.gate-modal-body {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 184px minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.gate-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 10px 8px;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+
+.gate-groups button {
+  flex: none;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--item-height);
+  padding: 0 10px;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.gate-groups button:hover {
+  color: var(--text);
+  background: var(--raised);
+}
+
+.gate-groups button:focus-visible {
+  outline-offset: -2px;
+}
+
+.gate-groups button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--pressed);
+}
+
+.gate-groups small,
+.gate-option small,
+.gate-description {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.gate-list {
+  padding: 8px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.gate-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.gate-option strong {
+  font-weight: 600;
+}
+
+.gate-option:hover {
+  background: var(--raised);
+}
+
+.gate-option[aria-selected="true"] {
+  background: var(--pressed);
+}
+
+.gate-ports,
+.gate-description {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.gate-ports {
+  color: var(--accent);
+  font: var(--text-tiny) var(--font-mono);
+}
+
+@media (max-width: 680px) {
+  /* A line of its own above all buttons, one of them is before it */
+  .blueprints-modal .window-message:not(:empty) {
+    flex: 1 0 100%;
+    order: -1;
+  }
+
+  /* All buttons fit into one line then */
+  .blueprints-file > .icon {
+    display: none;
+  }
+
+  .memory-line {
+    flex-wrap: wrap;
+  }
+
+  .memory-line > .memory-info {
+    flex-basis: 100%;
+  }
+
+  .gate-modal-body {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gate-groups {
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* The big windows take all of a small screen. In the disc and the drive window the picture stays there, and below it is one of both lists */
+@media (max-width: 680px), (max-width: 960px) and (max-height: 520px) {
+  :is(.e2-modal, .cd-disc-modal, .cd-drive-modal) .window-message:not(:empty) {
+    flex: 1 0 100%;
+  }
+
+  .cd-disc-modal,
+  .cd-drive-modal,
+  .memory-modal,
+  .e2-modal {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  :is(.cd-disc-modal, .cd-drive-modal) .window-header {
+    padding-block: 8px;
+  }
+
+  :is(.cd-disc-modal, .cd-drive-modal) .window-footer {
+    padding: 8px;
+  }
+
+  :is(.cd-disc-modal, .cd-drive-modal) .window-message:empty {
+    display: none;
+  }
+
+  /* So that its buttons need two lines and not three: the cross does the same */
+  .cd-disc-modal .window-footer [data-close=""] {
+    display: none;
+  }
+
+  .cd-disc-body {
+    grid-template-rows: minmax(0, 2fr) auto minmax(0, 3fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cd-drive-body {
+    grid-template-rows: minmax(0, 4fr) auto minmax(0, 3fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cd-tabs {
+    display: flex;
+    margin: 8px 8px 0;
+  }
+
+  .cd-disc-picture,
+  .cd-drive-picture {
+    grid-row: 1;
+  }
+
+  .cd-library,
+  .cd-form,
+  .cd-drive-side {
+    grid-row: 3;
+    border: 0;
+  }
+
+  [data-pane="settings"] > .cd-library,
+  [data-pane="library"] > :is(.cd-form, .cd-drive-side) {
+    display: none;
+  }
+
+  .cd-drive-picture .cd-drive-status {
+    height: 28px;
+    min-height: 0;
+    padding: 4px 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cd-drive-picture .cd-drive-status b {
+    display: inline;
+    margin-right: 12px;
+  }
+
+  .cd-drive-trial {
+    padding: 6px 8px;
+  }
+}
+
+/* A phone that lies: there is only room beside the picture */
+@media (max-width: 960px) and (max-height: 520px) {
+  .cd-disc-body,
+  .cd-drive-body {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .cd-disc-picture,
+  .cd-drive-picture {
+    grid-area: 1 / 1 / 3;
+  }
+
+  .cd-library,
+  .cd-form,
+  .cd-drive-side {
+    grid-area: 2 / 2;
+  }
+}
+
+/* Message of the day, see js/ui/nodes/windows/motd_windows.js */
+
+.motd-window {
+  width: min(640px, calc(100vw - 24px));
+}
+
+/* As the header of the card, see .entity-card-header */
+:is(.motd-window, .motd-editor) .window-header {
+  --kind: inherit;
+  background: color-mix(in srgb, var(--kind) 26%, #222222);
+  border-bottom: 1px solid color-mix(in srgb, var(--kind) 38%, #222222);
+}
+
+:is(.motd-window, .motd-editor) .window-footer {
+  --accent: var(--kind);
+}
+
+:is(.motd-window, .motd-editor) .window-footer .primary {
+  color: var(--text);
+  background: color-mix(in srgb, var(--kind) 26%, #222222);
+  border-color: color-mix(in srgb, var(--kind) 50%, #222222);
+}
+
+:is(.motd-window, .motd-editor) .window-footer .primary:hover {
+  background: color-mix(in srgb, var(--kind) 40%, #222222);
+}
+
+.motd-body {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+  scrollbar-width: thin;
+  user-select: text;
+}
+
+.motd-body:focus-visible {
+  outline: none;
+}
+
+.motd-footer {
+  justify-content: space-between;
+}
+
+.motd-editor {
+  width: min(1000px, calc(100vw - 24px));
+  height: min(640px, calc(100dvh - 24px));
+}
+
+.motd-editor-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.motd-editor-text {
+  flex: 1;
+  min-height: 130px;
+}
+
+.motd-editor textarea {
+  flex: 1;
+  min-height: 0;
+}
+
+:is(.motd-editor, .window-field) textarea {
+  padding: 8px 9px;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: var(--text-small)/1.5 var(--font-mono);
+  resize: none;
+}
+
+:is(.motd-editor, .window-field) textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.markup-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.window .markup-buttons button:not(.color-swatch) {
+  min-height: 0;
+  padding: 3px 7px;
+  color: var(--soft);
+  background: var(--raised);
+  border-color: transparent;
+  border-radius: 4px;
+  font: var(--text-small)/1.5 var(--font-mono);
+  white-space: nowrap;
+}
+
+.window .markup-buttons button:not(.color-swatch):hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.markup-buttons .color-choice {
+  flex: 1 0 100%;
+}
+
+@media (pointer: coarse) {
+  .window .markup-buttons button:not(.color-swatch) {
+    padding: 7px 10px;
+  }
+
+  .markup-buttons :is(.color-swatch, input[type="color"]) {
+    height: 32px;
+    min-width: 32px;
+  }
+}
+
+.motd-editor-preview {
+  min-width: 0;
+  padding: 12px 16px 16px;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+
+.motd-editor-preview > small {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+/* No room beside each other: the preview is below the text */
+@media (max-width: 700px) {
+  .motd-editor {
+    height: calc(100dvh - 24px);
+  }
+
+  .motd-editor-body {
+    grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .motd-editor-preview {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}

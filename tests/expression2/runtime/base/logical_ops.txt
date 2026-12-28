@@ -1,0 +1,20 @@
+## SHOULD_PASS:EXECUTE
+
+# & and | must use the same truthiness ("is" operator) as if/ternary/!
+
+local Full = table("a" = 1)
+local Empty = table()
+
+assert(1 & Full, "1 & non-empty table should be true")
+assert(!(1 & Empty), "1 & empty table should be false")
+assert(Full & Full, "table & table should be true")
+assert(Empty | Full, "empty | non-empty table should be true")
+assert(!(Empty | Empty), "empty | empty table should be false")
+
+assert(1 & vec(1, 0, 0), "1 & non-zero vector should be true")
+assert(!(1 & vec()), "1 & zero vector should be false")
+
+assert(1 & "x", "1 & non-empty string should be true")
+assert(!(1 & ""), "1 & empty string should be false")
+
+assert(!(0 | noentity()), "0 | invalid entity should be false")

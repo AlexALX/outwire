@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "Internet Dish",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_data_satellitedish_2",
+      "className": "gmod_wire_data_satellitedish",
+      "node": {
+        "position": {"x":330,"y":272},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": "models/props_wasteland/prison_lamp001c.mdl"
+      }
+    },
+    {
+      "id": "gmod_wire_button_3",
+      "className": "gmod_wire_button",
+      "node": {
+        "position": {"x":62,"y":312},
+        "name": "Start",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "toggle": false,
+        "entityout": false,
+        "offValue": 0,
+        "onValue": 1,
+        "toggledOn": false,
+        "color": "#46b96a",
+        "text": "POWER"
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_4",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":990,"y":110},
+        "name": "Online LED",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#1d00ff",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_5",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":990,"y":180},
+        "name": "Busy LED",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#ff0000",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_6",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":84,"y":42},
+        "name": "LAN Link",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#00ff00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_7",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":210,"y":42},
+        "name": "LAN Data",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#ffbf00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_8",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":690,"y":50},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/NetworkInternet.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_socket_9",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":104},
+        "name": "LAN",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "network",
+        "wirelinkOutput": true
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_button_3.Out->gmod_wire_expression2_8.Start",
+      "fromId": "gmod_wire_button_3",
+      "fromPort": "Out",
+      "toId": "gmod_wire_expression2_8",
+      "toPort": "Start"
+    },
+    {
+      "id": "gmod_wire_socket_9.Wirelink->gmod_wire_expression2_8.NetSocket",
+      "fromId": "gmod_wire_socket_9",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_8",
+      "toPort": "NetSocket"
+    },
+    {
+      "id": "gmod_wire_socket_9.C->gmod_wire_expression2_8.NetSocketC",
+      "fromId": "gmod_wire_socket_9",
+      "fromPort": "C",
+      "toId": "gmod_wire_expression2_8",
+      "toPort": "NetSocketC"
+    },
+    {
+      "id": "gmod_wire_expression2_8.EntID->gmod_wire_socket_9.C",
+      "fromId": "gmod_wire_expression2_8",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_9",
+      "toPort": "C"
+    },
+    {
+      "id": "gmod_wire_data_satellitedish_2.Entity->gmod_wire_expression2_8.Dish",
+      "fromId": "gmod_wire_data_satellitedish_2",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_8",
+      "toPort": "Dish"
+    },
+    {
+      "id": "gmod_wire_expression2_8.Init->gmod_wire_indicator_4.A",
+      "fromId": "gmod_wire_expression2_8",
+      "fromPort": "Init",
+      "toId": "gmod_wire_indicator_4",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_8.BusyInd->gmod_wire_indicator_5.A",
+      "fromId": "gmod_wire_expression2_8",
+      "fromPort": "BusyInd",
+      "toId": "gmod_wire_indicator_5",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_8.NetSocketIndG->gmod_wire_indicator_6.A",
+      "fromId": "gmod_wire_expression2_8",
+      "fromPort": "NetSocketIndG",
+      "toId": "gmod_wire_indicator_6",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_8.NetSocketIndY->gmod_wire_indicator_7.A",
+      "fromId": "gmod_wire_expression2_8",
+      "fromPort": "NetSocketIndY",
+      "toId": "gmod_wire_indicator_7",
+      "toPort": "A"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1130,
+      "height": 418,
+      "name": "Internet Dish",
+      "color": "#4a4d57",
+      "look": "metal",
+      "wires": "curves"
+    }
+  ]
+}

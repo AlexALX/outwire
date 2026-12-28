@@ -1,0 +1,1620 @@
+/* css/page.css */
+/* What the editor page and the nodes page have in common around the editor and the canvas: toolbar, panel at the left, menus, tabs and
+   status line. js/ui/common/saved_settings.js keeps what is shown, the pages put it into data-... of the body */
+
+:root {
+  /* Groups of components, see js/ui/nodes/component_kinds.js: in the headers of cards, in all lists and on the map */
+  --kind-e2: #f06060;
+  --kind-logic: #a08cf0;
+  --kind-input: #f0a050;
+  --kind-screen: #4ac274;
+  --kind-link: #50d0d0;
+  --kind-memory: #5a9cf0;
+  --kind-other: #e6cf5c;
+  --kind-part: var(--text); /* as own files in the editor */
+  --kind-site: #5f9db0; /* files and parts that come with the site */
+}
+
+[data-kind="e2"] { --kind: var(--kind-e2); }
+[data-kind="logic"] { --kind: var(--kind-logic); }
+[data-kind="input"] { --kind: var(--kind-input); }
+[data-kind="screen"] { --kind: var(--kind-screen); }
+[data-kind="link"] { --kind: var(--kind-link); }
+[data-kind="memory"] { --kind: var(--kind-memory); }
+[data-kind="other"] { --kind: var(--kind-other); }
+[data-kind="part"] { --kind: var(--kind-part); }
+[data-kind="site"] { --kind: var(--kind-site); }
+
+/* Sizes of the text, and of what has to grow with it */
+body {
+  --text-tiny: 13px;
+  --text-small: 13px;
+  --text-base: 14px;
+  --text-big: 16px;
+  --toolbar-height: 48px;
+  --button-height: 34px;
+  --item-height: 32px;
+  --field-height: 32px;
+  --segment-height: 28px;
+  --status-height: 28px;
+  --strip-height: 40px; /* of the folded chat */
+  --library-width: 252px;
+  --inspector-width: 340px; /* the usual one */
+  --inspector-min-width: 290px; /* all of its buttons still fit */
+  --label-width: 106px;
+}
+
+body[data-ui-text="s"] {
+  --text-tiny: 11.5px;
+  --text-small: 12px;
+  --text-base: 13px;
+  --text-big: 14px;
+  --toolbar-height: 46px;
+  --button-height: 32px;
+  --item-height: 30px;
+  --field-height: 30px;
+  --segment-height: 26px;
+  --status-height: 26px;
+  --strip-height: 38px;
+  --library-width: 236px;
+  --inspector-width: 316px;
+  --inspector-min-width: 270px;
+  --label-width: 96px;
+}
+
+body[data-ui-text="l"] {
+  --text-tiny: 14px;
+  --text-small: 14.5px;
+  --text-base: 15.5px;
+  --text-big: 17px;
+  --toolbar-height: 52px;
+  --button-height: 37px;
+  --item-height: 35px;
+  --field-height: 35px;
+  --segment-height: 30px;
+  --status-height: 30px;
+  --strip-height: 42px;
+  --library-width: 272px;
+  --inspector-width: 366px;
+  --inspector-min-width: 310px;
+  --label-width: 118px;
+}
+
+.page kbd {
+  padding: 1px 5px;
+  color: var(--muted);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: var(--text-tiny)/1.4 var(--font-ui);
+}
+
+:is(.toolbar, .canvas-tools, .library, .popup, .status-line, .inspector, .output-header) :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* A finger that pulls a list too far would load the page again */
+html {
+  overscroll-behavior: none;
+}
+
+/* Until its script has put everything in its place: that takes a moment longer than the first picture of the browser */
+.page.is-loading {
+  visibility: hidden;
+}
+
+/* Whoever pulls at them does not want to select their text */
+:is(.toolbar, .output-header, .segments, .side-list, .popup, .status-line) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Toolbar */
+
+.toolbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: var(--toolbar-height);
+  padding: 0 10px 0 4px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.toolbar-space {
+  flex: 1;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+}
+
+.toolbar-group + .toolbar-group {
+  border-left: 1px solid var(--line);
+}
+
+.toolbar-group + .toolbar-brand,
+.toolbar-brand + .toolbar-group {
+  border-left: 0;
+}
+
+.toolbar-brand {
+  padding: 0 4px 0 0;
+}
+
+.toolbar .toolbar-brand button {
+  gap: 8px;
+  padding: 0 7px;
+  color: var(--text);
+}
+
+.toolbar-brand b {
+  white-space: nowrap;
+}
+
+.toolbar-brand .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+
+.toolbar :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: var(--button-height);
+  padding: 0 9px;
+  color: #c4c4c4;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.toolbar :is(button, a):hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.toolbar button[aria-pressed="true"],
+.toolbar button[aria-expanded="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+:is(.toolbar, .toolbar-menu) [hidden] {
+  display: none !important;
+}
+
+.toolbar button:disabled {
+  color: #c4c4c4;
+  background: none;
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The keys go to the player */
+.toolbar #playerInputBtn[aria-pressed="true"] {
+  color: #d9ffe7;
+  background: #1d5236;
+}
+
+.toolbar .toolbar-square {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+}
+
+.toolbar .toolbar-main {
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-weight: 600;
+}
+
+/* Also while its palette is open: the text stays dark */
+.toolbar .toolbar-main:is(:hover, [aria-expanded="true"]) {
+  color: var(--accent-ink);
+  background: var(--accent-hover);
+}
+
+.toolbar-main kbd {
+  color: #34344e;
+  background: rgba(255, 255, 255, 0.28);
+  border-color: transparent;
+}
+
+.toolbar .toolbar-run {
+  color: #7fe0a0;
+  background: rgba(74, 194, 116, 0.17);
+}
+
+.toolbar .toolbar-run:hover {
+  background: rgba(74, 194, 116, 0.28);
+}
+
+.toolbar .toolbar-run.is-paused {
+  color: var(--accent-ink);
+  background: #e6c260;
+  font-weight: 600;
+}
+
+.toolbar .toolbar-run.is-paused:hover {
+  background: #f0d07a;
+}
+
+.toolbar-run > span {
+  min-width: 4.2em; /* the same for both words */
+  text-align: left;
+}
+
+.toolbar-volume {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  color: #c4c4c4;
+}
+
+.toolbar-volume input {
+  width: 76px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (max-width: 1250px) {
+  .toolbar-label {
+    display: none;
+  }
+}
+
+/* Starts what the page is for */
+.toolbar .toolbar-go {
+  color: #0d2415;
+  background: var(--kind-screen);
+  font-weight: 600;
+}
+
+.toolbar .toolbar-go:hover {
+  color: #0d2415;
+  background: #62d68c;
+}
+
+/* What it would start is not what runs any more */
+.toolbar .toolbar-go.is-changed {
+  box-shadow: 0 0 0 3px rgba(74, 194, 116, 0.35);
+}
+
+.toolbar-go kbd {
+  color: #17402a;
+  background: rgba(255, 255, 255, 0.28);
+  border-color: transparent;
+}
+
+:is(.toolbar-go, .toolbar-stop) .icon {
+  fill: currentColor;
+}
+
+.toolbar-stop:enabled .icon {
+  color: var(--kind-e2);
+}
+
+@media (max-width: 1250px) {
+  .toolbar-go kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .toolbar-brand b {
+    display: none;
+  }
+}
+
+/* A phone: the icon and the color say it too */
+@media (max-width: 480px) {
+  .toolbar-brand,
+  .toolbar-run > span {
+    display: none;
+  }
+}
+
+/* The AdvDupe2 file that was imported last */
+.toolbar .toolbar-dupe {
+  color: var(--kind-input);
+  background: color-mix(in srgb, var(--kind-input) 15%, transparent);
+}
+
+.toolbar .toolbar-dupe:hover {
+  color: var(--kind-input);
+  background: color-mix(in srgb, var(--kind-input) 27%, transparent);
+}
+
+.toolbar-dupe .toolbar-label {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* What does not fit into the toolbar, see js/ui/common/toolbar_overflow.js */
+
+.toolbar-more[hidden],
+.toolbar-group:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.toolbar-menu {
+  min-width: 210px;
+  padding: 5px;
+}
+
+.toolbar-menu > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--item-height);
+  padding: 0 10px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+  text-align: left;
+  text-decoration: none;
+}
+
+.toolbar-menu > :is(button, a):hover {
+  background: var(--raised);
+}
+
+.toolbar-menu > [aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.toolbar-menu > button:disabled {
+  background: none;
+  opacity: 0.4;
+}
+
+.toolbar-menu .icon {
+  color: var(--muted);
+}
+
+.toolbar-menu .toolbar-label {
+  display: inline;
+}
+
+.toolbar-menu .toolbar-volume input {
+  flex: 1;
+}
+
+/* One of several: a track with a raised part */
+
+.segments {
+  display: flex;
+  padding: 2px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.segments button {
+  flex: 1;
+  height: var(--segment-height);
+  padding: 0;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  font-size: var(--text-base);
+}
+
+.segments button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--pressed);
+}
+
+.segments small {
+  color: var(--muted);
+}
+
+/* The lists in the panel at the left and in the palette, their search is in base.css */
+
+.side-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.side-list h4 {
+  margin: 10px 8px 3px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.side-list h3 {
+  margin: 12px 0 0;
+  padding: 10px 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.side-list p {
+  margin: 12px 8px;
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+
+.side-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: var(--item-height);
+  padding: 0 8px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+  text-align: left;
+}
+
+.side-item:hover {
+  background: var(--raised);
+}
+
+.side-item.is-active {
+  background: var(--accent-soft);
+}
+
+.side-item .icon {
+  color: var(--kind);
+}
+
+.side-item span {
+  flex: 1 0 auto;
+  max-width: calc(100% - 34px); /* the icon and the gaps, the note gives up its room first */
+  overflow: hidden;
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-item small {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-tiny);
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The number of an entity is close to what it is, and a long name leaves room for it */
+.side-item .side-item-number {
+  flex: none;
+  margin-left: -4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-item:has(.side-item-number) span {
+  max-width: calc(100% - 73px); /* as above, with a number of three digits */
+}
+
+/* The panel at the left */
+
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: var(--library-width);
+  padding: 10px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  color-scheme: dark;
+}
+
+.library .side-list {
+  margin: 0 -6px;
+  padding: 0 6px;
+}
+
+.library .side-list h4:first-child {
+  margin-top: 2px;
+}
+
+/* Opens the window with files that the site has newer versions of */
+.library-updates {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start; /* buttons of windows have it in the middle */
+  gap: 9px;
+  height: var(--item-height);
+  padding: 0 8px;
+  color: var(--status-news);
+  background: color-mix(in srgb, var(--status-news) 12%, transparent);
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+  text-align: left;
+}
+
+.library-updates:hover {
+  background: color-mix(in srgb, var(--status-news) 22%, transparent);
+}
+
+.library-updates[hidden] {
+  display: none;
+}
+
+/* The AdvDupe2 file that was imported last, js/ui/editor/files/kept_dupe.js */
+.kept-dupe {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  padding: 7px;
+  background: color-mix(in srgb, var(--kind-input) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--kind-input) 45%, transparent);
+  border-radius: 8px;
+}
+
+.kept-dupe > svg {
+  flex: none;
+  color: var(--kind-input);
+}
+
+.kept-dupe[hidden] {
+  display: none;
+}
+
+.kept-dupe span {
+  flex: 1;
+  min-width: 0;
+}
+
+.kept-dupe :is(b, small) {
+  display: block;
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kept-dupe b {
+  font-size: var(--text-base);
+}
+
+.kept-dupe small {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.library .kept-dupe button {
+  flex: none;
+  min-height: 0;
+  height: var(--item-height);
+  padding: 0 8px;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+}
+
+.library .kept-dupe [data-dupe="export"] {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--kind-input) 20%, transparent);
+}
+
+.library .kept-dupe button:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--kind-input) 32%, transparent);
+}
+
+/* Files in their folders, see js/ui/editor/files/file_list.js */
+
+:is(.side-list, .blueprints-list) details > div {
+  margin-left: 15px;
+  padding-left: 5px;
+  border-left: 1px solid var(--line);
+}
+
+:is(.side-list, .blueprints-list) summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: var(--item-height);
+  padding: 0 8px;
+  color: var(--soft);
+  border-radius: 6px;
+  font-size: var(--text-base);
+  list-style: none;
+  cursor: pointer;
+}
+
+:is(.side-list, .blueprints-list) summary:hover {
+  color: var(--text);
+  background: var(--raised);
+}
+
+:is(.side-list, .blueprints-list) summary > .icon {
+  color: var(--muted);
+  transform: rotate(-90deg);
+}
+
+:is(.side-list, .blueprints-list) details[open] > summary > .icon {
+  transform: none;
+}
+
+:is(.side-list, .blueprints-list) summary small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--text-tiny);
+}
+
+.file-list .side-item small {
+  margin-left: auto;
+}
+
+/* Files of the site are quiet, there are hundreds of them, and those of the user are bright. Only changed files of the site and those
+   with a newer original there have a color */
+[data-state="site"] { --mark: var(--kind-site); }
+[data-state="own"] { --mark: var(--text); }
+[data-state="changed"] { --mark: var(--accent); }
+[data-state="outdated"] { --mark: var(--status-news); }
+
+.file-list .side-item :is(.icon, span) {
+  color: var(--mark);
+}
+
+.file-list .side-item[data-state="site"] span {
+  color: var(--soft);
+}
+
+/* The chip of the window runs this file */
+.file-list .side-item.is-main .icon {
+  color: var(--kind-e2);
+}
+
+.saved-file {
+  position: relative;
+}
+
+/* The opened files above the code, js/ui/editor/tabs/tab_view.js */
+.editor-tab-view {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.editor-tabs {
+  display: flex;
+  flex: none;
+  height: calc(var(--segment-height) + 6px);
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.editor-tab-list {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.editor-tab {
+  display: flex;
+  flex: none;
+  max-width: 240px;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+}
+
+.editor-tab.is-active {
+  color: var(--text);
+  background: var(--e2-background);
+  box-shadow: inset 0 2px var(--accent);
+}
+
+.editor-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 4px 0 12px;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+
+.editor-tabs button:is(:hover, :focus-visible) {
+  color: var(--text);
+}
+
+.editor-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.editor-tab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-tab .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.editor-tab.is-main [role="tab"] .icon {
+  color: var(--kind-e2);
+}
+
+.unsaved-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--status-warn);
+  border-radius: 50%;
+}
+
+.editor-tabs .editor-tab-close {
+  flex: none;
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+  opacity: 0;
+}
+
+.editor-tab:is(:hover, :focus-within, .is-active) .editor-tab-close {
+  opacity: 0.7;
+}
+
+.editor-tabs .editor-tab-close:hover {
+  opacity: 1;
+}
+
+.editor-tabs .editor-tab-new {
+  flex: none;
+  padding: 0 11px;
+  color: var(--muted);
+}
+
+/* Only there while the tabs have no room, js/ui/editor/tabs/tab_scroll.js */
+.editor-tab-more {
+  display: flex;
+  flex: none;
+  border-left: 1px solid var(--border);
+}
+
+.editor-tab-more[hidden] {
+  display: none;
+}
+
+.editor-tab-more button {
+  padding: 0 7px;
+  color: var(--muted);
+}
+
+.editor-tab-more button:disabled {
+  color: var(--muted);
+  opacity: 0.35;
+}
+
+.node-menu.tab-menu {
+  width: max-content;
+  max-width: min(420px, calc(100vw - 16px));
+  max-height: min(480px, 70dvh);
+  overflow-y: scroll; /* with "auto" the names have no room for the scroll bar */
+  scrollbar-width: thin;
+}
+
+.tab-menu span {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node-menu.tab-menu .unsaved-dot {
+  width: 7px;
+}
+
+.tab-menu [aria-checked="false"] .icon {
+  visibility: hidden;
+}
+
+/* Hidden ones keep their place, undo and cursor, which "display: none" would take from them */
+.editor-tab-codes {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.editor-tab-codes > * {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.editor-tab-codes > .is-shown {
+  visibility: visible;
+}
+
+/* It takes the place of the note */
+.saved-file-more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--item-height);
+  height: var(--item-height);
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  opacity: 0;
+}
+
+.saved-file-more:hover {
+  color: var(--text);
+  background: var(--pressed);
+}
+
+.saved-file-more[data-remove]:hover {
+  color: var(--status-err);
+  background: rgba(240, 96, 96, 0.16);
+}
+
+.saved-file:is(:hover, :focus-within) .saved-file-more {
+  opacity: 1;
+}
+
+.saved-file:is(:hover, :focus-within) .side-item {
+  padding-right: calc(var(--item-height) + 6px);
+}
+
+.saved-file:is(:hover, :focus-within) small {
+  display: none;
+}
+
+/* Menus and other small things above the page, see js/ui/common/popup.js */
+
+.popup {
+  position: fixed;
+  z-index: 70;
+  background: var(--popup);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+.popup[hidden] {
+  display: none;
+}
+
+.popup hr {
+  margin: 5px 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Menus of a tab, of a file, of the canvas... */
+
+.node-menu {
+  min-width: 210px;
+  padding: 5px;
+}
+
+.node-menu strong {
+  display: block;
+  max-width: 300px;
+  padding: 6px 9px;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.node-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: var(--item-height);
+  padding: 0 9px;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+  text-align: left;
+}
+
+.node-menu button:hover {
+  background: var(--accent-soft);
+}
+
+.node-menu button:disabled {
+  background: none;
+  opacity: 0.45;
+  cursor: default;
+}
+
+.node-menu :is(.icon, i) {
+  width: 16px;
+  color: var(--muted);
+}
+
+.node-menu span {
+  flex: 1;
+}
+
+.node-menu small {
+  color: var(--muted);
+  font-size: var(--text-tiny);
+}
+
+/* The menu "View", see js/ui/common/view_menu.js */
+
+.view-menu {
+  width: max-content;
+  min-width: 272px;
+  max-height: calc(100dvh - 16px); /* a phone on its side */
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 8px;
+  font-size: var(--text-base);
+}
+
+.view-menu hr {
+  margin: 8px 2px;
+}
+
+.view-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+  text-align: left;
+}
+
+.view-menu > button:hover {
+  background: var(--raised);
+}
+
+.view-menu span {
+  flex: 1;
+  line-height: 1.35;
+}
+
+.view-menu span small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-tiny);
+}
+
+/* The switch of a menu item */
+.view-menu i {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 17px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+}
+
+.view-menu i::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  background: var(--soft);
+  border-radius: 50%;
+}
+
+.view-menu [aria-checked="true"] i {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.view-menu [aria-checked="true"] i::before {
+  left: 15px;
+  background: var(--accent-ink);
+}
+
+.view-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+}
+
+.view-menu-row button {
+  padding: 0 9px;
+}
+
+/* The line at the bottom */
+
+.status-line {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 18px;
+  height: var(--status-height);
+  padding: 0 12px;
+  overflow: hidden;
+  color: var(--soft);
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+body[data-status="false"] .status-line {
+  display: none;
+}
+
+.status-line :is(.is-running, .is-paused)::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.status-line .is-running {
+  color: var(--status-ok);
+}
+
+.status-line .is-paused {
+  color: var(--status-warn);
+}
+
+/* Errors */
+.status-line button {
+  padding: 0 6px;
+  color: var(--status-err);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  font-size: inherit;
+}
+
+.status-line button:hover {
+  background: rgba(240, 96, 96, 0.16);
+}
+
+.status-line-tip {
+  flex: none;
+  margin-left: auto;
+}
+
+.status-line-info {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Chat, console and other output in tabs */
+
+.output-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.output-tabs {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.output-tab {
+  height: calc(var(--segment-height) + 2px);
+  padding: 5px 10px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+}
+
+.output-tab[aria-selected="true"] {
+  color: var(--text);
+  background: var(--pressed);
+}
+
+/* Something new is in it that nobody has seen */
+.output-tab.has-news::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 7px;
+  vertical-align: 2px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+/* The same on the button that shows these tabs, while they are closed */
+.toolbar button.has-news {
+  position: relative;
+}
+
+.toolbar button.has-news::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.output-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.output-btn:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* Its icon says for a moment whether it is done, see flashButton() */
+.output-copy:not([data-flash="Copied"]) .icon:last-child,
+.output-copy[data-flash="Copied"] .icon:first-child {
+  display: none;
+}
+
+.output-copy[data-flash="Copied"] {
+  color: var(--status-ok);
+}
+
+.output-copy[data-flash="Not allowed"] {
+  color: var(--status-err);
+}
+
+.output-body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+}
+
+.output-view {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.output-view[hidden] {
+  display: none;
+}
+
+.console-panel {
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The panel at the left, the main part, and one more beside or below it: all of the editor page and of the page of the tests.
+   js/ui/common/side_pane.js changes its size */
+
+.workspace {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template: "library main side" minmax(0, 1fr) / auto minmax(270px, 1fr) minmax(416px, var(--side-width));
+  min-height: 0;
+  overflow: hidden;
+}
+
+body[data-below="true"] .workspace {
+  grid-template: "library main" minmax(0, 1fr) "library side" minmax(120px, var(--side-height)) / auto minmax(0, 1fr);
+}
+
+body[data-side="false"] .workspace {
+  grid-template: "library main" minmax(0, 1fr) / auto minmax(0, 1fr);
+}
+
+.workspace > .library {
+  grid-area: library;
+  min-height: 0;
+}
+
+.main-pane {
+  display: flex;
+  flex-direction: column;
+  grid-area: main;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.side-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-area: side;
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+}
+
+body[data-below="true"] .side-pane {
+  border-top: 1px solid var(--border);
+  border-left: 0;
+}
+
+body[data-library="false"] .workspace > .library,
+body[data-side="false"] .side-pane {
+  display: none;
+}
+
+/* The icon is the place where it would go */
+body[data-below="true"] .move-pane .icon:first-child,
+body[data-below="false"] .move-pane .icon:last-child {
+  display: none;
+}
+
+.pane-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  z-index: 2;
+  width: 7px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.pane-grip:is(:hover, .is-held) {
+  background: linear-gradient(90deg, transparent 2px, var(--accent) 2px 4px, transparent 4px);
+}
+
+body[data-below="true"] .pane-grip {
+  top: -4px;
+  right: 0;
+  bottom: auto;
+  width: auto;
+  height: 7px;
+  cursor: ns-resize;
+}
+
+body[data-below="true"] .pane-grip:is(:hover, .is-held) {
+  background: linear-gradient(transparent 2px, var(--accent) 2px 4px, transparent 4px);
+}
+
+/* Too narrow for all of them: the side is always below the main part, and the panel lies on it */
+@media (max-width: 960px) {
+  body[data-side] .workspace {
+    grid-template: "main" minmax(0, 1fr) "side" minmax(120px, var(--side-height)) / minmax(0, 1fr);
+  }
+
+  body[data-side="false"] .workspace {
+    grid-template: "main" minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .workspace > .library {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.5);
+  }
+
+  body[data-side] .side-pane {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  body[data-side] .pane-grip {
+    top: -4px;
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: 7px;
+    cursor: ns-resize;
+  }
+
+  body[data-side] .pane-grip:is(:hover, .is-held) {
+    background: linear-gradient(transparent 2px, var(--accent) 2px 4px, transparent 4px);
+  }
+
+  .move-pane {
+    display: none;
+  }
+}
+
+/* The keyboard on the screen, below everything else, see js/ui/common/screen_keyboard.js */
+
+.screen-keyboard {
+  --key-height: 40px;
+  --key-gap: 4px;
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--key-gap);
+  padding: 4px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.screen-keyboard[hidden],
+.screen-keyboard [hidden] {
+  display: none;
+}
+
+.screen-keyboard-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.screen-keyboard-bar > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screen-keyboard-bar .segments button {
+  min-width: 48px;
+  padding: 0 8px;
+}
+
+.screen-keyboard-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  padding: 0;
+  color: var(--soft);
+  background: none;
+  border: 0;
+}
+
+.screen-keyboard-pages {
+  display: flex;
+  gap: 12px;
+}
+
+.screen-keyboard-pages > div {
+  display: grid;
+  flex: 1;
+  gap: var(--key-gap);
+  min-width: 0;
+}
+
+.screen-keyboard-row {
+  display: flex;
+  gap: var(--key-gap);
+}
+
+.screen-keyboard-row > * {
+  flex: var(--width) 1 0;
+  min-width: 0;
+}
+
+.screen-keyboard-row button {
+  height: var(--key-height);
+  padding: 0;
+  overflow: hidden;
+  background: var(--raised);
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+}
+
+.screen-keyboard-row .is-leave-key {
+  color: var(--status-warn);
+}
+
+.screen-keyboard-row .is-down {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+/* Letters and one of the other pages beside each other */
+@media (min-width: 700px) {
+  .screen-keyboard-pages > [data-page="letters"] {
+    flex: 1.4;
+  }
+}
+
+@media (max-height: 700px) {
+  .screen-keyboard {
+    --key-height: 36px;
+  }
+}
+
+/* A phone that lies: the canvas gets the place of the toolbar, and the first keys stand beside the tabs */
+@media (max-height: 520px) {
+  .screen-keyboard {
+    --key-height: 30px;
+    --key-gap: 3px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .screen-keyboard > .screen-keyboard-row {
+    grid-area: 1 / 1;
+  }
+
+  .screen-keyboard-bar {
+    grid-area: 1 / 2;
+    height: var(--key-height);
+  }
+
+  .screen-keyboard-bar > span {
+    display: none;
+  }
+
+  .screen-keyboard-bar :is(.segments, .segments button, .screen-keyboard-close) {
+    height: 100%;
+  }
+
+  .screen-keyboard-pages {
+    grid-column: 1 / 3;
+  }
+
+  body[data-keyboard="true"] :is(.toolbar, .status-line) {
+    display: none;
+  }
+}
+
+/* What a mouse has keys for */
+@media not all and (pointer: coarse) {
+  .touch-only {
+    display: none !important;
+  }
+}
+
+/* A finger needs more room than a mouse, has no keys beside it and cannot hover */
+@media (pointer: coarse) {
+  body,
+  body[data-ui-text] {
+    --toolbar-height: 52px;
+    --button-height: 40px;
+    --item-height: 40px;
+    --field-height: 38px;
+    --segment-height: 34px;
+    --strip-height: 46px;
+  }
+
+  /* Two quick taps are two taps */
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  :is(.toolbar, .library, .popup) kbd,
+  .popup .palette-keys,
+  .node-menu small,
+  .status-line-tip,
+  .editor-tab-more [data-scroll] {
+    display: none;
+  }
+
+  .toolbar {
+    padding: 0 4px 0 0;
+  }
+
+  .toolbar-group:not(.toolbar-brand) {
+    gap: 0;
+    padding: 0 4px;
+  }
+
+  .toolbar :is(button, a) {
+    justify-content: center;
+    min-width: 40px;
+  }
+
+  .output-btn {
+    width: 40px;
+    height: 36px;
+  }
+
+  .canvas-zoom button {
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .view-menu > button {
+    min-height: 40px;
+  }
+
+  .pane-grip::before {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+
+  .saved-file-more {
+    opacity: 1;
+  }
+
+  .saved-file .side-item {
+    padding-right: calc(var(--item-height) + 6px);
+  }
+
+  /* A long press opens a menu there and selects no text */
+  .rete-canvas {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* Safari on a phone zooms the page into every field with a smaller text, and leaves it like that */
+@supports (-webkit-touch-callout: none) {
+  :is(input, select, textarea):not(.e2-editor *),
+  .e2-editor {
+    font-size: 16px !important;
+  }
+}

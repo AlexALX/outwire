@@ -1,0 +1,17 @@
+## SHOULD_PASS:EXECUTE
+
+# The world is never valid, as IsValid(game.GetWorld()) in Lua
+assert(!world():isValid())
+assert(!world())
+assert(!entity(0))
+assert(world() == entity(0))
+assert(world():isWorld())
+assert(!noentity():isWorld())
+
+assert(world():toString() == "(world)")
+assert(noentity():toString() == "(null)")
+
+# The array of players starts at index 1, a server can also be empty
+for (I = 1, players():count()) {
+	assert(players()[I, entity]:isValid())
+}

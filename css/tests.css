@@ -1,0 +1,515 @@
+/* css/tests.css */
+/* The page of the tests: its list, and the panel with the source of a test. The rest is in page.css */
+
+.toolbar-brand .icon {
+  color: var(--kind-screen);
+}
+
+#runUnitBtn .icon {
+  color: var(--kind-screen);
+  fill: currentColor;
+}
+
+/* How much of the last run is done, always above the list */
+
+.tests-summary {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 18px;
+  height: 40px;
+  padding: 0 22px;
+  overflow: hidden;
+  color: var(--soft);
+  background: var(--panel);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tests-summary strong {
+  min-width: 9.5em; /* the numbers beside it stay where they are */
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tests-summary .is-running {
+  color: var(--status-ok);
+}
+
+.tests-summary :is(span, button) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tests-summary button {
+  height: var(--segment-height);
+  margin: 0 -8px;
+  padding: 0 8px;
+  color: var(--status-err);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.tests-summary button:hover {
+  background: rgba(240, 96, 96, 0.16);
+}
+
+.tests-progress {
+  flex: none;
+  height: 3px;
+  background: var(--surface);
+}
+
+.tests-progress i {
+  display: block;
+  height: 100%;
+  background: var(--status-ok);
+}
+
+.tests-progress.has-failed i {
+  background: var(--status-err);
+}
+
+.tests-error {
+  flex: none;
+  margin: 12px 14px 0;
+  padding: 10px 14px;
+  color: var(--status-err);
+  background: rgba(240, 96, 96, 0.1);
+  border: 1px solid rgba(240, 96, 96, 0.4);
+  border-radius: 8px;
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+
+/* What has happened to a test */
+
+.test-status {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--status);
+  background: color-mix(in srgb, var(--status) 18%, transparent);
+  border-radius: 50%;
+}
+
+.test-status[data-status="PASS"] { --status: var(--status-ok); }
+.test-status[data-status="FAIL"] { --status: var(--status-err); }
+.test-status[data-status="SKIP"] { --status: var(--status-warn); }
+.test-status[data-status="NEW"] { --status: var(--muted); }
+
+.test-status .icon,
+.side-item .test-status .icon {
+  width: 12px;
+  height: 12px;
+  color: inherit;
+  stroke-width: 2.6;
+}
+
+.test-status[data-status="NEW"] {
+  background: none;
+}
+
+:is(.tests-list, .status-line) .is-passed { color: var(--status-ok); }
+.tests-list .is-failed { color: var(--status-err); }
+.tests-list .is-missing { color: var(--status-warn); }
+
+/* Why the tests of a set are not here */
+.test-set-reason {
+  max-width: 44em;
+  margin: 6px 8px 16px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.library .side-item small {
+  margin-left: auto;
+}
+
+/* The list */
+
+.tests-list {
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  padding: 0 14px 28px;
+  overflow: auto;
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.tests-list.is-empty::before {
+  content: "No tests like this";
+  display: block;
+  padding: 18px 8px;
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+
+.test-set,
+.test-group,
+.test-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  border-radius: 6px;
+}
+
+.test-set {
+  gap: 10px;
+  padding: 18px 0 6px 8px;
+}
+
+.test-set h2 {
+  margin: 0;
+  font-size: var(--text-big);
+  font-weight: 600;
+}
+
+.test-set small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.test-set .test-run {
+  margin-left: auto;
+}
+
+/* The folder stays in sight while its tests go by */
+.test-group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+
+.test-fold,
+.test-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  height: var(--item-height);
+  padding: 0 8px;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+  text-align: left;
+  scroll-margin: calc(var(--item-height) + 4px) 0 8px;
+}
+
+.test-fold {
+  color: var(--soft);
+}
+
+.test-fold > .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.test-fold[aria-expanded="false"] > .icon {
+  transform: rotate(-90deg);
+}
+
+:is(.test-fold, .test-open) span {
+  overflow: hidden;
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is(.test-fold, .test-open) .test-path {
+  display: flex;
+  min-width: 0;
+}
+
+.test-folder {
+  color: var(--muted);
+}
+
+.test-path .test-file {
+  flex: none;
+  max-width: 100%;
+}
+
+:is(.test-fold, .test-open) small {
+  flex: none;
+  font-size: var(--text-tiny);
+  font-variant-numeric: tabular-nums;
+}
+
+.test-rows {
+  margin: 0 0 8px 14px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+
+:is(.test-group, .test-row):hover {
+  background: var(--raised);
+}
+
+.test-row.is-active {
+  background: var(--accent-soft);
+}
+
+:is(.test-fold, .test-open, .test-run):hover {
+  background: none;
+}
+
+:is(.test-fold, .test-open, .test-run):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Until its new result is there */
+.is-waiting .test-status {
+  opacity: 0.35;
+}
+
+.test-open .test-directive {
+  margin-left: auto;
+}
+
+.test-directive {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+/* The path needs the room, and the panel with the source says it too */
+@container (max-width: 620px) {
+  .test-directive {
+    display: none;
+  }
+}
+
+.test-open .test-time {
+  min-width: 52px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.test-open span + .test-time {
+  margin-left: auto;
+}
+
+/* Is there for the row under the cursor, so that the list stays quiet */
+.test-run {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--kind-screen);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  opacity: 0;
+}
+
+:is(.test-set, .test-group, .test-row):is(:hover, :focus-within) .test-run {
+  opacity: 0.75;
+}
+
+:is(.test-set, .test-group, .test-row) .test-run:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+.test-run .icon,
+#runSourceBtn .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--kind-screen);
+  fill: currentColor;
+}
+
+@media (hover: none) {
+  .test-run {
+    opacity: 0.75;
+  }
+}
+
+body[data-busy="true"] .test-run {
+  visibility: hidden;
+}
+
+body[data-busy="true"] #runSourceBtn {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.test-reason,
+.source-error {
+  margin: 2px 8px 8px 35px;
+  padding: 7px 10px;
+  color: var(--text);
+  background: var(--bg-deep);
+  border-left: 2px solid var(--status-err);
+  border-radius: 4px;
+  font: var(--text-small)/1.45 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.test-reason[data-status="SKIP"] {
+  color: var(--soft);
+  border-color: var(--status-warn);
+}
+
+/* The source of a test, with its result above it */
+
+.source-title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 6px;
+  font-size: var(--text-base);
+}
+
+.source-title :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-title strong {
+  flex: 0 1 auto;
+  font-weight: 600;
+}
+
+.source-title small {
+  flex: 0 100 auto;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.source-edit {
+  display: flex;
+  flex: none;
+  gap: 7px;
+  width: auto;
+  padding: 0 9px;
+  color: var(--soft);
+  font-size: var(--text-base);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.source-edit[hidden] {
+  display: none;
+}
+
+.source-result {
+  flex: none;
+  max-height: 40%;
+  padding: 10px 14px;
+  overflow: auto;
+  border-bottom: 1px solid var(--border);
+  color-scheme: dark;
+  scrollbar-width: thin;
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+
+.source-verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.source-verdict .test-status {
+  margin-top: 1px;
+}
+
+.source-verdict span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.source-verdict .test-directive {
+  margin-left: auto;
+  font-size: var(--text-tiny);
+}
+
+.source-error {
+  margin: 8px 0 0;
+}
+
+.source-verdict:has([data-status="PASS"]) + .source-error {
+  border-color: var(--status-ok);
+}
+
+.source-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+/* As wide as the longest line */
+.source-lines {
+  position: relative;
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.source-body .e2-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.source-body .viewer-code {
+  flex: 1;
+  overflow: visible;
+}
+
+.viewer-code .tok-regex { color: rgb(235, 120, 120); }
+
+body[data-code-text="m"] .source-body pre { font-size: 15px; }
+body[data-code-text="l"] .source-body pre { font-size: 17px; }
+
+/* The line that the test is about */
+.source-mark {
+  position: absolute;
+  top: calc(12px + var(--line) * 1lh);
+  left: 0;
+  width: 100%;
+  height: 1lh;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font: 14px/1.5 var(--e2-font);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.source-mark[hidden] {
+  display: none;
+}
+
+.source-mark[data-status="FAIL"] {
+  background: rgba(240, 96, 96, 0.17);
+  box-shadow: inset 3px 0 0 var(--status-err);
+}
+
+body[data-code-text="m"] .source-mark { font-size: 15px; }
+body[data-code-text="l"] .source-mark { font-size: 17px; }

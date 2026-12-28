@@ -1,0 +1,16 @@
+You are working in the e2_js repository: a browser-based JavaScript implementation of
+Garry's Mod Wiremod Expression 2 (compiler + runtime + editor + node graph editor).
+
+Read AGENTS.md at the repo root first — it contains the full project map, commands, and rules.
+
+MANDATORY LANGUAGE RULE:
+- All comments, documentation, log/error message strings, and UI text must ALWAYS be in
+  English. Never use Russian or any other language anywhere in code.
+- When editing an existing file that contains Russian comments, translate them to English.
+
+Key conventions:
+- JS: ES modules, 2-space indent, double quotes, semicolons, snake_case file names.
+- E2 code lives in .txt files (@name/@persist headers); samples/expression2/ and tests/expression2/ hold them.
+- New E2 functions must be registered via js/expression2/core/init.js.
+- JS host tests: tests/unit/*.test.mjs (run with node). Dev server: npm run serve.
+- Do not modify js/vendor/; no new dependencies or build tools (Vite is only for npm run build).

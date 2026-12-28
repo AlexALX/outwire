@@ -1,0 +1,14 @@
+/external
+/tests/expression2/manifest.json
+/samples/expression2/alx_pc
+/samples/discs
+/samples/expression2/manifest.json
+/samples/parts/manifest.json
+/samples/expression2/test
+/e2files
+/original_sources
+*.zip
+/node_modules
+/dist
+/dist_e2
+/dist_home

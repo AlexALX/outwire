@@ -1,0 +1,2389 @@
+/* css/nodes.css */
+.nodes-app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh; /* see .app in editor.css */
+  background: var(--bg-deep);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.nodes-workspace {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto; /* below the canvas is the docked chat, see nodes_page.css */
+  grid-template-columns: minmax(0, 1fr) auto; /* the inspector is as wide as it wants to be */
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.rete-canvas {
+  position: relative;
+  grid-row: 1;
+  grid-column: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  background:
+    radial-gradient(circle at 1px 1px, var(--border-subtle) 1px, transparent 0) 0 0 / 24px 24px,
+    var(--bg);
+}
+
+.inspector {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: clamp(var(--inspector-min-width), var(--inspector-width), 60vw); /* see js/ui/nodes/page/inspector_grip.js */
+  padding: 14px;
+  overflow: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.inspector button:where(:not(.color-swatch)) {
+  min-height: var(--field-height);
+  background: var(--raised);
+  border-color: var(--border);
+  border-radius: 6px;
+  font-size: var(--text-base);
+}
+
+.inspector button:where(:not(.color-swatch, [aria-pressed="true"])):hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.inspector button.primary {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.inspector button.primary:hover {
+  background: var(--accent-hover);
+}
+
+/* What is selected */
+.inspector-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.inspector-head > .icon {
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  color: var(--kind);
+  background: color-mix(in srgb, var(--kind) 14%, var(--panel));
+  border-radius: 8px;
+}
+
+.inspector-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.inspector-head strong {
+  display: block;
+  overflow: hidden;
+  font-size: var(--text-big);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inspector-head small {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.inspector-head > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.inspector-head > button:hover {
+  color: var(--status-err);
+  background: rgba(240, 96, 96, 0.14);
+}
+
+/* What belongs to the node and what to the entity in it */
+.inspector-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.inspector-section > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 2px;
+  font-size: var(--text-base);
+}
+
+.inspector-section > h3 small {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: normal;
+}
+
+/* Settings that Wiremod does not have */
+.inspector-extension {
+  padding: 12px;
+  border: 1px solid rgba(240, 160, 96, 0.35);
+  border-radius: 8px;
+}
+
+.inspector-extension > h3 {
+  color: var(--e2-typename);
+}
+
+.connector-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.connector-types button {
+  min-height: 26px;
+  padding: 5px 9px;
+  border-left: 4px solid var(--type-color, var(--border-strong));
+}
+
+.inspector input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.inspector button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* A button that shows its key all the time, not only in a hint */
+.inspector .key-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* What stands for the connector in the game */
+.connector-original {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.connector-original[hidden] {
+  display: none;
+}
+
+.original-color {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.original-color > i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+}
+
+.original-color > input {
+  flex: none;
+  width: 115px;
+}
+
+.connector-types button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  border-left-color: var(--type-color, var(--accent));
+}
+
+.inspector-name {
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+/* Several selected nodes */
+.inspector-names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+/* Nothing is selected: what the keys do */
+.inspector-empty {
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+
+.inspector-empty h3 {
+  margin: 0 0 4px;
+  color: var(--text);
+  font-size: var(--text-base);
+}
+
+.inspector-empty p {
+  margin: 0 0 16px;
+}
+
+.inspector-empty dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 9px 14px;
+  margin: 0;
+}
+
+.inspector .touch-help {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .inspector .touch-help { display: inline; }
+  .inspector dl.touch-help { display: grid; }
+  .inspector :is(.key-help, .key-btn kbd) { display: none; }
+}
+
+.inspector-empty dd {
+  margin: 0;
+  color: var(--soft);
+}
+
+.inspector-empty kbd + kbd {
+  margin-left: 3px;
+}
+
+/* Boards that cards stand on, see js/ui/nodes/boards/. The mouse goes through them to the canvas */
+.board-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.board {
+  --board-edge: color-mix(in srgb, var(--board-color) 86%, white);
+  --board-ink: color-mix(in srgb, var(--board-color) 30%, white);
+  --board-line: max(2px, 1px / var(--canvas-zoom));
+  /* On a canvas that is zoomed out the strip with the name and the line around it stay visible. The board gets higher at its
+     top for this, so that they do not cover the cards, but only as far as there is room below the next one */
+  --board-header: max(30px, min(26px / var(--canvas-zoom), var(--board-height) * 0.15, 30px + var(--board-room)));
+  --board-extra: calc(var(--board-header) - 30px + var(--board-line) - 2px);
+  position: absolute;
+  top: calc(-1 * var(--board-extra));
+  left: 0;
+  box-sizing: border-box;
+  height: calc(var(--board-height) + var(--board-extra));
+  background-color: color-mix(in srgb, var(--board-color) 52%, black);
+  /* No box-shadow: one of a big box with round corners makes every step of the canvas six times slower in Firefox */
+  border: var(--board-line) solid var(--board-edge);
+  border-bottom: 6px solid color-mix(in srgb, var(--board-color) 30%, black);
+  border-radius: 12px;
+  user-select: none;
+}
+
+.board--pcb {
+  background-image: var(--board-traces);
+  background-position: 8px calc(30px + var(--board-extra));
+  background-size: 270px 210px;
+}
+
+.board--metal {
+  background-image: var(--board-metal);
+  background-size: 16px 200px;
+}
+
+.board.is-selected {
+  outline: max(2px, 1.5px / var(--canvas-zoom)) solid var(--accent);
+}
+
+.board.is-target {
+  outline: max(2px, 1.5px / var(--canvas-zoom)) dashed #f2cc60;
+}
+
+.board-header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--board-header);
+  padding: 0 0.9em;
+  overflow: hidden;
+  color: var(--board-ink);
+  font-size: calc(var(--board-header) * 0.46);
+  font-weight: 600;
+  line-height: var(--board-header);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 10px 10px 0 0;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.board-header:hover {
+  background: color-mix(in srgb, var(--board-color) 45%, transparent);
+}
+
+.board-header:active {
+  cursor: grabbing;
+}
+
+.board-grip {
+  --grip-size: max(24px, min(18px / var(--canvas-zoom), var(--board-height) * 0.12));
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--grip-size);
+  height: var(--grip-size);
+  background: linear-gradient(135deg, transparent 55%, var(--board-ink) 55% 62%, transparent 62% 74%, var(--board-ink) 74% 81%, transparent 81%);
+  border-radius: 0 0 10px;
+  opacity: 0.7;
+  cursor: nwse-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.board-grip:hover {
+  opacity: 1;
+}
+
+/* Holes for screws */
+.board--pcb::before,
+.board--pcb::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  width: 14px;
+  height: 14px;
+  background: #17181b;
+  border: 3px solid #caa44a;
+  border-radius: 50%;
+}
+
+.board--pcb::after {
+  right: 28px;
+  left: auto;
+}
+
+/* Wires on a board as traces, see js/ui/nodes/boards/board_traces.js. They have the color of the board with a bit of that of their
+   type, and are darker on the lower side of the board */
+.board-traces {
+  --trace-copper: color-mix(in srgb, var(--board-color) 84%, white);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+
+.board-traces .trace {
+  --trace-color: color-mix(in srgb, var(--wire-color, var(--accent)) 20%, var(--trace-copper));
+  fill: none;
+  stroke: var(--trace-color);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: none;
+}
+
+.board-traces .trace--bottom {
+  stroke: color-mix(in srgb, var(--trace-color) 40%, color-mix(in srgb, var(--board-color) 45%, black));
+  stroke-width: 5;
+}
+
+.trace-via {
+  fill: #15171a;
+  stroke: #d0a94c;
+  stroke-width: 2.6;
+}
+
+.trace-pad {
+  fill: #dcb75c;
+  stroke: #7d6325;
+}
+
+/* What the mouse gets of a trace, and what shows its whole way */
+.trace-grip {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.trace-grip:hover {
+  stroke: rgba(255, 255, 255, 0.4);
+}
+
+.board-size {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.board-size input {
+  min-width: 0;
+}
+
+/* SVG connection lines inside the Rete area.
+   The Rete holder is 0x0, so a percentage size collapses to zero, and Chrome
+   does not render an <svg> with zero width or height. A fixed 1x1 box keeps it
+   rendering; overflow: visible shows the wires outside that box. */
+.node-wires-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wire-path {
+  fill: none;
+  stroke: var(--wire-color, var(--accent));
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  opacity: 0.9;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.wire-path:hover {
+  stroke-width: 3.5;
+  opacity: 1;
+}
+
+.wire-path--draft {
+  opacity: 0.75;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+
+.wire-type--xwl {
+  --wire-color: var(--e2-constant);
+  stroke-dasharray: 6 3;
+}
+
+.wire-type--s {
+  --wire-color: var(--e2-eventname);
+}
+
+.wire-type--n {
+  --wire-color: var(--e2-directive);
+}
+
+/* Entity cards */
+.entity-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 230px;
+  max-width: 310px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); /* without a blur: that is slow with many cards */
+  z-index: 2;
+  user-select: none;
+}
+
+/* The same card once more, in a window or in the scene: js/ui/nodes/canvas/card_mirrors.js. Nothing is around it there, so its dots are
+   inside, and its width does not depend on its values */
+.entity-card:where(.is-mirror) {
+  position: relative;
+  width: 310px;
+  max-width: none;
+  box-shadow: none;
+}
+
+.is-mirror:not(.entity-card--part) {
+  transform: scale(var(--mirror-scale, 1));
+  transform-origin: 0 0;
+}
+
+.is-mirror > .entity-card-header {
+  cursor: inherit;
+  touch-action: auto;
+}
+
+.is-mirror .port-dot {
+  margin-inline: 0 !important; /* also where a connector turns the rows */
+  pointer-events: none;
+}
+
+.is-mirror .port-row {
+  touch-action: auto;
+}
+
+.is-mirror .port-value {
+  max-width: 180px;
+}
+
+.is-mirror > .entity-card-body > .card-preview-slot:empty + .card-ports-slot:empty::after {
+  content: "No port is in use";
+  color: var(--muted);
+}
+
+/* See off_screen_cards.js. It keeps its size, and its ports are still the ends of wires */
+.entity-card.is-off-screen {
+  visibility: hidden;
+}
+
+/* Cards with a picture are bigger than other cards, in every view */
+.entity-card--cd_drive {
+  width: 465px;
+  max-width: none;
+}
+
+/* The picture of a screen is 512x512 in every view, so without zoom its pixels are those of the page. Around it are its
+   border, the padding of the body and the border of the card */
+.entity-card--screen {
+  --screen-size: 512px;
+  width: calc(var(--screen-size) + 2px + 20px + 2px);
+  max-width: none;
+}
+
+.entity-card--screen > .entity-card-body canvas {
+  display: block;
+  flex: none;
+  box-sizing: content-box;
+  width: var(--screen-size);
+  height: var(--screen-size);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #000;
+}
+
+/* DISC_CARD in js/ui/nodes/cd/cd_windows.js has the same size */
+.entity-card--gmod_wire_cd_disk:not(.entity-card--part) {
+  width: 384px;
+  max-width: none;
+}
+
+.entity-card.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  z-index: 3;
+}
+
+.entity-card.is-dragging {
+  cursor: grabbing;
+  z-index: 20;
+}
+
+/* A plug reaches into its socket, so its card has to be above that one, and that of a dish above its Transferer */
+.entity-card--gmod_wire_data_satellitedish,
+.entity-card--gmod_wire_plug {
+  z-index: 3;
+}
+
+.entity-card--gmod_wire_data_satellitedish.is-dragging,
+.entity-card--gmod_wire_plug.is-dragging {
+  z-index: 21;
+}
+
+.entity-card--gmod_wire_data_transferer.is-selected:not(.is-dragging),
+.entity-card--gmod_wire_socket.is-selected:not(.is-dragging) {
+  z-index: 2;
+}
+
+/* Drawn around the cards to select, see js/ui/nodes/canvas/selection_frame.js */
+.selection-frame {
+  position: absolute;
+  z-index: 30;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  pointer-events: none;
+}
+
+/* In the color of the group. The text can get bigger, but the header keeps its height, as everything on a card: they would not
+   fit any more on their boards and in their slots */
+.entity-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--kind) 26%, #222222);
+  border-bottom: 1px solid color-mix(in srgb, var(--kind) 38%, #222222);
+  border-radius: 7px 7px 0 0;
+  font-size: var(--card-title);
+  font-weight: 600;
+  line-height: 16px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.entity-card-header > .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--kind);
+}
+
+.entity-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entity-header-right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+/* What the node is makes room first for its name */
+.entity-card:not(.entity-card--part, .entity-card--minimal) > .entity-card-header > .entity-header-right {
+  flex: 0 1000 auto;
+  min-width: 0;
+}
+
+.entity-card:not(.entity-card--part, .entity-card--minimal) > .entity-card-header > .entity-header-right:has(.card-edit-btn) {
+  min-width: 54px;
+}
+
+/* The button for the window lies on the place of the text beside it, which gets shorter if there is no other room: a wider card would
+   not fit any more to its neighbors in circuits that are saved already */
+.entity-what {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.entity-card:not(.entity-card--part, .entity-card--minimal) > .entity-card-header > .entity-header-right:has(.card-window-btn) {
+  flex-grow: 1;
+  min-width: 72px;
+
+  & > .entity-what {
+    flex-grow: 1;
+    min-width: 22px;
+    height: 17px;
+  }
+
+  & .entity-class {
+    max-width: calc(100% - 28px);
+    margin-right: 28px;
+    margin-left: -28px; /* and so it needs no more than without the button */
+  }
+}
+
+:is(.entity-card--part, .entity-card--minimal) > .entity-card-header .entity-what {
+  display: none;
+}
+
+.entity-card--minimal > .entity-card-header .entity-what:has(.card-window-btn) {
+  display: flex;
+  width: 22px;
+  height: 17px;
+}
+
+/* These are only as wide as their titles, so it lies on the end of one as long as somebody needs it */
+.entity-card--minimal:not(.entity-card--cd_drive, .entity-card--gmod_wire_cd_disk) > .entity-card-header .entity-what:has(.card-window-btn) {
+  z-index: 1;
+  margin-left: -28px;
+
+  & > .card-window-btn {
+    background: #4a4a4a;
+  }
+
+  & > .card-window-btn[aria-pressed="true"] {
+    background: var(--accent);
+  }
+
+  .entity-card--minimal:not(:hover, .is-selected) & > .card-window-btn:not([aria-pressed="true"], :focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.card-window-btn {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 18px;
+  padding: 0;
+  color: #d8d8d8;
+  background: rgba(255, 255, 255, 0.12);
+  border: 0;
+  border-radius: 4px;
+}
+
+.card-window-btn .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.card-window-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.card-window-btn[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+.entity-class {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--kind) 45%, #b4b4b4);
+  font-size: var(--card-label);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-edit-btn {
+  flex: none;
+  padding: 2px 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: transparent;
+  font-size: var(--card-label);
+  line-height: 13px;
+}
+
+.card-edit-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.card-edit-btn:disabled {
+  background: rgba(255, 255, 255, 0.06);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.entity-card-body {
+  padding: 8px 10px;
+  font-size: var(--card-text);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card-preview-slot,
+.card-ports-slot {
+  display: contents;
+}
+
+.ports-group {
+  display: flex;
+  flex-direction: column;
+  margin-block: -2px;
+}
+
+/* The name of a port stands beside its dot, the value at the other end */
+.port-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 21px;
+  padding: 0 4px;
+  border-radius: 3px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--card-text);
+}
+
+.port-row--out {
+  justify-content: flex-end;
+}
+
+.port-row:hover {
+  background: #2d2d2d;
+}
+
+.port-name {
+  flex: none;
+  max-width: calc(100% - 40px);
+  overflow: hidden;
+  color: #a2a2a2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.port-name small {
+  color: #7d7d7d;
+}
+
+.port-row.is-wired .port-name {
+  color: #e4e4e4;
+}
+
+.port-row.is-drop-target {
+  outline: 1px solid var(--e2-eventname, #73daca);
+  background: rgba(115, 218, 202, 0.14);
+}
+
+.port-row.is-drop-invalid {
+  outline: 1px solid var(--c-error, #f7768e);
+  background: rgba(247, 118, 142, 0.14);
+}
+
+.port-value {
+  flex: 0 1000 auto;
+  min-width: 0;
+  max-width: 124px;
+  overflow: hidden;
+  color: var(--e2-directive);
+  font-family: var(--font-mono);
+  font-size: inherit;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.port-row--in .port-value {
+  margin-left: auto;
+}
+
+.port-row--out .port-value {
+  order: -1;
+  margin-right: auto;
+}
+
+.port-value:hover,
+.port-value:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.port-row--in,
+.port-row--out {
+  cursor: pointer;
+}
+
+/* Name, type and value of the port under the cursor, a .hint of editor.css with more in it */
+.port-hint {
+  z-index: 30;
+  /* Not at once, or it would flash while the cursor crosses a card */
+  animation-delay: 100ms;
+}
+
+.port-hint-name {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.port-hint small {
+  color: var(--muted);
+  font-size: inherit;
+}
+
+.port-hint code {
+  display: block;
+  color: var(--e2-directive);
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+}
+
+.port-hint > small {
+  display: block;
+}
+
+.port-hint > :empty {
+  display: none;
+}
+
+/* A dot in the color of a type */
+.port-mark {
+  flex: none;
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  background: var(--port-color, var(--accent));
+  border-radius: 50%;
+}
+
+/* From where to where the wire or the cable under the cursor goes. It comes late by itself, see wire_hint.js */
+.wire-hint {
+  animation-delay: 0s;
+}
+
+.wire-hint-ends {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+}
+
+/* What an end of a cable sends, below its name */
+.wire-hint-sends {
+  padding-left: 2ch;
+}
+
+/* On the edge of the card, where the wires end. That of a port without a wire is hollow */
+.port-dot {
+  position: relative;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--card);
+  border: 2px solid var(--port-color, var(--accent));
+  border-radius: 50%;
+  cursor: crosshair;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.port-row.is-wired .port-dot {
+  background: var(--port-color, var(--accent));
+}
+
+.port-row--in > .port-dot {
+  margin-left: -19.5px;
+}
+
+.port-row--out > .port-dot {
+  margin-right: -19.5px;
+}
+
+.entity-card--part .port-dot {
+  margin-inline: 0;
+}
+
+/* Invisible 22x22 hit area around the dot so click/drag does not miss */
+.port-dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+@media (pointer: coarse) {
+  /* A finger is wider, but above and below are other ports */
+  .port-dot::after {
+    inset: -6px -16px;
+    border-radius: 6px;
+  }
+
+  /* What sticks out of a card would catch fingers that only move the canvas */
+  .entity-card:not(.is-selected) > :is(.beam-knob--turns, .cable-pull) {
+    pointer-events: none;
+  }
+}
+
+.port-dot:hover {
+  transform: scale(1.25);
+}
+
+.port-type--n { --port-color: var(--e2-directive); }
+.port-type--s { --port-color: var(--e2-eventname); }
+.port-type--xwl { --port-color: var(--e2-constant); }
+.port-type--v { --port-color: #8b7cf6; }
+
+.textscreen-box {
+  margin: 0 0 4px;
+  padding: 6px 8px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  color: var(--e2-eventname);
+  font-family: var(--font-mono);
+  font-size: var(--card-text);
+  line-height: 14.85px;
+  white-space: pre-wrap;
+}
+
+/* One of several, as .segments in nodes_page.css */
+.card-view-switch {
+  display: flex;
+  padding: 2px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.card-view-switch button {
+  flex: 1;
+  min-height: var(--segment-height);
+  padding: 0 4px;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: 5px;
+}
+
+.card-view-switch button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--pressed);
+}
+
+.inspector-schema {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inspector-field {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  color: var(--soft);
+  font-size: var(--text-base);
+}
+
+.inspector-field:has(input[type="checkbox"]) {
+  grid-template-columns: 1fr auto;
+  min-height: 28px;
+  cursor: pointer; /* the whole line can be clicked */
+}
+
+.inspector-field:has(input[type="checkbox"]):hover {
+  color: var(--text);
+}
+
+/* Several things to choose from need the whole width there */
+.inspector-extension .inspector-field:not(:has(> input)) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.inspector :is(input[type="text"], input[type="number"], select) {
+  min-width: 0;
+  height: var(--field-height);
+  padding: 0 8px;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: var(--text-small) var(--font-mono);
+}
+
+.inspector :is(input, select):hover {
+  border-color: var(--border-strong);
+}
+
+.inspector input::placeholder {
+  color: #8a8a8a;
+}
+
+.inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inspector-actions > button {
+  flex: 1 0 auto;
+}
+
+.inspector-actions > :is(input, select) {
+  flex: 1 1 100px;
+}
+
+/* On or off, several can be on */
+.inspector-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inspector-chips button {
+  min-height: 26px;
+  padding: 0 11px;
+  border-radius: 13px;
+}
+
+.inspector-chips button[aria-pressed="true"] {
+  background: var(--pressed);
+  border-color: var(--accent);
+}
+
+.wire-type--v {
+  --wire-color: #8b7cf6;
+}
+
+/* What an AdvDupe2 file says of an entity, see js/ui/nodes/game_panel.js */
+.game-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+.game-fields > div {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.game-fields :is(dt, dd) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.game-fields dt {
+  color: var(--muted);
+}
+
+.game-fields dd {
+  font-family: var(--font-mono);
+  user-select: text;
+}
+
+.game-text {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  text-align: left;
+  font: inherit;
+}
+
+.game-text span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  white-space: pre-wrap;
+}
+
+.game-text small {
+  color: var(--muted);
+  font-family: var(--font-ui, inherit);
+}
+
+.inspector input[aria-invalid="true"] {
+  border-color: var(--status-err);
+}
+
+/* Wire Value constant values list */
+.inspector-value-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.inspector-value-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  grid-template-areas:
+    "name type"
+    "val  actions";
+  gap: 5px 6px;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.inspector-value-row.is-invalid {
+  border-color: rgba(248, 113, 113, 0.7);
+  background: rgba(248, 113, 113, 0.06);
+}
+
+.inspector-value-row > input[type="text"]:first-child {
+  grid-area: name;
+}
+
+.inspector-value-row > select {
+  grid-area: type;
+}
+
+.inspector-value-row > input[type="text"]:nth-of-type(2) {
+  grid-area: val;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+}
+
+.inspector-value-row input[type="text"],
+.inspector-value-row select {
+  width: 100%;
+  outline: none;
+}
+
+.inspector-value-row input[type="text"]:focus,
+.inspector-value-row select:focus {
+  border-color: var(--accent, #4f7cff);
+}
+
+.inspector-value-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.value-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 26px;
+  font-size: var(--text-small);
+  font-weight: 700;
+  border-radius: 4px;
+  user-select: none;
+  flex: 0 0 auto;
+}
+
+.value-status.is-ok {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+}
+
+.value-status.is-err {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.16);
+}
+
+.inspector-value-actions > button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  min-height: 26px;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-big);
+  line-height: 1;
+}
+
+.inspector .inspector-value-actions > button:hover {
+  color: #fff;
+  background: rgba(248, 113, 113, 0.25);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+/* Its picture is in a window, see js/ui/nodes/windows/device_content.js */
+.entity-card.is-in-window > .entity-card-body > .card-preview-slot:not(:empty) {
+  display: block;
+  position: relative;
+  pointer-events: none; /* a double click brings the window to the front */
+}
+
+.entity-card.is-in-window > .entity-card-body > .card-preview-slot > * {
+  opacity: 0.15;
+}
+
+.entity-card.is-in-window > .entity-card-body > .card-preview-slot:not(:empty)::after {
+  content: "Shown in a window";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+  font-size: var(--card-title);
+}
+
+.entity-card--screen.is-in-window > .entity-card-body > .card-preview-slot::after {
+  font-size: 24px;
+}
+
+.wire-digitalscreen-box {
+  image-rendering: pixelated;
+}
+
+.wire-egp-screen {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+:is(.entity-card--screen > .entity-card-body, .device-picture) .wire-egp-screen.is-translucent {
+  background: repeating-conic-gradient(#2a2a2a 0% 25%, #1a1a1a 0% 50%) 0 0 / 16px 16px;
+}
+
+/* Wire Button: a cap that goes down and lights up */
+.push-button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 60px;
+}
+
+.push-button-control {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 1px 0 6px; /* below is the side of the cap */
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  touch-action: none;
+}
+
+.push-button-control:hover {
+  background: none;
+}
+
+.push-button-cap {
+  /* Without light the color is still there, or nobody would know which button is which */
+  --cap: color-mix(in srgb, var(--button) 52%, #1e1e1e);
+  --side: color-mix(in srgb, var(--button) 24%, #0a0a0a);
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0 10px;
+  color: color-mix(in srgb, var(--button) 22%, #ffffff);
+  background: linear-gradient(color-mix(in srgb, var(--cap) 80%, #ffffff), var(--cap) 45%, color-mix(in srgb, var(--cap) 84%, #000000));
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 5px 0 var(--side);
+  font: 600 var(--card-title)/14px var(--font-ui);
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+  transition: transform 0.07s ease-out, box-shadow 0.07s ease-out;
+}
+
+.push-button-cap > span {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.push-button-control:hover .push-button-cap {
+  --cap: color-mix(in srgb, var(--button) 60%, #262626);
+}
+
+/* Down, with a lamp behind the cap */
+.push-button.is-on .push-button-cap {
+  --cap: var(--button);
+  color: var(--button-ink);
+  background: radial-gradient(ellipse 70% 120% at 50% 45%, color-mix(in srgb, var(--button) 68%, #ffffff), var(--button) 75%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 1px 0 var(--side),
+    0 0 12px color-mix(in srgb, var(--button) 55%, transparent);
+  text-shadow: none;
+  transform: translateY(4px);
+}
+
+.push-button-meta {
+  flex: none;
+  overflow: hidden;
+  color: var(--muted);
+  font: var(--card-note)/12px var(--font-mono);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wire Keyboard: all of it is the button that gives it the keys. While somebody types it is lit, and so are the held keys */
+.wire-keyboard {
+  height: 96px;
+}
+
+/* Its width does not depend on the values, or it would change with every key */
+.entity-card--gmod_wire_keyboard:not(.entity-card--minimal) {
+  width: 370px;
+  max-width: none;
+}
+
+.wire-keyboard-case {
+  --case: #282b33;
+  --keys: #474b57;
+  --side: #101217;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 92px; /* below is the side of the case */
+  padding: 7px 8px 8px;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 0 var(--side);
+  touch-action: none;
+}
+
+.wire-keyboard-case,
+.wire-keyboard-case:hover {
+  background: linear-gradient(color-mix(in srgb, var(--case) 94%, #ffffff), color-mix(in srgb, var(--case) 88%, #000000));
+}
+
+.wire-keyboard-case:hover {
+  --keys: #5a5f6e;
+}
+
+.wire-keyboard-case > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.keyboard-sides {
+  fill: #15171c;
+}
+
+.keyboard-keys {
+  fill: var(--keys);
+}
+
+.keyboard-leave-key {
+  fill: #e0a040;
+}
+
+.keyboard-held-keys {
+  fill: #eafff2;
+}
+
+.keyboard-lamp {
+  fill: #3a3d46;
+}
+
+.wire-keyboard-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0 20px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 21px;
+  box-shadow: 0 0 0 5px var(--case);
+  font: 600 calc(var(--card-title) + 9px)/42px var(--font-ui);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* On a small canvas it covers the keys, which nobody can see there */
+.is-distant .wire-keyboard-label {
+  inset: 5px;
+  padding: 0;
+  border-radius: 5px;
+  font-size: 42px;
+  line-height: 82px;
+  transform: none;
+}
+
+.wire-keyboard-label:empty {
+  display: none;
+}
+
+.wire-keyboard-case:hover .wire-keyboard-label {
+  background: var(--accent-hover);
+}
+
+.wire-keyboard[data-state="typing"] .wire-keyboard-case {
+  --case: #18322a;
+  --keys: #2f7d52;
+  --side: #0b1711;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 0 var(--side), 0 0 12px rgba(79, 179, 122, 0.45);
+}
+
+.wire-keyboard[data-state="typing"] .keyboard-lamp:first-of-type {
+  fill: #7dffb0;
+}
+
+.wire-keyboard[data-state="locked"] .wire-keyboard-case {
+  --keys: #3a3636;
+  cursor: not-allowed;
+}
+
+.wire-keyboard[data-state="locked"] .wire-keyboard-label {
+  color: #f0a0a0;
+  background: #4a2c2c;
+}
+
+/* The width of these cards does not depend on what they show, or one of two that stand together would lose its place */
+.entity-card--gmod_wire_data_transferer,
+.entity-card--gmod_wire_data_satellitedish.connector-right {
+  width: 300px;
+}
+
+.entity-card--gmod_wire_plug.connector-right {
+  width: 280px;
+}
+
+.entity-card--gmod_wire_data_transferer.entity-card--minimal,
+.entity-card--gmod_wire_data_satellitedish.connector-right.entity-card--minimal {
+  width: 220px;
+}
+
+.entity-card--gmod_wire_plug.connector-right.entity-card--minimal {
+  width: 200px;
+}
+
+/* The laser or the dish stands at the right corner, and the entity with it: rightCardAnchor in js/entities/ needs this width */
+.entity-card.beam-right,
+.entity-card.beam-right.entity-card--minimal {
+  width: 300px;
+}
+
+/* Connectors with a type, which ALX PC has */
+.entity-card.has-connector {
+  width: 250px;
+}
+
+.entity-card.has-connector.entity-card--minimal {
+  width: 200px;
+}
+
+/* A usual socket at the right edge of a board, USUAL_WIDTHS and MINIMAL_WIDTHS in js/ui/nodes/boards/board_docks.js */
+.entity-card--gmod_wire_socket.is-at-edge {
+  width: 280px;
+}
+
+.entity-card--gmod_wire_socket.is-at-edge.entity-card--minimal {
+  width: 200px;
+}
+
+.entity-card.has-slot {
+  min-height: max(80px, calc(var(--port-rows, 0) * 13px + 4px));
+}
+
+/* The connector of a card, on the edge that the user has chosen: js/ui/nodes/cables/connector_shapes.js */
+.connector-picture {
+  position: absolute;
+  top: 39px; /* inside of the border of the card, CONNECTOR_Y in js/ui/nodes/rete_adapter.js */
+  left: 100%;
+  margin-left: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.connector-left > .connector-picture {
+  left: -2px;
+  margin: 0;
+  transform: scaleX(-1);
+}
+
+/* The dots of all ports are at the edge without the connector */
+.ports-inward.connector-right .port-row--out,
+.ports-inward.connector-left .port-row--in {
+  flex-direction: row-reverse;
+}
+
+.ports-inward.connector-right:not(.entity-card--part, .entity-card--minimal) .port-row--out > .port-dot {
+  margin: 0 0 0 -19.5px;
+}
+
+.ports-inward.connector-right .port-row--out > .port-value {
+  margin: 0 0 0 auto;
+}
+
+.ports-inward.connector-left:not(.entity-card--part, .entity-card--minimal) .port-row--in > .port-dot {
+  margin: 0 -19.5px 0 0;
+}
+
+.ports-inward.connector-left .port-row--in > .port-value {
+  margin: 0 auto 0 0;
+}
+
+/* There inputs and outputs look the same, so a line is between them */
+.ports-inward {
+  --port-divider: #404040;
+}
+
+.ports-inward .ports-group--in + .ports-group--out {
+  margin-top: 0;
+  padding-top: 4px;
+  border-top: 1px solid var(--port-divider);
+}
+
+/* A cable: its ends are cards of plugs without anything but the connector, see js/ui/nodes/cables/cable_shapes.js */
+.entity-card.entity-card--cable {
+  width: var(--cable-end-width);
+  min-width: 0;
+  height: 34px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  z-index: 5;
+}
+
+.entity-card.entity-card--cable.is-dragging {
+  z-index: 21;
+}
+
+.entity-card.entity-card--cable.is-selected {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.entity-card--cable > .entity-card-body {
+  display: none;
+}
+
+/* The mouse holds it here, and also at its tip */
+.entity-card--cable > .entity-card-header {
+  position: absolute;
+  inset: 0 -16px;
+  opacity: 0;
+}
+
+.entity-card--cable > .connector-picture {
+  top: 17px;
+  margin: 0;
+}
+
+.entity-card--cable.connector-left > .connector-picture {
+  left: -1px;
+}
+
+.cable-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cable-grip {
+  stroke: transparent;
+  stroke-width: 20;
+  pointer-events: stroke;
+  cursor: grab;
+}
+
+/* A free socket: a cable is pulled out of its connector */
+.cable-pull {
+  position: absolute;
+  top: 22px;
+  left: 100%;
+  width: 18px;
+  height: 34px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.connector-left > .cable-pull {
+  right: 100%;
+  left: auto;
+}
+
+.is-linked > .cable-pull,
+.has-cord > .cable-pull,
+.has-slot > .cable-pull {
+  display: none;
+}
+
+.cable-length {
+  display: grid;
+  grid-template-columns: 1fr 84px;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.color-swatch,
+.color-swatch:hover {
+  width: 24px;
+  height: 24px;
+  min-height: 0; /* buttons of windows are higher */
+  padding: 0;
+  background: var(--swatch-color);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+}
+
+.color-swatch[data-color=""] {
+  border-radius: 50%;
+}
+
+.color-choice > input[type="color"] {
+  width: 38px;
+  height: 24px;
+  padding: 1px;
+}
+
+.color-swatch[aria-pressed="true"],
+.color-choice > .is-used {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.entity-card--gmod_wire_data_transferer.is-snap-ready,
+.entity-card--gmod_wire_plug.is-snap-ready,
+.entity-card--gmod_wire_socket.is-snap-ready {
+  outline: 2px dashed #f2cc60;
+}
+
+/* The rope of this plug is too short */
+.entity-card.is-rope-short {
+  outline: 2px solid #ff4d4d;
+  outline-offset: 2px;
+}
+
+.entity-card.entity-card--cable.is-rope-short {
+  outline: none;
+}
+
+.entity-card--cable.is-rope-short > .connector-picture {
+  filter: drop-shadow(0 0 1.5px #ff4d4d) drop-shadow(0 0 1.5px #ff4d4d) drop-shadow(0 0 3px #ff4d4d);
+}
+
+/* A compile or runtime error. Chips have a red header anyway, so the frame is bright */
+.entity-card.is-error {
+  border-color: #ff5a5a;
+  box-shadow: 0 0 0 2px #ff5a5a;
+}
+
+.entity-card.is-error.is-selected {
+  box-shadow: 0 0 0 1px #ff5a5a, 0 0 0 3px var(--accent);
+}
+
+.wire-puzzle-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 24px;
+  padding: 4px 7px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--card-note);
+  line-height: 13px;
+}
+
+.wire-puzzle-badge.is-linked {
+  border-color: rgba(115, 218, 202, 0.55);
+}
+
+.wire-puzzle-status {
+  color: var(--text);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.wire-puzzle-meta {
+  color: var(--muted);
+}
+
+.wire-gate-label {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* Indicator: a lamp in its color */
+.wire-indicator {
+  height: 22px;
+  background: var(--indicator-color);
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, 0.3),
+    0 0 10px var(--indicator-color);
+}
+
+/* E2 quota/CPU usage readout (Wiremod E2 world tip) */
+.e2-perf-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 3px 7px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--card-note);
+  line-height: 14px;
+  text-align: center;
+}
+
+.e2-perf-ops {
+  color: var(--text);
+}
+
+.e2-perf-cpu {
+  color: var(--muted);
+}
+
+/* 70% soft quota (green), 30% hard quota (red) */
+.e2-perf-bar {
+  position: relative;
+  height: 8px;
+  border: 1px solid #000;
+  background: linear-gradient(to right, rgb(0, 170, 0) 0 70%, rgb(170, 0, 0) 70% 100%);
+  overflow: hidden;
+}
+
+.e2-perf-bar-used {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.plug-snap-guide {
+  fill: none;
+  stroke: #f2cc60;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.plug-snap-guide--blocked {
+  stroke: #ff4d4d;
+  stroke-width: 3;
+}
+
+.plug-link-path {
+  fill: none;
+  stroke: #73daca;
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.plug-link-path--dish {
+  stroke: var(--e2-typename);
+}
+
+/* The connectors themselves show it, but a double click there still pulls the plug out */
+.plug-link-path.is-docked {
+  stroke: transparent;
+}
+
+.plug-link-path.is-detached {
+  stroke-dasharray: 6 4;
+  opacity: 0.85;
+}
+
+.plug-link-path:hover {
+  stroke-width: 5;
+  opacity: 1;
+}
+
+/* The knob of a beam, at the place where its entity stands: cardAnchor in js/entities/, which starts at the
+   border of the card. A laser that can be turned or a dish, see js/ui/nodes/canvas/beam_shapes.js */
+.beam-knob {
+  --beam-color: #c3c8d2;
+  position: absolute;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.beam-knob--turns {
+  width: 50px;
+  height: 50px;
+  margin: -26px 0 0 -26px;
+}
+
+.beam-knob[data-side="right"] .beam-mount {
+  transform: scaleX(-1);
+}
+
+.beam-knob:active {
+  cursor: grabbing;
+}
+
+.beam-knob > svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.beam-light {
+  fill: var(--beam-color);
+}
+
+.beam-grip {
+  fill: var(--beam-color);
+  stroke: var(--bg-deep);
+  stroke-width: 1.5;
+}
+
+.beam-ring,
+.beam-arrow,
+.beam-waves {
+  fill: none;
+  stroke: #d5d8e0;
+  stroke-width: 2;
+}
+
+.beam-arrow-tip {
+  fill: #d5d8e0;
+}
+
+.beam-arrow,
+.beam-arrow-tip,
+.beam-waves {
+  opacity: 0.6;
+}
+
+.beam-waves {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.beam-ring {
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  opacity: 0;
+}
+
+/* The mouse is at it, or its card is selected */
+.beam-knob--turns:hover :is(.beam-arrow, .beam-arrow-tip, .beam-ring),
+.is-aiming > .beam-knob :is(.beam-arrow, .beam-arrow-tip, .beam-ring),
+.entity-card.is-selected > .beam-knob :is(.beam-arrow, .beam-arrow-tip, .beam-ring) {
+  opacity: 1;
+}
+
+.beam-knob--turns:hover .beam-grip,
+.is-aiming > .beam-knob .beam-grip {
+  stroke: #fff;
+}
+
+/* Its beam is turned now, and nothing covers it */
+.entity-card.is-aiming {
+  z-index: 22;
+}
+
+/* What it could hit */
+.beam-knob.is-beam-target::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 19px);
+  left: calc(50% - 19px);
+  width: 38px;
+  height: 38px;
+  border: 2px dashed #f2cc60;
+  border-radius: 50%;
+}
+
+.beam-knob[data-beam="hit"],
+.beam--hit {
+  --beam-color: #4ade80;
+}
+
+.beam-knob[data-beam="refused"],
+.beam--refused {
+  --beam-color: var(--c-error, #f7768e);
+}
+
+.beam-knob[data-beam="off"] {
+  --beam-color: #30343d;
+}
+
+.beam {
+  stroke: var(--beam-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.beam-glow {
+  stroke-width: 8;
+  opacity: 0.2;
+}
+
+.beam--none {
+  --beam-color: var(--muted);
+  opacity: 0.45;
+}
+
+.beam--none .beam-glow {
+  display: none;
+}
+
+/* Our own ports, which do not exist in Wiremod */
+.port-custom {
+  padding: 0 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  font-size: 10.5px;
+  line-height: 1.1;
+}
+
+/* Contraption card: the cards of its parts are inside of it */
+.entity-card[hidden] {
+  display: none;
+}
+
+.card-parts-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.entity-card--part {
+  position: relative;
+  min-width: 0;
+  max-width: none;
+  background: var(--panel);
+  border-color: var(--border);
+  border-radius: 4px;
+  box-shadow: none;
+  z-index: auto;
+}
+
+.entity-card--part.is-selected {
+  box-shadow: 0 0 0 1px var(--accent);
+  z-index: auto;
+}
+
+.entity-card--part > .entity-card-header {
+  padding: 3px 8px;
+  background: transparent;
+  border-bottom: 0;
+  font-size: var(--card-text);
+  line-height: 15px;
+  cursor: default;
+}
+
+.entity-card--part .entity-class {
+  display: none;
+}
+
+.entity-card--part > .entity-card-body {
+  padding: 0 6px 5px;
+}
+
+.entity-card--gmod_wire_cd_disk.entity-card--part > .entity-card-body {
+  display: none;
+}
+
+.entity-card.is-drop-ready {
+  border-color: var(--status-ok);
+  box-shadow: 0 0 0 2px var(--status-ok);
+}
+
+.entity-card.is-drop-refused {
+  border-color: var(--status-err);
+  box-shadow: 0 0 0 2px var(--status-err);
+}
+
+/* Minimal view of a card: everything but the ports, the wired ones are dots on its edges */
+.entity-card.is-revealed {
+  z-index: 20;
+}
+
+.entity-card--minimal {
+  min-width: 120px;
+  min-height: calc(var(--port-rows, 0) * 13px + 4px);
+}
+
+.entity-card--minimal > .entity-card-header {
+  padding: 4px 12px;
+  border-bottom: 0;
+  border-radius: 7px;
+  font-size: min(var(--card-title), 13px);
+}
+
+.entity-card--minimal > .entity-card-header .entity-class {
+  display: none;
+}
+
+/* The numbers of the quota change all the time, the card must not change its width with them */
+.entity-card--minimal.entity-card--gmod_wire_expression2 {
+  min-width: 190px;
+}
+
+.entity-card--minimal > .entity-card-body {
+  padding: 0;
+  gap: 0;
+}
+
+/* Away from the dots on the edges; pictures take the whole width */
+.entity-card--minimal > .entity-card-body > .card-preview-slot > div {
+  margin: 2px 8px 6px;
+}
+
+.entity-card--minimal > .entity-card-body > .card-preview-slot > .cd-drive-preview {
+  margin: 0;
+}
+
+.entity-card--minimal .card-parts-slot {
+  gap: 0;
+}
+
+.entity-card--minimal > .entity-card-body > .card-ports-slot > .ports-group {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  justify-content: space-evenly;
+  margin: 0;
+  pointer-events: none;
+}
+
+.entity-card--minimal > .entity-card-body > .card-ports-slot > .ports-group--in {
+  left: -6px;
+}
+
+.entity-card--minimal > .entity-card-body > .card-ports-slot > .ports-group--out {
+  right: -6px;
+}
+
+.entity-card--minimal.ports-inward > .entity-card-body > .card-ports-slot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -6px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  pointer-events: none;
+}
+
+.entity-card--minimal.ports-inward.connector-left > .entity-card-body > .card-ports-slot {
+  right: -6px;
+  left: auto;
+}
+
+.entity-card--minimal.ports-inward > .entity-card-body > .card-ports-slot > .ports-group {
+  display: contents;
+}
+
+.entity-card--minimal.ports-inward .ports-group--in + .ports-group--out::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  margin: 0 -4px; /* wider than the dots, but they stay where they are */
+  background: #a4a8b3;
+  border-radius: 1px;
+}
+
+.entity-card--minimal > .entity-card-body > .card-ports-slot .port-row {
+  height: auto;
+  padding: 0;
+  background: none;
+}
+
+.entity-card--minimal > .entity-card-body > .card-ports-slot .port-row > :not(.port-dot) {
+  display: none;
+}
+
+.entity-card--minimal > .entity-card-body > .card-ports-slot .port-dot {
+  margin: 0;
+}
+
+.entity-card--minimal .wire-puzzle-status:not(.wire-gate-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entity-card--minimal > .entity-card-body > .card-ports-slot .port-dot::after {
+  inset: -2px;
+}
+
+/* A screen in the minimal view: only the picture, so several of them can stand side by side */
+.entity-card--bare {
+  width: calc(var(--screen-size) + 2px);
+  border-radius: 0;
+}
+
+.entity-card--bare > .entity-card-body canvas {
+  border: 0;
+  border-radius: 0;
+}
+
+.entity-card--bare > .entity-card-header {
+  position: absolute;
+  right: -1px;
+  bottom: 100%;
+  left: -1px;
+  display: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px 5px 0 0;
+}
+
+.entity-card--bare:is(:hover, .is-selected, .is-dragging) > .entity-card-header {
+  display: flex;
+}
+
+.entity-card--bare:hover {
+  z-index: 4;
+}
+
+/* CD drive */
+.cd-drive-preview {
+  position: relative;
+  margin: -8px -10px 0;
+}
+
+.cd-drive-preview canvas {
+  display: block;
+  width: 100%;
+  background: var(--bg-deep);
+}
+
+.cd-drive-status {
+  min-height: 46px;
+  padding: 6px 10px;
+  border-block: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--card-text);
+  line-height: 16.5px;
+  white-space: pre-wrap;
+}
+
+.cd-drive-status b {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cd-drive-status b.is-error {
+  color: var(--status-err);
+}
+
+.cd-drive-status span {
+  color: var(--muted);
+}
+
+/* Over the whole drive while a disc waits for the CD Lock */
+.cd-drive-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px;
+  background: rgba(12, 12, 14, 0.78);
+  font-size: var(--card-title);
+  text-align: center;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+
+.cd-drive-cover.is-shown {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cd-drive-cover strong {
+  font-size: calc(var(--card-title) * 5);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.cd-drive-cover span {
+  color: var(--muted);
+}
+
+.cd-drive-cover.is-done {
+  background: rgba(12, 12, 14, 0.5);
+}
+
+.cd-drive-cover.is-done strong {
+  color: var(--status-ok);
+}
+
+/* CD Disk */
+.cd-disc-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cd-disc-canvas {
+  flex: none;
+  width: 180px;
+  height: 180px;
+}
+
+.cd-disc-facts {
+  color: var(--muted);
+  font-size: var(--card-text);
+  line-height: 1.6;
+}
+
+/* Colors of a map, also in the windows: the memory in use, the rest and the part on the screen */
+:is(.memory-map canvas, .memory-map-card) {
+  display: block;
+  color: var(--accent);
+  border: 0 solid var(--border);
+  outline: 0 solid var(--text);
+  cursor: pointer;
+}
+
+.memory-map-card {
+  width: 100%;
+  height: 32px;
+}
+
+/* Message of the day, see js/contraptions/motd.js */
+.entity-card--motd {
+  width: 340px;
+  max-width: none;
+}
+
+.entity-card--minimal.entity-card--motd {
+  width: auto;
+}
+
+.motd-card {
+  max-height: 360px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.entity-card--minimal .motd-card {
+  display: none;
+}

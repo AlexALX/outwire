@@ -1,0 +1,313 @@
+{
+  "info": {
+    "name": "Case",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":2626,"y":100},
+        "name": "SATA inside",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_2"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "sata"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_3",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":3016,"y":100},
+        "name": "eSATA",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_2"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "sata"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_4",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":2696,"y":456},
+        "name": "USB Header",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_3"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "front_usb"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_5",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":3016,"y":326},
+        "name": "USB 0",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_3"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "usb"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_6",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":3016,"y":656},
+        "name": "USB 1",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_3"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "usb"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_7",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":2666,"y":874},
+        "name": "Front Buttons",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_4"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "front_buttons"
+      }
+    },
+    {
+      "id": "gmod_wire_button_8",
+      "className": "gmod_wire_button",
+      "node": {
+        "position": {"x":2962,"y":868},
+        "name": "Power",
+        "cardView": "minimal",
+        "board": "board_4"
+      },
+      "config": {
+        "toggle": false,
+        "entityout": false,
+        "offValue": 0,
+        "onValue": 1,
+        "toggledOn": false,
+        "color": "#4a86e8",
+        "text": "POWER"
+      }
+    },
+    {
+      "id": "gmod_wire_button_9",
+      "className": "gmod_wire_button",
+      "node": {
+        "position": {"x":2962,"y":970},
+        "name": "Reset",
+        "cardView": "minimal",
+        "board": "board_4"
+      },
+      "config": {
+        "toggle": false,
+        "entityout": false,
+        "offValue": 0,
+        "onValue": 1,
+        "toggledOn": false,
+        "color": "",
+        "text": "RESET"
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_10",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":3126,"y":887},
+        "name": "Power LED",
+        "cardView": "minimal",
+        "board": "board_4"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#00ff00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_11",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":3126,"y":989},
+        "name": "HDD LED",
+        "cardView": "minimal",
+        "board": "board_4"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#ff0000",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_button_8.Out->gmod_wire_socket_7.H",
+      "fromId": "gmod_wire_button_8",
+      "fromPort": "Out",
+      "toId": "gmod_wire_socket_7",
+      "toPort": "H"
+    },
+    {
+      "id": "gmod_wire_button_9.Out->gmod_wire_socket_7.G",
+      "fromId": "gmod_wire_button_9",
+      "fromPort": "Out",
+      "toId": "gmod_wire_socket_7",
+      "toPort": "G"
+    },
+    {
+      "id": "gmod_wire_socket_7.H->gmod_wire_indicator_10.A",
+      "fromId": "gmod_wire_socket_7",
+      "fromPort": "H",
+      "toId": "gmod_wire_indicator_10",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_7.G->gmod_wire_indicator_11.A",
+      "fromId": "gmod_wire_socket_7",
+      "fromPort": "G",
+      "toId": "gmod_wire_indicator_11",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_5.A->gmod_wire_socket_4.A",
+      "fromId": "gmod_wire_socket_5",
+      "fromPort": "A",
+      "toId": "gmod_wire_socket_4",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_6.A->gmod_wire_socket_4.B",
+      "fromId": "gmod_wire_socket_6",
+      "fromPort": "A",
+      "toId": "gmod_wire_socket_4",
+      "toPort": "B"
+    },
+    {
+      "id": "gmod_wire_socket_4.A->gmod_wire_socket_5.A",
+      "fromId": "gmod_wire_socket_4",
+      "fromPort": "A",
+      "toId": "gmod_wire_socket_5",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_4.B->gmod_wire_socket_6.A",
+      "fromId": "gmod_wire_socket_4",
+      "fromPort": "B",
+      "toId": "gmod_wire_socket_6",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_2.A->gmod_wire_socket_3.A",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_socket_3",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_3.A->gmod_wire_socket_2.A",
+      "fromId": "gmod_wire_socket_3",
+      "fromPort": "A",
+      "toId": "gmod_wire_socket_2",
+      "toPort": "A"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 3266,
+      "height": 4040,
+      "name": "Case",
+      "color": "#2a2c33",
+      "look": "metal",
+      "wires": "curves"
+    },
+    {
+      "id": "board_3",
+      "position": {
+        "x": 2696,
+        "y": 290
+      },
+      "width": 570,
+      "height": 516,
+      "name": "Front USB",
+      "color": "#c6c6c6",
+      "look": "metal",
+      "wires": "curves",
+      "board": "board_1"
+    },
+    {
+      "id": "board_4",
+      "position": {
+        "x": 2666,
+        "y": 828
+      },
+      "width": 600,
+      "height": 248,
+      "name": "Front Panel",
+      "color": "#c6c6c6",
+      "look": "metal",
+      "wires": "curves",
+      "board": "board_1"
+    },
+    {
+      "id": "board_2",
+      "position": {
+        "x": 2626,
+        "y": 64
+      },
+      "width": 640,
+      "height": 186,
+      "name": "Front eSATA",
+      "color": "#c6c6c6",
+      "look": "metal",
+      "wires": "curves",
+      "board": "board_1"
+    }
+  ]
+}

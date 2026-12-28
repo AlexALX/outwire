@@ -1,0 +1,15 @@
+## SHOULD_PASS:EXECUTE
+
+@inputs Screen:wirelink
+
+# Without @strict functions do not throw errors but return a default value
+
+local E = noentity()
+assert(E:id() == 0)
+assert(E:steamID() == "")
+assert(E:pos() == vec(0, 0, 0))
+E:setAlpha(100)
+
+# The input is not wired
+assert(!Screen:egpBox(1, vec2(0, 0), vec2(1, 1)))
+assert(Screen:egpNumObjects() == -1)

@@ -1,0 +1,35 @@
+## SHOULD_PASS:EXECUTE
+
+timer("tick", 1000)
+assert(getTimers():count() == 1)
+assert(getTimers()[1, string] == "tick")
+
+stoptimer("tick")
+assert(getTimers():count() == 0)
+
+# The same time as a number and as a table
+local Time = 1700000000
+local Date = dateUTC(Time)
+assert(Date["year", number] == 2023)
+assert(Date["month", number] == 11)
+assert(Date["day", number] == 14)
+assert(Date["hour", number] == 22)
+assert(Date["min", number] == 13)
+assert(Date["sec", number] == 20)
+assert(Date["yday", number] == 318)
+assert(Date["wday", number] == 3)
+assert(time(date(Time)) == Time)
+assert(time(date(Time + 15000000)) == Time + 15000000)
+
+# Noon, if there is no hour
+local Noon = date(time(table("year" = 2024, "month" = 2, "day" = 29)))
+assert(Noon["month", number] == 2)
+assert(Noon["day", number] == 29)
+assert(Noon["hour", number] == 12)
+assert(Noon["yday", number] == 60)
+
+# Days and months outside of their range go on in the next ones
+local Next = date(time(table("year" = 2023, "month" = 13, "day" = 32, "hour" = 0)))
+assert(Next["year", number] == 2024)
+assert(Next["month", number] == 2)
+assert(Next["day", number] == 1)

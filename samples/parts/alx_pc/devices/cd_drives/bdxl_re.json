@@ -1,0 +1,418 @@
+{
+  "info": {
+    "name": "CD Drive BDXL-RE",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":36},
+        "name": "SATA",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "sata",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1008,"y":796},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/CD_Drive.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "cd_drive_4",
+      "className": "cd_drive",
+      "node": {
+        "position": {"x":360,"y":36},
+        "name": "BDXL-RE",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "preset": "BDXL-RE",
+        "showAllPorts": false
+      },
+      "dupeInfo": {
+        "parts": ["prop_physics_5","prop_physics_6","prop_physics_7","prop_physics_8","prop_physics_9","prop_physics_10","prop_physics_11","gmod_wire_cd_lock_12","gmod_wire_cd_ray_13","gmod_wire_cd_ray_14","gmod_wire_hydraulic_15","gmod_wire_hydraulic_16","gmod_wire_value_17"],
+        "disc": null
+      }
+    },
+    {
+      "id": "prop_physics_5",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Base"
+      },
+      "config": {
+        "solid": true,
+        "model": "models/hunter/blocks/cube025x150x025.mdl",
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      },
+      "hosted": true
+    },
+    {
+      "id": "prop_physics_6",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Stand"
+      },
+      "config": {
+        "solid": true,
+        "model": "models/hunter/blocks/cube025x05x025.mdl",
+        "pos": [-11.96,-41.62,23.71],
+        "angles": [0,180,270],
+        "entityOutput": false
+      },
+      "hosted": true
+    },
+    {
+      "id": "prop_physics_7",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Foot"
+      },
+      "config": {
+        "solid": true,
+        "model": "models/hunter/blocks/cube025x075x025.mdl",
+        "pos": [11.87,-53.34,-11.85],
+        "angles": [0,-90,0],
+        "entityOutput": false
+      },
+      "hosted": true
+    },
+    {
+      "id": "prop_physics_8",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Foot 2"
+      },
+      "config": {
+        "solid": true,
+        "model": "models/hunter/blocks/cube025x075x025.mdl",
+        "pos": [-23.71,17.77,-11.86],
+        "angles": [0,90,0],
+        "entityOutput": false
+      },
+      "hosted": true
+    },
+    {
+      "id": "prop_physics_9",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Column"
+      },
+      "config": {
+        "solid": true,
+        "model": "models/hunter/blocks/cube025x125x025.mdl",
+        "pos": [-0.01,5.82,23.76],
+        "angles": [0,0,270],
+        "entityOutput": false
+      },
+      "hosted": true
+    },
+    {
+      "id": "prop_physics_10",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Top"
+      },
+      "config": {
+        "solid": true,
+        "model": "models/hunter/blocks/cube025x125x025.mdl",
+        "pos": [-11.89,5.77,82.99],
+        "angles": [0,180,180]
+      },
+      "hosted": true
+    },
+    {
+      "id": "prop_physics_11",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Gear"
+      },
+      "config": {
+        "solid": true,
+        "model": "models/props_phx/gears/spur9.mdl",
+        "pos": [-5.93,-47.4,35.79],
+        "angles": [0,0,0]
+      },
+      "hosted": true
+    },
+    {
+      "id": "gmod_wire_cd_lock_12",
+      "className": "gmod_wire_cd_lock",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "CD Lock"
+      },
+      "config": {
+        "model": "models/venompapa/wirecdlock.mdl",
+        "pos": [-5.93,-47.4,41.91],
+        "angles": [0,0,0],
+        "wirelinkOutput": true
+      },
+      "hosted": true
+    },
+    {
+      "id": "gmod_wire_cd_ray_13",
+      "className": "gmod_wire_cd_ray",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "CD Ray"
+      },
+      "config": {
+        "localPosOutput": true,
+        "model": "models/jaanus/wiretool/wiretool_range.mdl",
+        "pos": [-6,-38,12],
+        "angles": [0,0,0],
+        "range": 38,
+        "track": 34,
+        "wirelinkOutput": true
+      },
+      "hosted": true
+    },
+    {
+      "id": "gmod_wire_cd_ray_14",
+      "className": "gmod_wire_cd_ray",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "CD Ray 2"
+      },
+      "config": {
+        "localPosOutput": true,
+        "model": "models/jaanus/wiretool/wiretool_range.mdl",
+        "pos": [-5.89,-37.23,70.99],
+        "angles": [0,180,180],
+        "range": 38,
+        "track": 34,
+        "wirelinkOutput": true
+      },
+      "hosted": true
+    },
+    {
+      "id": "gmod_wire_hydraulic_15",
+      "className": "gmod_wire_hydraulic",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Hydraulic"
+      },
+      "config": {
+        "homeLengthOutput": true,
+        "model": "models/beer/wiremod/hydraulic_mini.mdl",
+        "ent1": "gmod_wire_cd_ray_13",
+        "ent2": "prop_physics_6",
+        "lpos1": [0,3.91,1.3],
+        "lpos2": [-6.12,11.36,11.8],
+        "speed": 4,
+        "fixed": true,
+        "negate": false,
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      },
+      "hosted": true
+    },
+    {
+      "id": "gmod_wire_hydraulic_16",
+      "className": "gmod_wire_hydraulic",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Hydraulic 2"
+      },
+      "config": {
+        "homeLengthOutput": true,
+        "model": "models/beer/wiremod/hydraulic_mini.mdl",
+        "ent1": "gmod_wire_cd_ray_14",
+        "ent2": "prop_physics_9",
+        "lpos1": [0,3.91,0.14],
+        "lpos2": [-5.94,-45.33,11.86],
+        "speed": 4,
+        "fixed": true,
+        "negate": false,
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      },
+      "hosted": true
+    },
+    {
+      "id": "gmod_wire_value_17",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Constant Value"
+      },
+      "config": {
+        "values": [{"name":"Device_Name","type":"s","value":"Wire BDXL-RE Drive"},{"name":"SupportedDiscs","type":"s","value":"CD=1,Mini-CD=1,DVD=1,Mini-DVD=1,HD-DVD=1,BD=1,Mini-BD=1,BDXL=1,M-BDXL=1"}],
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "guessType": true
+      },
+      "hosted": true
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_socket_2.A->gmod_wire_expression2_3.InA",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_socket_2.Wirelink->gmod_wire_expression2_3.PlugSocket",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "PlugSocket"
+    },
+    {
+      "id": "prop_physics_5.Entity->gmod_wire_expression2_3.DriveBase",
+      "fromId": "prop_physics_5",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "DriveBase"
+    },
+    {
+      "id": "gmod_wire_cd_ray_13.Wirelink->gmod_wire_expression2_3.Reader",
+      "fromId": "gmod_wire_cd_ray_13",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Reader"
+    },
+    {
+      "id": "gmod_wire_cd_ray_13.LocalPos->gmod_wire_expression2_3.ReaderPos",
+      "fromId": "gmod_wire_cd_ray_13",
+      "fromPort": "LocalPos",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "ReaderPos"
+    },
+    {
+      "id": "prop_physics_10.Entity->gmod_wire_expression2_3.DriveBaseUp",
+      "fromId": "prop_physics_10",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "DriveBaseUp"
+    },
+    {
+      "id": "gmod_wire_cd_ray_14.Wirelink->gmod_wire_expression2_3.ReaderUp",
+      "fromId": "gmod_wire_cd_ray_14",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "ReaderUp"
+    },
+    {
+      "id": "gmod_wire_cd_ray_14.LocalPos->gmod_wire_expression2_3.ReaderPosUp",
+      "fromId": "gmod_wire_cd_ray_14",
+      "fromPort": "LocalPos",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "ReaderPosUp"
+    },
+    {
+      "id": "cd_drive_4.MaxPos->gmod_wire_expression2_3.MaxPos",
+      "fromId": "cd_drive_4",
+      "fromPort": "MaxPos",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "MaxPos"
+    },
+    {
+      "id": "prop_physics_11.Entity->gmod_wire_expression2_3.Wheel",
+      "fromId": "prop_physics_11",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Wheel"
+    },
+    {
+      "id": "gmod_wire_cd_lock_12.Wirelink->gmod_wire_expression2_3.Holder",
+      "fromId": "gmod_wire_cd_lock_12",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Holder"
+    },
+    {
+      "id": "gmod_wire_cd_lock_12.Locked->gmod_wire_expression2_3.Locked",
+      "fromId": "gmod_wire_cd_lock_12",
+      "fromPort": "Locked",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Locked"
+    },
+    {
+      "id": "gmod_wire_hydraulic_15.HomeLength->gmod_wire_expression2_3.DefLength",
+      "fromId": "gmod_wire_hydraulic_15",
+      "fromPort": "HomeLength",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "DefLength"
+    },
+    {
+      "id": "gmod_wire_expression2_3.Length->gmod_wire_hydraulic_15.Length",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "Length",
+      "toId": "gmod_wire_hydraulic_15",
+      "toPort": "Length"
+    },
+    {
+      "id": "gmod_wire_hydraulic_16.HomeLength->gmod_wire_expression2_3.DefLengthUp",
+      "fromId": "gmod_wire_hydraulic_16",
+      "fromPort": "HomeLength",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "DefLengthUp"
+    },
+    {
+      "id": "gmod_wire_expression2_3.LengthUp->gmod_wire_hydraulic_16.Length",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "LengthUp",
+      "toId": "gmod_wire_hydraulic_16",
+      "toPort": "Length"
+    },
+    {
+      "id": "gmod_wire_value_17.Device_Name->gmod_wire_expression2_3.Device_Name",
+      "fromId": "gmod_wire_value_17",
+      "fromPort": "Device_Name",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Device_Name"
+    },
+    {
+      "id": "gmod_wire_value_17.SupportedDiscs->gmod_wire_expression2_3.SupportedDiscs",
+      "fromId": "gmod_wire_value_17",
+      "fromPort": "SupportedDiscs",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "SupportedDiscs"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1390,
+      "height": 1603,
+      "name": "CD Drive BDXL-RE",
+      "color": "#4a4d57",
+      "look": "metal",
+      "wires": "curves"
+    }
+  ]
+}

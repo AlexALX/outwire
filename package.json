@@ -1,0 +1,21 @@
+{
+  "name": "outwire",
+  "private": true,
+  "license": "CC-BY-NC-SA-4.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "serve": "node serve.js",
+    "test": "node scripts/run_unit_tests.mjs",
+    "fetch": "node scripts/fetch_sources.mjs",
+    "build": "vite build",
+    "build:e2": "vite build --config vite.config.e2.js",
+    "preview": "vite preview --open",
+    "deploy": "vite build && node scripts/deploy_pages.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  }
+}

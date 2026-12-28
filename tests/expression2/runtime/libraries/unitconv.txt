@@ -1,0 +1,32 @@
+## SHOULD_PASS:EXECUTE
+
+function number near(A, B) { return abs(A - B) <= 0.0001 * max(abs(B), 1) }
+
+# Source units: 0.75 of an inch
+assert(near(toUnit("m", 100), 2.54))
+assert(near(toUnit("ft", 24), 2))
+assert(near(fromUnit("m", 2.54), 100))
+assert(near(fromUnit("u", toUnit("u", 7)), 7))
+
+# Speeds, natural is an inch per second
+assert(near(toUnit("m/s", 100), 2.54))
+assert(near(toUnit("km/h", 1000), 91.44))
+assert(near(toUnit("mph", 17.6), 1))
+assert(near(fromUnit("in/m", 60), 1))
+
+# Weights, natural is a kilogram
+assert(near(toUnit("g", 2), 2000))
+assert(near(fromUnit("t", 3), 3000))
+
+assert(near(convertUnit("km", "m", 1.5), 1500))
+assert(near(convertUnit("mi", "ft", 1), 5280))
+assert(near(convertUnit("h", "m", 1), -1))
+assert(near(convertUnit("lb", "oz", 1), 16))
+assert(near(convertUnit("km/h", "mph", 100), 62.1371))
+assert(near(convertUnit("knots", "nmi/h", 5), 5))
+
+# Units that do not exist or do not fit together
+assert(toUnit("apples", 1) == -1)
+assert(fromUnit("", 1) == -1)
+assert(convertUnit("kg", "m", 1) == -1)
+assert(convertUnit("m/s", "m", 1) == -1)

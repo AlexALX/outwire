@@ -1,0 +1,5 @@
+## SHOULD_PASS:EXECUTE
+
+assert(rgb2hsv(vec(0, 255, 0)) == vec(120, 1, 1))
+assert(hsv2rgb(vec(120, 1, 1)) == vec(0, 255, 0))
+assert(rgb2digi(vec(1, 2, 3), 2) == 66051)

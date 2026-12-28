@@ -1,0 +1,316 @@
+/* css/window.css */
+/* Windows of all pages, made of <dialog>, see js/ui/common/dialog.js: a header with a picture, the contents and a footer with the
+   buttons. What is in a window gets its look through :where(), which counts nothing, so that any class can change it. What is only in some
+   windows is in dialogs.css, those of the nodes page are in windows.css */
+
+.window {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  color-scheme: dark;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.window[open] {
+  display: flex;
+  flex-direction: column;
+  animation: show-window 0.14s ease-out;
+}
+
+.window::backdrop {
+  background: rgba(8, 8, 10, 0.62);
+}
+
+/* One above another: what is below stays visible */
+.window[open] ~ .window::backdrop {
+  background: rgba(8, 8, 10, 0.4);
+}
+
+.window [hidden] {
+  display: none !important;
+}
+
+@keyframes show-window {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window[open] {
+    animation: none;
+  }
+}
+
+/* Header: the picture has the color of the group of what the window is about */
+
+.window-header {
+  --kind: var(--accent);
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.window-header[data-kind="warn"] { --kind: var(--status-warn); }
+.window-header[data-kind="danger"] { --kind: var(--status-err); }
+
+.window-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--kind);
+  background: color-mix(in srgb, var(--kind) 14%, var(--panel));
+  border-radius: 8px;
+}
+
+.window-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.window-title {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.window-title :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window-title strong {
+  font-size: var(--text-big);
+  font-weight: 600;
+}
+
+.window-title small {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.window-title small:empty {
+  display: none;
+}
+
+/* Contents and footer */
+
+.window-body {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+
+.window-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.window-message {
+  flex: 1;
+  min-width: 0;
+  color: var(--status-err);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.window-message:is(.is-info, [data-tone=""]) { color: var(--muted); }
+.window-message[data-tone="ok"] { color: var(--status-ok); }
+.window-message[data-tone="warn"] { color: var(--status-warn); }
+
+/* Buttons */
+
+:where(.window) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--button-height);
+  padding: 0 14px;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font: var(--text-base)/1.2 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:where(.window) button:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+:where(.window) button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.window button.primary {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.window button.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.window button.danger {
+  color: var(--accent-ink);
+  background: var(--status-err);
+  border-color: var(--status-err);
+  font-weight: 600;
+}
+
+.window button.danger:hover {
+  background: color-mix(in srgb, var(--status-err) 84%, white);
+}
+
+/* Quiet ones, for what is not the main thing of a window */
+.window :is(button.ghost, .window-close) {
+  color: var(--soft);
+  background: none;
+  border-color: transparent;
+}
+
+.window :is(button.ghost, .window-close):hover {
+  color: var(--text);
+  background: var(--raised);
+}
+
+.window button.ghost {
+  padding: 0 10px;
+}
+
+.window :is(button.window-square, .window-close) {
+  flex: none;
+  width: var(--button-height);
+  padding: 0;
+}
+
+/* Fields */
+
+:where(.window) :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--field-height);
+  padding: 0 9px;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: var(--text-small) var(--font-mono);
+}
+
+:where(.window) select {
+  font-family: var(--font-ui);
+}
+
+:where(.window) :is(input, select):hover {
+  border-color: var(--border-strong);
+}
+
+:where(.window) input::placeholder {
+  color: #8a8a8a;
+}
+
+:where(.window) input[type="color"] {
+  padding: 3px;
+  cursor: pointer;
+}
+
+:where(.window) :is(button, a, summary, canvas, pre, input, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+:where(.window) button:focus-visible {
+  outline-offset: 2px;
+}
+
+/* On or off, also in the inspector */
+:is(.window, .inspector) input[type="checkbox"] {
+  position: relative;
+  flex: none;
+  justify-self: end;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  appearance: none;
+  cursor: pointer;
+}
+
+:is(.window, .inspector) input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: var(--soft);
+  border-radius: 50%;
+  transition: transform 0.12s ease;
+}
+
+:is(.window, .inspector) input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+:is(.window, .inspector) input[type="checkbox"]:checked::before {
+  background: var(--accent-ink);
+  transform: translateX(14px);
+}
+
+.window input[type="radio"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  appearance: none;
+  cursor: pointer;
+}
+
+.window input[type="radio"]:checked {
+  background: var(--accent-ink);
+  border: 5px solid var(--accent);
+}
+
+.window :is(pre, code) {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}

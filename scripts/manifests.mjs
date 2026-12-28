@@ -1,0 +1,113 @@
+// Lists of files for the pages, which cannot look into folders. A page asks for manifest.json
+// of a folder: serve.js makes the list anew for each request, so that new files are there at
+// once. Any other host needs it as a file: "npm run build" writes them for the site, and
+// build_manifests.mjs for the project itself.
+import { existsSync } from "node:fs";
+import { readdir, readFile, stat } from "node:fs/promises";
+import { basename, dirname, join, relative, sep } from "node:path";
+
+const NAME_RE = /^[ \t]*@name[ \t]+(.+?)[ \t]*$/m;
+const HEADER_RE = /^##\s+SHOULD_(PASS|FAIL):(COMPILE|EXECUTE)/m;
+
+// "/" goes before any other character, so that a folder stays together: "a/b" is before "a-b"
+const sortKey = (file) => file.toLowerCase().replaceAll("/", "\0");
+
+/** All .txt files in the folder and its subfolders: their paths relative to it and their text. */
+async function readTexts(folder) {
+  const files = (await readdir(folder, { recursive: true }))
+    .map((file) => file.replaceAll(sep, "/"))
+    .filter((file) => /\.txt$/i.test(file))
+    .sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1));
+  return Promise.all(files.map(async (file) => ({ file, text: await readFile(join(folder, file), "utf8") })));
+}
+
+/** Examples with their @name, what they include, their size, and a hash that tells a page whether a file is still the one that it knows. */
+async function listExamples(folder) {
+  // Not at the top: a mistake in the code of the pages must not stop the dev server
+  const [{ getTextSize, hashText, normalizeText }, { getIncludes }] = await Promise.all([import("../js/libs/text_hash.js"), import("../js/ui/editor/expression2/include_files.js")]);
+  return (await readTexts(folder)).map(({ file, text }) => {
+    const includes = getIncludes(text);
+    const label = text.match(NAME_RE)?.[1].trim() || file, size = getTextSize(normalizeText(text));
+    return { file, label, hash: hashText(text), size, ...(includes.length ? { includes } : {}) };
+  });
+}
+
+/** E2 tests with what their "## SHOULD_..." header expects. */
+async function listTests(folder, folderPath) {
+  const manifest = { tests: [], lua_tests: [], missing_header: [] };
+  for (const { file, text } of await readTexts(folder)) {
+    const path = `${folderPath}/${file}`;
+    const header = text.match(HEADER_RE);
+    if (file.endsWith(".lua.txt")) manifest.lua_tests.push(path);
+    else if (header) manifest.tests.push({ name: basename(file), path, should: header[1], step: header[2] });
+    else manifest.missing_header.push(path);
+  }
+  return manifest;
+}
+
+// To unpack all discs takes about a second, so only those that have changed are read again
+const discs = new Map(); // path -> { version, item }
+
+/** Dupes with CD Disks: names and settings of the discs, without their data. */
+async function listDiscs(folder) {
+  const items = [];
+  for (const file of (await readdir(folder)).filter((name) => name.endsWith(".txt")).sort()) {
+    const path = join(folder, file);
+    const { mtimeMs, size } = await stat(path);
+    const version = `${mtimeMs} ${size}`;
+    if (discs.get(path)?.version !== version) {
+      // Not at the top: a mistake in the code of the pages must not stop the dev server
+      const { readDiscs } = await import("../js/circuit/disc_files.js");
+      const [{ name, settings }] = readDiscs(await readFile(path), file);
+      discs.set(path, { version, item: { file, name, ...settings } });
+    }
+    items.push(discs.get(path).item);
+  }
+  return items;
+}
+
+/** Where the codes are that the chips of samples/parts/<name>/ link to. "npm run fetch" brings those of ALX PC. */
+export const getCodesFolder = (root, name) => join(root, "samples/expression2", name);
+
+/**
+ * Ready-made parts for circuits: blueprints with their names. Only one of a whole circuit knows what to show of it. Without the folder with
+ * their codes none of a folder is in the list: the chips would be empty, and cables or a case are of no use alone.
+ */
+async function listParts(folder) {
+  // Not at the top: a mistake in the code of the pages must not stop the dev server
+  const { getHostedIds } = await import("../js/circuit/blueprint.js");
+  const hasCodes = (file) => existsSync(getCodesFolder(join(folder, "../.."), file.split("/")[0]));
+  const files = (await listFiles(folder)).filter((file) => file.endsWith(".json") && hasCodes(file));
+  return Promise.all(files.map(async (file) => {
+    const { info, entities, camera } = JSON.parse(await readFile(join(folder, file), "utf8"));
+    return { file, name: info?.name || basename(file, ".json"), nodes: entities.length - getHostedIds(entities).size, isCircuit: Boolean(camera) };
+  }));
+}
+
+/** All files in the folder and its subfolders, as fileList() of E2 finds them. Links are left out, they could lead out of the folder. */
+async function listFiles(folder) {
+  const entries = await readdir(folder, { recursive: true, withFileTypes: true });
+  return entries
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(folder, join(entry.parentPath, entry.name)).replaceAll(sep, "/"))
+    .filter((file) => file !== "manifest.json")
+    .sort();
+}
+
+const LISTS = {
+  "samples/expression2/manifest.json": listExamples,
+  "samples/discs/manifest.json": listDiscs,
+  "samples/parts/manifest.json": listParts,
+  "tests/expression2/manifest.json": listTests,
+  "external/tests/manifest.json": listTests,
+  "e2files/manifest.json": listFiles
+};
+
+/** Paths of the manifests, relative to the root of the project or site. */
+export const MANIFESTS = Object.keys(LISTS);
+
+/** Content of a manifest for the files that are there now, or null if there is no such folder. */
+export async function makeManifest(root, path) {
+  const folder = join(root, dirname(path));
+  return existsSync(folder) ? LISTS[path](folder, dirname(path)) : null;
+}

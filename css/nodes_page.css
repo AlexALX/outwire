@@ -1,0 +1,1128 @@
+/* css/nodes_page.css */
+/* What is around the canvas of the nodes page and only there: library, palette, map and chat. What it has in common with the main
+   page is in page.css, the canvas, its cards and the inspector are in nodes.css. js/ui/nodes/page/page_frame.js keeps in data-... of
+   the body what is shown */
+
+:root {
+  --card: #232323;
+  --card-border: #424242;
+}
+
+/* The code of a chip in its window */
+body[data-ui-text="m"] .e2-editor { font-size: 15px; }
+body[data-ui-text="l"] .e2-editor { font-size: 16.5px; }
+
+/* Sizes of the text of the cards, whose rows and headers keep their heights */
+body {
+  --card-note: 12px;
+  --card-label: 12.5px; /* what a node is, beside its name */
+  --card-text: 13px;
+  --card-title: 14px;
+}
+
+body[data-card-text="s"] {
+  --card-note: 10px;
+  --card-label: 11px;
+  --card-text: 11px;
+  --card-title: 12px;
+}
+
+body[data-card-text="l"] {
+  --card-note: 13px;
+  --card-label: 13.5px;
+  --card-text: 14px;
+  --card-title: 15px;
+}
+
+/* How much of the canvas is below something */
+body {
+  --covered-left: 0px;
+  --covered-bottom: 0px;
+}
+
+body[data-library="true"] { --covered-left: var(--library-width); }
+body[data-chat="docked"] { --covered-bottom: var(--dock-height); }
+body[data-chat="folded"] { --covered-bottom: var(--strip-height); }
+
+/* The panel at the left lies on the canvas, so nothing there moves when it slides out */
+
+.nodes-workspace > .library {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 27;
+  transition: transform 0.18s ease, visibility 0.18s;
+}
+
+body[data-library="false"] .nodes-workspace > .library {
+  visibility: hidden;
+  transform: translateX(-100%);
+}
+
+.nodes-workspace > .library .side-item small:not(.side-item-number) {
+  display: none;
+}
+
+.nodes-workspace > .library .side-item span {
+  flex: 1 1 auto;
+}
+
+.library [data-component] {
+  cursor: grab;
+  touch-action: pan-y; /* a finger scrolls the list, and sideways it takes the component out of it */
+}
+
+/* Screens, buttons, keyboards and other cards in windows, see js/ui/nodes/windows/device_windows.js. They never cover the keyboard of a touch screen, and the bar that says
+   that the keys are captured is a popover and so above them */
+.device-windows {
+  --header: 34px;
+  position: fixed;
+  inset: 0 0 var(--screen-keyboard-height, 0px);
+  z-index: 45;
+  pointer-events: none;
+}
+
+.device-window {
+  position: absolute;
+  width: var(--size);
+  background: var(--panel);
+  border-radius: 8px 8px 0 0;
+  outline: 1px solid var(--border-strong);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+}
+
+.device-window > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--header);
+  padding-left: 10px;
+  background: var(--panel);
+  border-radius: 8px 8px 0 0;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+.device-window > header > .icon {
+  color: var(--kind);
+}
+
+.device-window > header > strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.device-window > header button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--header);
+  height: var(--header);
+  padding: 0;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+
+.device-window > header button:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.device-window-area {
+  display: grid;
+  place-items: center;
+  height: calc(var(--size) / var(--shape));
+  container-type: size;
+}
+
+.device-window.is-screen > .device-window-area,
+.device-window.is-big {
+  background: #000;
+}
+
+.device-picture {
+  width: min(100cqw, 100cqh * var(--shape));
+  aspect-ratio: var(--shape);
+  container-type: size;
+}
+
+/* A whole card, scaled to the width that it has here. The rest of a long one is scrolled */
+.card-mirror {
+  width: 100cqw;
+  height: 100cqh;
+  overflow: hidden;
+  background: var(--card);
+  isolation: isolate; /* a card is above what is on the canvas, but not above the edges of its window */
+}
+
+.card-mirror.is-long {
+  overflow-y: auto;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+/* A window has the title already */
+.device-window .is-mirror:not(.entity-card--part) {
+  border: 0;
+  border-radius: 0;
+
+  & > .entity-card-header {
+    display: none;
+  }
+}
+
+/* They have the size of the window there, not that of a card */
+.device-picture > :is(.push-button, .wire-keyboard, .wire-indicator) {
+  height: 100%;
+  margin: 0;
+}
+
+.device-picture > .wire-indicator {
+  height: calc(100% - 24px);
+  margin: 12px;
+  border-radius: 50%;
+}
+
+.device-picture > .push-button {
+  padding: min(8px, 9cqh);
+}
+
+.device-picture .push-button-cap {
+  padding: 0 min(10px, 5cqw);
+  font-size: clamp(7px, 26cqh, 48px);
+  line-height: 1.1;
+}
+
+.device-picture .push-button-meta {
+  display: none;
+}
+
+.device-picture > .wire-keyboard {
+  padding: 6px 6px 10px;
+}
+
+.device-picture .wire-keyboard-case {
+  height: 100%;
+}
+
+.device-picture .wire-keyboard-label {
+  padding: 0 0.9em;
+  font-size: clamp(8px, 15cqh, 40px);
+  line-height: 1.85em;
+  box-shadow: 0 0 0 max(2px, 3cqh) var(--case);
+}
+
+.device-picture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.device-window-edge {
+  position: absolute;
+  touch-action: none;
+}
+
+.device-window-edge:is([data-edge="e"], [data-edge="w"]) { top: var(--header); bottom: 0; width: 8px; cursor: ew-resize; }
+.device-window-edge[data-edge="s"] { right: 0; bottom: -6px; left: 0; height: 8px; cursor: ns-resize; }
+.device-window-edge[data-edge="e"] { right: -6px; }
+.device-window-edge[data-edge="w"] { left: -6px; }
+.device-window-edge:is([data-edge="se"], [data-edge="sw"]) { bottom: -6px; width: 18px; height: 18px; }
+.device-window-edge[data-edge="se"] { right: -6px; cursor: nwse-resize; }
+.device-window-edge[data-edge="sw"] { left: -6px; cursor: nesw-resize; }
+
+/* Over the whole page, but below the other windows: buttons and keyboards can be on it. Only its buttons are left of the header, beside
+   the picture and not on it */
+.device-window.is-big {
+  inset: 0 !important; /* it has a place of its own as a window */
+  z-index: 0 !important;
+  width: auto;
+  padding: 0 var(--header);
+  border-radius: 0;
+  outline: 0;
+
+  & > header {
+    position: absolute;
+    top: 0;
+    right: 0;
+    flex-direction: column-reverse;
+    height: auto;
+    padding: 0;
+    background: none;
+    cursor: default;
+  }
+
+  & > header > :is(.icon, strong),
+  & > .device-window-edge {
+    display: none;
+  }
+
+  & > .device-window-area {
+    height: 100%;
+  }
+}
+
+@media (orientation: portrait) {
+  .device-window.is-big {
+    padding: var(--header) 0 0;
+
+    & > header {
+      flex-direction: row;
+    }
+  }
+}
+
+body:has(.player-input-bar:popover-open) .device-window.is-big {
+  padding-bottom: 84px;
+}
+
+@media (pointer: coarse) {
+  .device-windows {
+    --header: 44px;
+  }
+
+  .device-window-edge:is([data-edge="se"], [data-edge="sw"]) {
+    bottom: -14px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .device-window-edge[data-edge="se"] { right: -14px; }
+  .device-window-edge[data-edge="sw"] { left: -14px; }
+}
+
+/* The scene covers the canvas with all of its panels, see js/ui/nodes/scene/scene.js. Below it may be the docked chat, and windows are
+   put away meanwhile */
+.scene {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  z-index: 30;
+  position: relative;
+  padding: 12px;
+  overflow: hidden;
+  background: var(--bg-deep);
+  touch-action: none; /* fingers zoom and move it, see scene_zoom.js */
+}
+
+.scene .card-mirror.is-long {
+  touch-action: pan-y;
+}
+
+/* Only there while it is of use, or it would lie on the scene for nothing */
+.scene-zoom,
+body[data-map="true"] .canvas-zoom.scene-zoom {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.scene-zoom[hidden] {
+  display: none;
+}
+
+.scene[hidden] {
+  display: none;
+}
+
+body[data-scene="true"] {
+  & :is(.rete-canvas, .library, .canvas-tools, .canvas-selection, .inspector, .inspector-bar, .pane-grip) {
+    visibility: hidden;
+  }
+
+  & :is(.device-windows, .status-line-tip) {
+    display: none;
+  }
+
+  &:is([data-chat="docked"], [data-chat="folded"]) .nodes-chat-drawer {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+
+  /* The bar that says that the keys are captured covers nothing */
+  &:has(.player-input-bar:popover-open) .scene {
+    padding-bottom: 84px;
+  }
+}
+
+.scene-room {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-item {
+  position: absolute;
+  width: var(--size);
+  height: calc(var(--size) / var(--shape));
+  container-type: size;
+}
+
+.scene-item.is-card {
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.scene.is-arranging .scene-item {
+  overflow: visible;
+  outline: 1px solid var(--border-strong);
+}
+
+.scene.is-arranging .scene-item:hover {
+  outline-color: var(--accent);
+}
+
+.scene.is-arranging .scene-item:is(.is-selected, .is-held) {
+  outline: 2px solid var(--accent);
+}
+
+/* Labels and panels, see js/ui/nodes/scene/mark_content.js. The mouse goes through them to what is below */
+.scene:not(.is-arranging) .scene-item.is-mark {
+  pointer-events: none;
+}
+
+.scene-panel {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--panel-color) 48%, var(--bg-deep));
+  border: 1px solid color-mix(in srgb, var(--panel-color) 82%, #ffffff);
+  border-radius: calc(10 * var(--unit));
+}
+
+/* 40 units high, see PANEL_HEADER in scene_layout.js */
+.scene-panel > strong {
+  display: block;
+  padding: 0 calc(16 * var(--unit));
+  overflow: hidden;
+  font: 600 calc(20 * var(--unit))/calc(40 * var(--unit)) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scene-label {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font: 600 calc(var(--size) * var(--text-share))/1.25 var(--font-ui);
+  text-shadow: 0 0 0.12em #000000, 0 0.04em 0.12em #000000;
+  white-space: pre;
+}
+
+/* It takes the mouse, so nothing is pressed while things are moved */
+.scene-cover {
+  position: absolute;
+  inset: 0;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+
+  & > span {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100% - 44px);
+    height: 28px;
+    padding: 0 8px;
+    background: rgba(20, 20, 20, 0.85);
+    border-radius: 6px;
+    font-size: var(--text-small);
+  }
+
+  & .icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  & > span > .icon {
+    color: var(--kind);
+  }
+
+  & strong {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & > button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--soft);
+    background: rgba(20, 20, 20, 0.85);
+    border: 0;
+    border-radius: 6px;
+  }
+
+  & > button:hover {
+    color: #ffffff;
+    background: #a33a3a;
+  }
+
+  & > .device-window-edge:is([data-edge="e"], [data-edge="w"]) {
+    top: 0;
+  }
+}
+
+/* Fingers only select there, or move what is selected, see js/ui/nodes/canvas/selection_frame.js */
+.scene.is-selecting {
+  & .scene-item:not(.is-selected) {
+    outline-style: dashed;
+  }
+
+  & .scene-cover > :is(button, .device-window-edge) {
+    display: none;
+  }
+}
+
+.scene:not(.is-arranging) .scene-zoom [data-tool="select"] {
+  display: none;
+}
+
+/* What is so small has no room for more */
+@container (max-width: 130px) {
+  .scene-cover > span {
+    display: none;
+  }
+}
+
+@container (max-height: 70px) or (max-width: 70px) {
+  .scene-cover > button {
+    top: -12px;
+    right: -12px;
+    width: 24px;
+    height: 24px;
+    background: #3a3a3a;
+  }
+}
+
+@container (max-width: 70px) {
+  .scene-cover > button {
+    right: -26px; /* beside it, or there is nothing left to take it by */
+  }
+}
+
+/* Buttons of small things would cover others there */
+@media (pointer: coarse) {
+  @container (max-height: 70px) or (max-width: 70px) {
+    .scene-item:not(.is-selected) > .scene-cover > button {
+      display: none;
+    }
+  }
+}
+
+/* Labels are small and things stand on panels, so their buttons are above them, and only while they are meant */
+.scene-item.is-mark .scene-cover > button {
+  top: -26px;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  background: #3a3a3a;
+}
+
+.scene-item.is-mark .scene-cover > .scene-cover-edit {
+  right: 28px;
+}
+
+.scene-item.is-mark:not(.is-selected, :hover) .scene-cover > button {
+  display: none;
+}
+
+.scene-item.is-mark .scene-cover > .scene-cover-edit:hover {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+/* A label only has the corner, which is beside its text: on a phone there would be nothing left to take it by */
+.scene-item.is-label .device-window-edge:not([data-edge="se"]),
+.scene-item.is-label:not(.is-selected, :hover) .device-window-edge {
+  display: none;
+}
+
+.scene-item.is-label .device-window-edge[data-edge="se"] {
+  top: calc(100% - 4px);
+  right: auto;
+  bottom: auto;
+  left: calc(100% - 4px);
+}
+
+/* The corner that pulls */
+.scene-cover > .device-window-edge[data-edge="se"]::after {
+  content: "";
+  position: absolute;
+  right: 50%;
+  bottom: 50%;
+  width: 9px;
+  height: 9px;
+  border: solid var(--accent);
+  border-width: 0 3px 3px 0;
+}
+
+.scene-item.is-label .device-window-edge[data-edge="se"]::after {
+  top: 0;
+  right: auto;
+  bottom: auto;
+  left: 0;
+}
+
+.scene-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: var(--soft);
+  font-size: var(--text-base);
+  text-align: center;
+}
+
+.scene-empty[hidden] {
+  display: none;
+}
+
+.scene-empty h3 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: var(--text-big);
+}
+
+.scene-empty p {
+  max-width: 460px;
+  margin: 4px 0;
+}
+
+#sceneBtn > small {
+  font-size: var(--text-small);
+  opacity: 0.75;
+}
+
+#sceneBtn > small:empty {
+  display: none;
+}
+
+/* A component on its way to the canvas */
+.component-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  width: 190px;
+  background: var(--raised);
+  border: 1px solid var(--accent);
+  pointer-events: none;
+}
+
+.component-ghost small {
+  display: none;
+}
+
+/* The palette and the menu of a node */
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-height: min(450px, 100dvh - 16px);
+  padding: 8px;
+}
+
+.palette .side-list {
+  margin: 2px -4px 0;
+  padding: 0 4px;
+}
+
+.scene-picker > .side-item {
+  flex: none;
+}
+
+.palette-keys {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 8px 4px 0;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-tiny);
+}
+
+.palette-keys kbd {
+  margin-right: 3px;
+}
+
+/* Map and zoom, at the lower left corner of what can be seen of the canvas */
+
+.canvas-tools {
+  position: absolute;
+  bottom: calc(12px + var(--covered-bottom));
+  left: 12px;
+  z-index: 25;
+  width: max-content;
+  transform: translateX(var(--covered-left));
+  transition: transform 0.18s ease;
+}
+
+.canvas-map {
+  position: relative;
+  width: 236px;
+  height: 152px;
+  overflow: hidden;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.canvas-map canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* What is on the screen */
+.canvas-map i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1.5px solid var(--text);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.canvas-map i[hidden],
+body[data-map="false"] .canvas-map {
+  display: none;
+}
+
+.canvas-zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+body[data-map="true"] .canvas-zoom {
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+.canvas-zoom button {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 7px;
+  color: #c4c4c4;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: var(--text-base);
+}
+
+.canvas-zoom button:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.canvas-zoom [data-zoom="reset"] {
+  justify-content: center;
+  min-width: 50px;
+  font-variant-numeric: tabular-nums;
+}
+
+#toggleMapBtn {
+  margin-left: auto;
+}
+
+body[data-map="true"] #toggleMapBtn {
+  color: var(--accent);
+}
+
+body[data-map="true"] #toggleMapBtn .icon:first-child,
+body[data-map="false"] #toggleMapBtn .icon:last-child {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nodes-workspace > .library,
+  .canvas-tools {
+    transition: none;
+  }
+}
+
+body[data-inspector="false"] :is(.inspector, #inspectorGrip) {
+  display: none;
+}
+
+/* On the edge between the canvas and the inspector, above all that lies on the canvas */
+#inspectorGrip {
+  grid-area: 1 / 2 / 3 / 3;
+  z-index: 28;
+}
+
+/* The inspector of a narrow page is opened by the button with what is selected, see js/ui/nodes/page/selection_button.js, and has a bar
+   to close it. In an upright page it is below the canvas, and the chat has to go for it */
+
+.canvas-selection,
+.scene-selection {
+  position: absolute;
+  right: 12px;
+  bottom: calc(12px + var(--covered-bottom));
+  z-index: 25;
+  display: flex;
+  gap: 1px;
+  max-width: calc(100% - 252px); /* the buttons at the left */
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.scene-selection {
+  bottom: 12px;
+}
+
+:is(.canvas-selection, .scene-selection) button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: var(--button-height);
+  padding: 0 12px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.canvas-selection button:last-child {
+  flex: none;
+}
+
+:is(.canvas-selection, .scene-selection) button:hover {
+  background: var(--accent-hover);
+}
+
+:is(.canvas-selection, .scene-selection)[hidden],
+.inspector-bar,
+body[data-narrow="true"][data-library="true"] :is(.canvas-selection, .canvas-tools) {
+  display: none;
+}
+
+.canvas-selection span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-narrow="true"] {
+  --inspector-bar-height: calc(var(--button-height) + 8px);
+  --sheet-height: clamp(220px, 46dvh, 440px);
+}
+
+body[data-narrow="true"][data-inspector="true"] .inspector-bar {
+  z-index: 1;
+  display: flex;
+  grid-row: 1;
+  grid-column: 2;
+  align-items: center;
+  align-self: start;
+  justify-content: space-between;
+  height: var(--inspector-bar-height);
+  padding: 0 8px 0 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  font-size: var(--text-base);
+}
+
+body[data-narrow="true"] .inspector {
+  margin-top: var(--inspector-bar-height);
+}
+
+/* The page has one layout there, and the chat no window */
+body[data-narrow="true"] :is(#inspectorGrip, #dockChatBtn, [data-switch="docked"], .view-menu > .segments, .view-menu > .segments + hr) {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .canvas-zoom :is([data-zoom="in"], [data-zoom="out"]) {
+    display: none;
+  }
+
+  .canvas-zoom [data-tool="select"][aria-pressed="true"] {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+
+  .canvas-zoom button:disabled {
+    opacity: 0.35;
+  }
+
+  /* It would stay after a tap */
+  .canvas-zoom button:not([aria-pressed="true"]):hover {
+    background: none;
+  }
+}
+
+/* There is another button to see everything, and nobody has to know the number */
+@media (max-width: 640px) and (pointer: coarse) {
+  .canvas-zoom [data-zoom="reset"] {
+    display: none;
+  }
+}
+
+/* Fingers only select there, see js/ui/nodes/canvas/selection_frame.js */
+.is-selecting .entity-card:not(.is-selected) {
+  outline: 1px dashed var(--border-strong);
+  outline-offset: 2px;
+}
+
+/* While the keyboard on the screen is there, the canvas gets what is left of a small page */
+body[data-keyboard="true"][data-narrow="true"][data-chat="folded"] {
+  --covered-bottom: 0px;
+
+  & .nodes-chat-drawer {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) {
+  body[data-keyboard="true"] :is(.canvas-tools, .canvas-selection) {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Above the other buttons, or there would be no room for the name */
+  .canvas-selection {
+    bottom: calc(66px + var(--covered-bottom));
+    max-width: calc(100% - 24px);
+  }
+
+  body[data-narrow="true"][data-inspector="true"] {
+    --covered-bottom: var(--sheet-height);
+
+    & .inspector,
+    & .inspector-bar {
+      grid-row: 3;
+      grid-column: 1;
+      width: auto;
+      border-top: 1px solid var(--border);
+      border-left: 0;
+    }
+
+    & .inspector {
+      height: calc(var(--sheet-height) - var(--inspector-bar-height));
+    }
+
+    & .nodes-chat-drawer {
+      display: none;
+    }
+  }
+}
+
+/* Chat and console: a window, or docked below the canvas, where it can also be folded to a strip with its tabs. See
+   js/ui/nodes/windows/chat_window.js */
+
+.nodes-chat-drawer {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 460px;
+  max-width: calc(100vw - 8px);
+  height: 340px;
+  max-height: calc(100dvh - 8px);
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+.nodes-chat-drawer[hidden] {
+  display: none;
+}
+
+.nodes-console-line + .nodes-console-line {
+  margin-top: 2px;
+}
+
+.nodes-console-source {
+  color: var(--accent);
+}
+
+/* The window is dragged by it */
+.nodes-chat-drawer .output-header {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+/* The window is resized by its edges and corners */
+.chat-edge {
+  position: absolute;
+  z-index: 3;
+  touch-action: none;
+}
+
+.chat-edge:is([data-edge="n"], [data-edge="s"]) { right: 0; left: 0; height: 6px; cursor: ns-resize; }
+.chat-edge:is([data-edge="e"], [data-edge="w"]) { top: 0; bottom: 0; width: 6px; cursor: ew-resize; }
+.chat-edge:is([data-edge="nw"], [data-edge="se"]) { width: 14px; height: 14px; cursor: nwse-resize; }
+.chat-edge:is([data-edge="ne"], [data-edge="sw"]) { width: 14px; height: 14px; cursor: nesw-resize; }
+.chat-edge[data-edge^="n"] { top: 0; }
+.chat-edge[data-edge^="s"] { bottom: 0; }
+.chat-edge[data-edge$="e"] { right: 0; }
+.chat-edge[data-edge$="w"] { left: 0; }
+.chat-edge[data-edge="ne"] { width: 8px; height: 8px; } /* the cross is there */
+
+.chat-edge[data-edge="se"]::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--border-strong);
+  border-width: 0 2px 2px 0;
+  border-radius: 0 0 4px;
+}
+
+.chat-edge[data-edge="se"]:hover::after {
+  border-color: var(--accent);
+}
+
+/* Docked only its height changes */
+.chat-grip {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 7px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.chat-grip:hover {
+  background: linear-gradient(transparent 2px, var(--accent) 2px 4px, transparent 4px);
+}
+
+body[data-chat="window"] :is(.chat-grip, #foldChatBtn),
+body:is([data-chat="docked"], [data-chat="folded"]) .chat-edge {
+  display: none;
+}
+
+body:is([data-chat="docked"], [data-chat="folded"]) .nodes-chat-drawer {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  grid-row: 2;
+  grid-column: 1;
+  width: auto;
+  max-width: none;
+  height: var(--covered-bottom);
+  margin-left: var(--covered-left);
+  overflow: visible; /* for the grip */
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body:is([data-chat="docked"], [data-chat="folded"]) .output-header {
+  padding: 4px 8px;
+  cursor: default;
+}
+
+body[data-chat="folded"] :is(.output-body, .chat-grip, #clearOutputBtn, #copyOutputBtn) {
+  display: none;
+}
+
+body[data-chat="folded"] .output-header {
+  border-bottom: 0;
+}
+
+body[data-chat="folded"] .output-tab {
+  color: var(--muted);
+  background: none;
+}
+
+body[data-chat="folded"] .output-tab:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+body[data-chat="folded"] #foldChatBtn .icon {
+  transform: rotate(180deg);
+}
+
+/* Far away: the names of nodes instead of ports that nobody can read. A name covers its whole card, so it can be dragged anywhere */
+body[data-names="true"] .is-far .entity-card:not(.entity-card--part, .entity-card--cable, .entity-card--screen, .entity-card--cd_drive, .entity-card--gmod_wire_indicator) {
+  & > .entity-card-body,
+  & > .entity-card-header > :not(.entity-title) {
+    visibility: hidden;
+  }
+
+  & > .entity-card-header {
+    border-color: transparent;
+  }
+
+  /* The header keeps its height without the name in it */
+  & > .entity-card-header::after {
+    content: "";
+    height: 16px;
+  }
+
+  & > .entity-card-header > .entity-title {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    color: #efefef;
+    background: color-mix(in srgb, var(--kind) 26%, #222222);
+    border-radius: 7px;
+    font-size: min(var(--far-name-size, 22px), 34px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+    text-align: center;
+    white-space: normal;
+  }
+}

@@ -1,0 +1,13 @@
+@name Conditions & Loops
+Sum = 0
+for (I = 1, 5) {
+    Sum += I
+}
+if (Sum == 15) {
+    print("Sum is 15")
+} else {
+    print("Sum: " + Sum)
+}
+
+Str = "Wiremod"
+print("Upper: " + Str:upper())

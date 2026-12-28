@@ -1,0 +1,187 @@
+/* E2 code with the colors of the game (.e2-code) and the editor for it (.e2-editor), see js/ui/editor/.
+   Other projects use this file alone, so it needs nothing of the others. The variables change its look. The options of the editor have
+   styles of their own: e2_editor_completion.css and e2_editor_helper.css */
+
+:root {
+  /* The colors of wire/client/text_editor/modes/e2.lua */
+  --e2-background: rgb(32, 32, 32);
+  --e2-directive: rgb(240, 240, 160);
+  --e2-number: rgb(240, 160, 160);
+  --e2-function: rgb(160, 160, 240);
+  --e2-notfound: rgb(240, 96, 96);
+  --e2-variable: rgb(160, 240, 160);
+  --e2-string: rgb(128, 128, 128);
+  --e2-keyword: rgb(160, 240, 240);
+  --e2-operator: rgb(224, 224, 224);
+  --e2-comment: rgb(128, 128, 128);
+  --e2-ppcommand: rgb(240, 96, 240);
+  --e2-ppcommandargs: rgb(128, 128, 128);
+  --e2-typename: rgb(240, 160, 96);
+  --e2-constant: rgb(240, 160, 240);
+  --e2-userfunction: rgb(102, 122, 102);
+  --e2-eventname: rgb(74, 194, 116);
+
+  --e2-cursor: #e0e0e0;
+  --e2-selection: rgba(160, 160, 240, 0.28);
+  --e2-found: rgba(240, 96, 96, 0.4);
+  --e2-found-warning: rgba(240, 240, 160, 0.28);
+  --e2-gutter: #777777;
+  --e2-gutter-background: #1a1a1a;
+  --e2-gutter-border: #2e2e2e;
+  --e2-font: "DejaVu Sans Mono", Consolas, "Courier New", monospace;
+}
+
+.e2-code,
+.e2-gutter,
+.e2-editor {
+  font: 14px/1.5 var(--e2-font);
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: left;
+  text-indent: 0;
+  text-transform: none;
+  tab-size: 4;
+  color-scheme: dark; /* for the scroll bars */
+}
+
+.e2-code {
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 0;
+  background: var(--e2-background);
+  color: var(--e2-operator);
+  white-space: pre;
+}
+
+.e2-code .tok-directive { color: var(--e2-directive); }
+.e2-code .tok-number { color: var(--e2-number); }
+.e2-code .tok-function { color: var(--e2-function); }
+.e2-code .tok-notfound { color: var(--e2-notfound); }
+.e2-code .tok-variable { color: var(--e2-variable); }
+.e2-code .tok-string { color: var(--e2-string); }
+.e2-code .tok-keyword { color: var(--e2-keyword); }
+.e2-code .tok-operator { color: var(--e2-operator); }
+.e2-code .tok-comment { color: var(--e2-comment); }
+.e2-code .tok-ppcommand { color: var(--e2-ppcommand); }
+.e2-code .tok-ppcommandargs { color: var(--e2-ppcommandargs); }
+.e2-code .tok-typename { color: var(--e2-typename); }
+.e2-code .tok-constant { color: var(--e2-constant); }
+.e2-code .tok-userfunction { color: var(--e2-userfunction); }
+.e2-code .tok-eventname { color: var(--e2-eventname); }
+
+/* The numbers of the lines */
+.e2-gutter {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  min-width: 52px;
+  margin: 0;
+  padding: 12px 8px;
+  overflow: hidden;
+  border-right: 1px solid var(--e2-gutter-border);
+  background: var(--e2-gutter-background);
+  color: var(--e2-gutter);
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+}
+
+/* The colors are below a text field whose own text cannot be seen, so both need the same font and place */
+.e2-editor {
+  display: flex;
+  overflow: hidden;
+}
+
+.e2-editor-stack {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.e2-editor-stack > * {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  font: inherit;
+}
+
+/* Only the text field has scroll bars. What scrolls with it needs room for them, or it would not get to the end */
+.e2-editor .e2-gutter,
+.e2-editor .e2-code {
+  padding-bottom: 32px;
+  font: inherit;
+}
+
+.e2-editor .e2-code {
+  padding-right: 32px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.e2-editor textarea {
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--e2-cursor);
+  tab-size: inherit;
+  white-space: pre;
+  resize: none;
+}
+
+/* The file of an #include, see js/ui/editor/field/include_link.js: the button beside its line, and dots or with Ctrl a line below its name */
+.e2-editor .e2-include-open {
+  inset: auto;
+  width: auto;
+  height: 22px;
+  min-height: 0;
+  padding: 0 9px;
+  color: var(--e2-operator);
+  background: var(--e2-gutter-border);
+  border: 1px solid var(--e2-gutter);
+  border-radius: 5px;
+  font: 12px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.e2-editor .e2-include-open:hover {
+  color: var(--e2-background);
+  background: var(--e2-keyword);
+  border-color: var(--e2-keyword);
+}
+
+.e2-editor :is(.e2-include-open, .e2-include-mark)[hidden] {
+  display: none;
+}
+
+.e2-editor .e2-include-mark {
+  inset: auto;
+  border-bottom: 1px dotted var(--e2-string);
+  pointer-events: none;
+}
+
+.e2-editor .e2-include-mark.is-link {
+  border-bottom: 1px solid var(--e2-keyword);
+}
+
+.e2-editor textarea.is-on-include {
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .e2-editor .e2-include-open {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+
+.e2-editor textarea::selection {
+  background: var(--e2-selection);
+}

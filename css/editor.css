@@ -1,0 +1,491 @@
+/* css/editor.css */
+/* What the pages share besides base.css: hints, buttons, and the notes of a page */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+
+/* JavaScript on the test page and JSON on the editor page have the usual colors of code editors, but as soft as those of E2 */
+.viewer-code.is-js,
+.output-data {
+  --e2-keyword: rgb(220, 155, 225);
+  --e2-constant: rgb(125, 175, 240);
+  --e2-function: rgb(235, 235, 165);
+  --e2-variable: rgb(165, 215, 245);
+  --e2-typename: rgb(100, 215, 185);
+  --e2-string: rgb(235, 165, 130);
+  --e2-number: rgb(185, 225, 165);
+}
+
+/* Hints of the page, see js/ui/common/hints.js. Those of ports and wires have more in them, see nodes.css */
+.hint {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: min(380px, calc(100vw - 12px));
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  font: var(--text-small)/1.45 var(--font-ui);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  animation: show-hint 90ms ease-out backwards;
+}
+
+.hint[hidden],
+.hint [hidden] {
+  display: none;
+}
+
+/* Some texts have several lines */
+.hint > span {
+  white-space: pre-line;
+}
+
+.hint strong {
+  font-weight: 600;
+}
+
+.hint kbd {
+  margin-left: 8px;
+  padding: 1px 6px;
+  color: var(--soft);
+  background: var(--field);
+  border-radius: 4px;
+  font: inherit;
+  white-space: nowrap;
+}
+
+@keyframes show-hint {
+  from { opacity: 0; }
+}
+
+/* Says why the page does nothing. It waits a moment, a script may only be slow */
+.load-note {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  z-index: 2000;
+  width: min(620px, calc(100vw - 32px));
+  padding: 14px 18px;
+  background: var(--panel);
+  border: 1px solid var(--status-warn);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  font-size: var(--text-big);
+  line-height: 1.5;
+  transform: translateX(-50%);
+  visibility: hidden;
+  animation: show-load-note 0s 3s forwards;
+}
+
+.load-note strong {
+  display: block;
+  color: var(--status-warn);
+}
+
+.load-note code {
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+
+@keyframes show-load-note {
+  to { visibility: visible; }
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh; /* without what is below the bars of a browser on a phone */
+  overflow: hidden;
+}
+
+button,
+select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+button:hover,
+select:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+button.primary {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+button.primary:hover {
+  background: rgba(160, 160, 240, 0.26);
+}
+
+/* Bar at the bottom while the keys go to the player, see js/ui/common/player_input_bar.js */
+.player-input-bar {
+  inset: auto auto 16px 50%;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 8px 14px;
+  transform: translateX(-50%);
+  background: #1d5236;
+  border: 1px solid #4fb37a;
+  border-radius: 8px;
+  color: #f2fff7;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+  font-size: var(--text-base);
+}
+
+.player-input-bar:popover-open {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.player-input-bar > div {
+  min-width: 0;
+  max-width: 360px;
+}
+
+.player-input-bar > div > * {
+  display: block;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-input-bar strong {
+  font-size: var(--text-big);
+}
+
+.player-input-bar-leave {
+  white-space: nowrap;
+}
+
+.player-input-bar > [hidden] {
+  display: none;
+}
+
+.player-input-bar kbd {
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}
+
+.player-input-bar button {
+  background: rgba(0, 0, 0, 0.25);
+  border-color: #4fb37a;
+  color: inherit;
+}
+
+.player-input-bar.is-paused {
+  background: var(--surface);
+  border-color: var(--status-warn);
+  color: var(--text);
+}
+
+.player-input-bar.is-paused button {
+  border-color: var(--border-strong);
+}
+
+.status-warn {
+  color: var(--status-warn);
+}
+
+/* It leads to its place, see js/ui/common/warning_lines.js */
+.warning-line {
+  cursor: pointer;
+}
+
+.warning-line:is(:hover, :focus-visible) {
+  background: rgba(240, 240, 160, 0.1);
+  outline: none;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.convar-console-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--accent);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.convar-console-messages {
+  flex: 1 0 auto;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log-err {
+  color: var(--status-err);
+}
+
+.convar-console-command {
+  color: var(--accent);
+}
+
+.convar-console-result {
+  color: var(--text);
+}
+
+.convar-console-error {
+  color: var(--status-err);
+}
+
+.convar-console-form {
+  position: relative; /* for the suggestions above it */
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-mono);
+}
+
+.convar-console-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 6px 8px;
+  color: var(--text);
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  outline: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}
+
+.convar-console-form input:focus {
+  border-color: var(--accent);
+}
+
+.convar-console-form button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Older and newer texts in the console and the chat, see js/ui/common/input_history.js */
+.history-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  padding: 0;
+}
+
+.history-btn:disabled {
+  opacity: 0.35;
+}
+
+.console-suggestions {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  z-index: 50;
+  max-height: 180px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.console-suggestions[hidden] {
+  display: none;
+}
+
+.console-suggestion {
+  display: flex;
+  gap: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.console-suggestion:hover {
+  background: var(--surface);
+}
+
+.console-suggestion.is-active {
+  background: var(--accent-soft);
+}
+
+.console-suggestion-value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--accent);
+  text-overflow: ellipsis;
+}
+
+/* The chat of both pages */
+.e2-chat-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  gap: 8px;
+}
+
+.e2-chat-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-small);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* A phone that lies on its side has no room for it, the field below would be cut off */
+@media (max-height: 520px) {
+  .e2-chat-toolbar {
+    display: none;
+  }
+}
+
+.e2-chat-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.e2-chat-hint {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-tiny);
+}
+
+.e2-chat-close {
+  padding: 2px 7px;
+  font-size: var(--text-big);
+  line-height: 1;
+}
+
+.e2-chat-log {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 6px 8px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.e2-chat-empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.e2-chat-line {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ChatPrint("") still shows an empty line, as in GMod. */
+.e2-chat-output:empty::before {
+  content: " ";
+}
+
+.e2-chat-line.is-hidden {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.e2-chat-time {
+  color: var(--muted);
+  font-size: var(--text-tiny);
+}
+
+.e2-chat-tag {
+  font-weight: 600;
+}
+
+.e2-chat-tag.is-team {
+  color: var(--e2-keyword);
+}
+
+.e2-chat-tag.is-mod {
+  color: var(--e2-directive);
+}
+
+.e2-chat-form {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.e2-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  background: var(--bg-deep);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  outline: none;
+}
+
+.e2-chat-input:focus {
+  border-color: var(--accent);
+}
+
+.e2-chat-send {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}

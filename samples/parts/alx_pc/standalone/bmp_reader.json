@@ -1,0 +1,169 @@
+{
+  "info": {
+    "name": "BMP Reader",
+    "author": "AlexALX"
+  },
+  "camera": {
+    "x": 464.50000000000006,
+    "y": 316.83684210526314,
+    "k": 0.5623005401729325,
+    "seen": {
+      "x": -378,
+      "y": -563,
+      "width": 2139,
+      "height": 1457
+    },
+    "scene": true
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_digitalscreen_122",
+      "className": "gmod_wire_digitalscreen",
+      "node": {
+        "position": {"x":24,"y":36},
+        "name": "Screen",
+        "cardView": "minimal",
+        "board": "board_22",
+        "scene": {"x":0,"y":0,"width":512}
+      },
+      "config": {
+        "screenWidth": 400,
+        "screenHeight": 300,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_123",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":620,"y":50},
+        "cardView": "compact",
+        "board": "board_22"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/bmp_reader_main.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_124",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1010,"y":62},
+        "cardView": "compact",
+        "board": "board_22"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/helpers/bmpdshelper.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_125",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":620,"y":380},
+        "cardView": "compact",
+        "board": "board_22"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/bmp_reader_sub.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_126",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1010,"y":380},
+        "cardView": "compact",
+        "board": "board_22"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/bmp_reader_sub.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "motd_127",
+      "className": "motd",
+      "node": {
+        "position": {"x":1357,"y":77}
+      },
+      "config": {
+        "title": "How to Use the BMP Reader",
+        "text": "# Welcome to the BMP Reader!\nExpression 2 chips that read a [color=cyan]BMP[/color] picture and draw it on a Digital Screen. Two of them share the drawing. Everything is controlled in the **Chat** at the bottom of this page.\n\n## Try it\nWrite this in the chat, a new picture can follow at any time:\n`!bmp https://raw.githubusercontent.com/libsdl-org/SDL/SDL2/test/sample.bmp`\n\n## Open your own files\n1. Add a BMP file in the **Data** window of this page, for example `photo.bmp`.\n2. Write `!bmpfile photo.bmp` in the chat.\n\nFrom the internet it is `!bmp https://...`. The page asks before it loads something from the internet: press **Allow**. Some sites do not let other pages load their files, then download the file and use **Data**.\n\n*The screen says that files have to be called .txt. That is only needed in the game, not here.*\n\n## More commands\n- `!bmpsize 128` makes bigger pictures smaller, up to 512. Small ones are drawn faster\n- `!bmpkeepar 0` stretches the picture to the whole screen, `1` keeps its shape\n- `!bmpabort` stops the drawing\n\nSettings are for the next picture.\n\n---\n### What it can read\nPictures with 1, 4, 8, 16, 24 and 32 bits, compressed ones (RLE) and those of OS/2. To draw faster, copy one of the *BMP Sub Process* chips: every copy helps."
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_digitalscreen_122.Wirelink->gmod_wire_expression2_123.DS",
+      "fromId": "gmod_wire_digitalscreen_122",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_123",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_digitalscreen_122.Wirelink->gmod_wire_expression2_124.DS",
+      "fromId": "gmod_wire_digitalscreen_122",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_expression2_123.BmpError->gmod_wire_expression2_124.BmpError",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "BmpError",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "BmpError"
+    },
+    {
+      "id": "gmod_wire_expression2_123.E2Processor->gmod_wire_expression2_124.E2Processor",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "E2Processor",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "E2Processor"
+    },
+    {
+      "id": "gmod_wire_expression2_123.BmpStep->gmod_wire_expression2_124.BmpStep",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "BmpStep",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "BmpStep"
+    },
+    {
+      "id": "gmod_wire_expression2_123.BmpPercent->gmod_wire_expression2_124.BmpPercent",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "BmpPercent",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "BmpPercent"
+    },
+    {
+      "id": "gmod_wire_expression2_123.BmpDrew->gmod_wire_expression2_124.BmpDrew",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "BmpDrew",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "BmpDrew"
+    },
+    {
+      "id": "gmod_wire_expression2_123.BmpCurrentStep->gmod_wire_expression2_124.BmpCurrentStep",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "BmpCurrentStep",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "BmpCurrentStep"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_22",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1330,
+      "height": 574,
+      "name": "BMP Reader",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves",
+      "board": null
+    }
+  ]
+}

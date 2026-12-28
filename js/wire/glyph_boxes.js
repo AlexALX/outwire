@@ -1,0 +1,80 @@
+// js/wire/glyph_boxes.js
+// Where the letters of small bold fonts are in the game. The hints of these fonts move the edges
+// of a letter to whole pixels there, which no browser does in a canvas and no formula describes:
+// at 15 px the "n" of Tahoma Bold is 8 pixels wide instead of 7.7, but takes 9 of them
+// instead of 9.6. Larger fonts do not need this, they look nearly the same without hints.
+//
+// Measured with GetGlyphOutline() of Windows, which the game uses too. Only numbers, no parts of the fonts.
+
+/** The letters in the order of the tables. */
+const CHARACTERS =
+  " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" +
+  "ЁАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяё";
+
+// Five digits for each letter: left, right, top, bottom and the width up to the next letter.
+// They are pixels from the start of the letter on the baseline (top and bottom go up), each one
+// plus 6 and with the base 36.
+const DIGITS = 5;
+const OFFSET = 6;
+
+/**
+ * By the family of the font:
+ *   weight: the weight whose outlines a browser has to fill the boxes with. The horizontal lines of a
+ *           hinted Tahoma Bold are only one pixel high, as in the normal Tahoma
+ *   stem:   width of the vertical lines of these outlines (em units)
+ *   sizes:  the tables by the size of the font (pixels per em)
+ */
+const FONTS = {
+  "Tahoma": {
+    weight: 400,
+    stem: 0.092,
+    sizes: {
+      9: "6666968d6969eba6cd6d6ce5d6hd6i6dd6e67eb86ae4b6ae4b6bfac7cc7d6885969a9a688695be5b6cd6d7bd6d6cd6d6cd6d6cd6d6cd6d6cd6d6cd6d6cd6d6cd6d68b6968b596cd5d7cb8d6cd5d6bd6c5gd5g5ed6e6cd6d6cd6d6cd6d6bd6c6bd6c6cd6d6dd6e6ad6b6ad6b6dd6d6bd6c6ed6f6cd6d6dd6e6cd6d6dd4e6cd6d6bd6c6cd6d6cd6d5dd6d5fd6f5dd6d5dd6d6bd6c6ae4b5be5b6ae4b6cdad6c54c79ecb6bb6c6be6c6ab6b6be6c6bb6c6ae6a6bb4c6be6c68d6969d4a6be6c68e696eb6f6bb6c6bb6c6bb4c6bb4c6ab6b6ab6b69c6a6bb6c5cb6c6db6e5cb6c5cb4c6ab6b6ce4d79e4b6ce4d6ca7d6bf6c5ed6e6cd6d6cd6d6bd6c5dd4e6bd6c6gd6h6bd6c6cd6d6cf6d6cd6d6dd6e6ed6f6dd6e6dd6e6dd6e6cd6d6cd6d6cd6d5dd6d6ed6f5dd6d6dd4e6cd6d6ed6f6fd4g6dd6e6ed6f6cd6d6cd6d6gd5h6cd6d6bb6c6be6c6bb6c6ab6b6db5d6bb6c6eb6f6ab6b6bb6c6be6c6bb6c6cb6d6cb6d6bb6c6bb6c6bb6c6bb4c6ab6b5bb6b5cb4c6ee4f5cb6c6cb5d6bb6c6eb6f6fb5f6db6e6eb6f6bb6c6ab6b6eb6f6bb6c6bd6c",
+      10: "6666968d6969eba6dd6e6ce5d6hd6i6dd6e67eb86ae4b6ae4b6be9c7cc7e6984969a9a688695be4c6cd6d7bd6d6cd6d6cd6d6cd6d6cd6d6cd6d6cd6d6cd6d6cd6d68b6969b497dd5e7db8e7dd5e6bd6c5gd5g5ed6e6cd6d6cd6d6dd6e6bd6c6bd6c6cd6d6dd6e6ad6b6ad6b6dd6d6bd6c6ed6f6cd6d6dd6e6cd6d6dd4e6cd6d6bd6c6cd6d6cd6d5dd6d5gd6g5dd6d5dd6d6bd6c6ae4b5be4c6ae4b6dd9e6c54c7aecb6bb6c6be6c6ab6b6be6c6bb6c6ae6a6bb4c6be6c68d6969d4a6ce6d68e696eb6f6bb6c6bb6c6bb4c6bb4c6ab6b6ab6b69d6a6bb6c5cb6c6eb6f5cb6c5cb4c6ab6b6ce4d8ae4c6ce4d6db8e6bf6c5ed6e6cd6d6cd6d6bd6c6ed4f6bd6c6gd6h6bd6c6cd6d6cg6d6cd6d6dd6e6ed6f6dd6e6dd6e6dd6e6cd6d6cd6d6cd6d5dd6d6ed6f5dd6d6ed4f6dd6e6gd6h6hd4i6dd6e6fd6g6cd6d6cd6d6gd5h6cd6d6bb6c6be6c6bb6c6ab6b6db5d6bb6c6gb6h6ab6b6bb6c6be6c6bb6c6cb6d6db6e6bb6c6bb6c6bb6c6bb4c6ab6b5bb6b5cb4c6ee4f5cb6c6cb5d6bb6c6eb6f6fb5g6db6e6eb6f6bb6c6ab6b6eb6f6bb6c6bd6c",
+      11: "6666968e696bfcc6ee5f6cf4d6ie6j6ee6f68fc96af4b6af4b6cfad7ed6f698496aa9b688695cf4c6ce6d7be6d6ce6d6ce6d6ce6d6ce6d6ce6d6ce6d6ce6d6ce6d68c6969c497ee5f7ec8f7ee5f6be6c5ge5g5ee6e6ce6d6ce6d6de6e6be6c6be6c6de6e6de6e6ae6b6be6c6ce6d6be6c6fe6g6ce6d6de6e6ce6d6de4e6de6e6ce6d6ce6d6de6e5de6d5he6h5de6d5de6d6ce6d6af4b5cf4c6af4b6deaf6d54d7afdc6cc6d6cf6d6bc6c6cf6d6cc6d6af6a6cc4d6cf6d68e6969e4a6cf6d68f696gc6h6cc6d6cc6d6cc4d6cc4d6ac6b6bc6c6ae6b6cc6d5dc6d6ec6f5dc6d5dc4d6bc6c6cf4d8af4d6cf4d6eb8f6bg6c5ee6e6ce6d6ce6d6be6c6fe4g6be6c6ge6h6ce6d6de6e6dh6e6ce6d6de6e6fe6g6de6e6de6e6de6e6ce6d6ce6d6ce6d5ee6e6ee6f5de6d6ee4f6de6e6ge6h6he4i6ee6f6fe6g6ce6d6ce6d6he5i6de6e6cc6d6cf6d6cc6d6bc6c6ec4f6cc6d6gc6h6bc6c6bc6c6bf6c6cc6d6cc6d6dc6e6cc6d6cc6d6cc6d6cc4d6bc6c6cc6d5dc4d6ef4f5dc6d6dc4e6cc6d6ec6f6fc4g6ec6f6fc6g6cc6d6bc6c6gc6h6cc6d6ce6d",
+      12: "6666a79f6b6bgdc6ef6f6dg4e6jf6k6ef6f68gd96ag4b6ag4b7dgbe7ee7g7a84a6abab7986a5cg4d6dg5e7df6e6df6e6df6e6df6e6df5e6df5e6df6e6df6e6dg6e79d6a7ad4a7ff5g7ec8g7ff5g6cf6d5gf5g5ff6f6df6e6df6e6ef6f6cf6d6bf6c6df6e6ef6f6af6b6bf6c6df6e6cf6d6gf6h6df6e6ef6f6df6e6ef4f6ef6f6df6e6cf6d6df6e5ef6e5if6i5ef6e5df6d6cf6d6ag4b5cg4d6ag4b7ffbg6e54e8bged6cd6d6dg6e6bd6c6dg6e6cd6d6bg6b6dd4e6dg6e68f6969f4a6cg6d68g696gd6h6dd6e6dd6e6dd4e6dd4e6ad6b6bd6c6bf6c6dd6e5dd6d6gd6h5dd6d5dd4d6bd6c6cg4d8ag4d6cg4d6fc8g6ch6d5ff6f6df6e6df6e6cf6d6ff4g6cf6d6if6j6df6e6df6e6di6e6df6e6ef6f6gf6h6ef6f6ef6f6ef6f6df6e6df6e6cf6d5ef6e6gf6h5ef6e6ff4g6ef6f6if6j6jf4k6ff6g6gf6h6df6e6df6e6jg5k6ef6f6cd6d5eg6e6cd6d6bd6c6ed4f6cd6d6gd6h6bd6c6cd6d6cg6d6cd6d6dd6e6ed6f6dd6e6dd6e6dd6e6dd4e6bd6c6cd6d5dd4d6gg4h5dd6d6ed4f6cd6d6gd6h6hd4i6ed6f6fd6g6cd6d6bd6c6gd6h6cd6d6cf6d",
+      13: "6666a79f6b6bgcc6ef6f6dh4e6jf6k7gf6h79gca7bg3c7bg3c7dgbe8fe7h6a84a6bbac7986a5dg4e6dg5e7df6e6df6e6df6e6df6e6df6e6df5e6df6e6df6e6dg6e79d6b6ad4b7ff5h7fd9h7ff5h6cf6d5gf5g5gf6g6df6e6df6e6ef6f6cf6d6cf6c6df6e6ef6f6af6b6bf6c6df6e6cf6d6gf6h6df6e6ef6f6df6e6ef4f6ef6f6df6e6cf6d6df6e5ff6f5jf6j5ff6f5ff6f6cf6d7bg4c5dg4e7bg4c7ffbh6e54e8bged6dd6e6dg6e6ce6d6dg6e6dd6e6bg6b6dd3e6dg6e68g6969g3a6cg6d68g696gd6h6dd6e6dd6e6dd3e6dd3e6bd6c6cd6d6bf6c6dd6e5ed6e5hd6h5dd6d5ed3e6cd6d6cg4d8ag4d6cg4d6gc8h6ci6d5gf6g6df6e6df6e6cf6d6ff4g6cf6d6if6j6df6e6df6e6dj6e6df6e6ff6g6gf6h6ef6f6ef6f6ff6g6df6e6df6e6cf6d5ff6f6gf6h5ff6f6ff4g6ef6f6if6j6jf4k6ff6g6gf6h6df6e6df6e6jg5k6ef6f6dd6e6dg6e6dd6e6bd6c6ed4f6dd6e6id6j6cd6d6cd6d6cg6d6dd6e6ed6f6fd6g6dd6e6dd6e6dd6e6dd3e6ce6d6cd6d5ed3e6gg3h5dd6d6ed4f6dd6e6gd6h6hd4i6fd6g6gd6h6cd6d6ce5d6hd6i6dd6e6dg6e",
+      14: "6666a79g6b6chdd6gg6h6eh4f6mg6n7gg6h79hda6bh3c7ch3c6ehaf8fe7h6a94a6bbac7996a6eh4e6eg6f7dg6f6eg6f6eg6f6eg6f6eg6f6eh6f6eg6f6eh5f6eg5f79e6b6ae4b7gg5h7fd9h7gg5h6dg6e5jg4j5gg6g6fg6g6fg6g6fg6g6eg6f6dg6e6fg6g6gg6h7bg6d6cg6d6fg6g6dg6e6hg6i6gg6h6gg6h6eg6f6gg3h6fg6g6eg6f6eg6f6fg6g5gg6g5kg6k5gg6g5fg6f6eg6f7bh3c6eh4e7bh3c7ggbh6f54f8bhfe6de6e6eh6f6ce6d6eh6f6de6e6ch6b6ee3f6eh6f68h695ah3b6dh6e68h696ie6j6ee6f6ee6f6ee3f6ee3f6be6c6ce6d6bg6c6ee6f5ee6e6he6i5ee6e5ee3e6ce6d6eh3f9bh3f6eh3f6gd9h6ej6f5gg6g6fg6g6fg6g6dg6e6gg4h6eg6f6kg6l6eg6f6gg6h6gk6h6fg6g6gg6h6hg6i6gg6h6gg6h6gg6h6eg6f6fg6g6eg6f5gg6g6gg6h5gg6g6gg4h6fg6g7jg6l7kg4l6gg6h6ig6j6fg6f6fg6g6lg6m6fg6g6de6e6eh6f6ee6f6ce6d6ge4h6de6e6ie6j6ce6d6ee6f6ei6f6de6e6fe6g6ge6h6ee6f6ee6f6ee6f6ee3f6ce6d6ce6d5ee3e6ih3j5ee6e6fe4g6ee6f6ie6j6je4k6fe6g6he6i6de6e6ce6d6ie6j6ee6f6dh6e",
+      15: "6666a79h6b6cied6hh6i6fi4g6nh6o7ih6i79iea7ci3d7ci3d7fibg7gg7i6a93b6bcbc7996b6ei4f6fh6g8eh6g6fh6g6fh6g6fh6g6fh6g6fh6g6fh6g6fh6g6fh6g79e6b6ae3b7gg5i7ge9i7gg5i6eh6f6jh4k5gh6g6fh6g6fh6g6gh6h6eh6f6eh6f6gh6h6gh6h6ch6d6dh6e6fh6g6eh6f6ih6j6hh6i6hh6i6fh6g6hh3i6gh6h6fh6g6eh6f6gh6h5gh6g5lh6l5gh6g5hh6h6eh6f7ci3d6ei4f7ci3d7hhci6g54g8bhfe6ee6f6ei6f6de6e6ei6f6ee6f6ci6c6ee3f6ei6f79h6b5ah3b6ei6f79i6b6ie6j6ee6f6ee6f6ee3f6ee3f6ce6d6de6e6bg6c6ee6f5fe6f6ie6j5fe6f5fe3f6de6e6ei3faci3g6ei3f6hd8i6ek6f5gh6g6fh6g6fh6g6dh6e6hh3i6eh6f5lh6m6fh6g6hh5i6hl5i6gh6h6hh6i6ih6j6gh6h6hh6i6gh6h6fh6g6fh6g6eh6f5gh6g6ih6j5gh6g6hh3i6gh6h6kh6l7mh3n6hh6i6jh6k6fh6g6fh6g6mh6n6gh6h6ee6f6ei6f6ee6f6ce6d6ge4h6ee6f6ie6j6de6e6ee6f6ei6f6ee6f6fe6g6ge6h6ee6f6ee6f6ee6f6ee3f6de6e6ee6f5fe3f6ii3j5fe6f6fe4g6ee6f6ie6j6je4k6fe6g6ie6j6ee6f6de6e6je6k6ee6f6eh6f",
+      16: "6666b79i6b6cjed6ii6j6fj4g6oj5p7ii6j79jea7cj3d7cj3d7fjbg8hg7j6a93b7ccbd7996b6fj3f6fj5g8ei6g6fi6g6fi6g6gi6g6fi6g6fi6g6fi6g6fi6g6fi6g8af6c7bf3c7hh5j7he9j7hh5j6ei6f6ki4l5ii6i6gi6h6gj5h6hi6i6fi6g6ei6f6hi6i6hi6i6ci6d6di6e6gi6h6ei6f6ji6k6hi6i6hj5i6gi6h6hi3i6hi6i6fi6g6gi6h6hi5i5hi6h5mi6m5hi6h5hi6h6fi6g7cj3d6fj3f7cj3d7hicj6g54g8bigf6ff6g6fj6g6df6e6fj6g6ff6g6cj6c6ff3g6fj6g79i6b6bi3c6fj6g79j6b6kf6l6ff6g6ff6g6ff3g6ff3g6cf6d6df5e6ci6d6ff6g5ff6f6jf6k6ff6g5ff3f6ef6f6fj3gacj3g6fj3g6ie9j6fl6g5ii6i6gi6h6gi6h6ei6f6hi3i6fi6g6mi6n6fi6g6hi6i6hm6i6gi6h6hi6i6ji6k6hi6i6hj5i6hi6i6gi6h6gj5h6gi6h5hi6h6ii6j5hi6h6hi3i6hi6i7li6n7mi3o6ii6j6ki6l6gi6h6gi6h6ni6o6gi6h6ff6g6fj6g6ff6g6df6e6gf4h6ff6g6kf6l6df6e6ff6g6fj6g6ff6g6ff6g6hf6i6ff6g6ff6g6ff6g6ff3g6df6e6ef6f5ff3f6ij3j6ff6g6gf4h6ff6g6kf6l6lf4m6gf6h6if6j6ef6f6df6e6kf6l6ff6g6fi6g"
+    }
+  },
+  "Courier New": {
+    weight: 700,
+    stem: 0.1,
+    sizes: {
+      16: "6666g9bg6g8ffag7fg5g7eh4g7fg6g7ef6gadfag9dg4g8cg4g7fg9g7ee7g9c83g7ebag9b86g7fh4g7eg6g7fg6g7eg6g6eg6g7eg6g7eg6g7eg6g6dg6g7eg6g7eg6g9bd6g8dd4g6ff6g6fc9g6ff6g7ef6g7dg5g6gf6g6ef6g6ff6g6ff6g6ef6g6ff6g6ff6g6ff6g7ff6g6ff6g6ff6g6ff6g5gf6g6ff6g6ff6g6ef6g6ff4g6gf6g7ef6g6ef6g6ff6g6ff6g5gf6g6ff6g6gf6g7ef6gaeg4g7fh4g8cg4g7ehbg5g21g9cheg7fd6g6fg6g6ed6g6fg6g6fd6g7gg6g6fd3g6fg6g7fg6g7dg3g6fg6g7fg6g6gd6g6fd6g6fd6g6fd3g6fd3g6fd6g7ed6g6eg6g6fd6g6fd6g5gd6g6fd6g6gd3g7ed6g8cg4gacg4g9dg4g7ec9g6eh6g6gf6g6ff6g6ef6g7ff6g6ff4g6ef6g6gf6g6fg6g6ff6g6fi6g6ff6g6ff6g5gf6g6ff6g6ff6g6ff6g6ef6g6ff6g6ef6g6ff6g7ff6g6ff6g6gf4g6ff6g5ff6g5ff4g6ff6g5gf6g6ff6g6ff6g5gf6g5ff6g7fd6g6fg6g6fd6g7ed6g6fd4g6fd6g6gd6g6ee6g6fd6g6fg6g6fd6g6fd6g6fd6g6fd6g6fd6g6fd6g6fd3g6ed6g7fd6g6fd4g7fg4g6fd6g6gd4g6fd6g6gd6g6gd4g6fd6g5gd6g6fd6g6fd6g5fd6g6fd6g6ff6g"
+    }
+  }
+};
+
+const hintedFonts = new Map();
+
+function readTable(table) {
+  const boxes = new Map();
+  Array.from(CHARACTERS).forEach((letter, index) => {
+    const [left, right, top, bottom, advance] = Array.from(
+      table.slice(index * DIGITS, (index + 1) * DIGITS),
+      (digit) => parseInt(digit, 36) - OFFSET
+    );
+    boxes.set(letter, { left, right, top, bottom, advance });
+  });
+  return boxes;
+}
+
+/**
+ * How the game draws a bold font of this size, or null if it looks as in a browser.
+ * @returns {{weight: number, stem: number, boxes: Map<string, object>}|null} the stem and the boxes in pixels
+ */
+export function hintedFont(family, ppem, weight) {
+  const font = FONTS[family];
+  // Windows takes the bold font for more than 550
+  if (weight <= 550 || !font?.sizes[ppem]) return null;
+  const key = `${ppem} ${family}`;
+  let hinted = hintedFonts.get(key);
+  if (!hinted) {
+    hinted = { weight: font.weight, stem: font.stem * ppem, boxes: readTable(font.sizes[ppem]) };
+    hintedFonts.set(key, hinted);
+  }
+  return hinted;
+}

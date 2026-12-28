@@ -1,0 +1,48 @@
+{
+  "info": {
+    "name": "Front USB Cable",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_plug_2",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":0,"y":0},
+        "cardView": "minimal",
+        "side": "left"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "front_usb"
+      }
+    },
+    {
+      "id": "gmod_wire_plug_3",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":420,"y":0},
+        "cardView": "minimal",
+        "side": "right"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "front_usb"
+      }
+    }
+  ],
+  "wires": [],
+  "constraints": [
+    {
+      "type": "Rope",
+      "entities": [
+        "gmod_wire_plug_2",
+        "gmod_wire_plug_3"
+      ],
+      "color": "",
+      "length": 8400
+    }
+  ]
+}

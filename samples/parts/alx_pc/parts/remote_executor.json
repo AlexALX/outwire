@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "Remote Executor",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_plug_2",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":0,"y":46},
+        "name": "PCI Plug",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "pci",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":330,"y":90},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/RemoteExecutor.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_4",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":730,"y":111},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/remote/_generic_.txt","isEdited":false}
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_plug_2.A->gmod_wire_expression2_3.InA",
+      "fromId": "gmod_wire_plug_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_plug_2.Wirelink->gmod_wire_expression2_3.Board",
+      "fromId": "gmod_wire_plug_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Board"
+    },
+    {
+      "id": "gmod_wire_expression2_4.RemoteEntID->gmod_wire_expression2_3.ExecutorID",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "RemoteEntID",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "ExecutorID"
+    },
+    {
+      "id": "gmod_wire_expression2_3.EntID->gmod_wire_expression2_4.ExecutorID",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "ExecutorID"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1080,
+      "height": 404,
+      "name": "Remote Executor",
+      "color": "#7a2f5f",
+      "look": "pcb",
+      "wires": "traces"
+    }
+  ]
+}

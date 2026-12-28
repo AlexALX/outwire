@@ -1,0 +1,244 @@
+/* css/expression2/e2_editor_completion.css */
+/* What the editor shows while the user types, for the option "completion". It uses the variables of e2_editor.css and nothing else */
+
+/* Suggestions at the cursor, see js/ui/editor/assist/completion_list.js: the list, and what the selected one is for */
+.e2-suggestions {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  color: var(--e2-operator);
+  background: #1e1e1e;
+  border: 1px solid #4d4d4d;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  font: 13px/1.5 var(--e2-font);
+  scrollbar-width: thin;
+  scrollbar-color: #4d4d4d transparent;
+  user-select: none;
+}
+
+.e2-suggestions[hidden] {
+  display: none;
+}
+
+.e2-suggestion-list {
+  flex: none;
+  box-sizing: border-box;
+  width: 380px;
+  max-height: 250px;
+  padding: 4px;
+  overflow: hidden auto;
+}
+
+.e2-suggestion {
+  --e2-kind: var(--e2-operator);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.e2-suggestion[data-kind="function"] { --e2-kind: var(--e2-function); }
+.e2-suggestion[data-kind="userfunction"] { --e2-kind: #9ab89a; }
+.e2-suggestion[data-kind="variable"] { --e2-kind: var(--e2-variable); }
+.e2-suggestion[data-kind="constant"] { --e2-kind: var(--e2-constant); }
+.e2-suggestion[data-kind="event"] { --e2-kind: var(--e2-eventname); }
+.e2-suggestion[data-kind="type"] { --e2-kind: var(--e2-typename); }
+.e2-suggestion[data-kind="keyword"] { --e2-kind: var(--e2-keyword); }
+.e2-suggestion[data-kind="directive"] { --e2-kind: var(--e2-directive); }
+
+.e2-suggestion:hover {
+  background: #2a2a2a;
+}
+
+.e2-suggestion[aria-selected="true"] {
+  background: #3a3a52;
+}
+
+.e2-suggestion span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--e2-kind);
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.e2-suggestion[data-kind="file"] { gap: 0; }
+
+.e2-suggestion[data-kind="file"] span {
+  flex: 0 0 auto;
+}
+
+.e2-suggestion .e2-suggestion-folder {
+  flex-shrink: 1;
+  color: #9a9a9a;
+}
+
+.e2-suggestion b {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.e2-suggestion :is(i, small) {
+  color: #9a9a9a;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.e2-suggestion small {
+  flex: none;
+  color: var(--e2-typename);
+}
+
+.e2-suggestion[data-is-old="true"] span {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.e2-suggestion-info {
+  box-sizing: border-box;
+  flex: 1;
+  width: 340px;
+  min-width: 0;
+  max-height: 250px;
+  padding: 9px 12px;
+  overflow: auto;
+  border-left: 1px solid #333333;
+  font: 13px/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.e2-suggestion-info code {
+  display: block;
+  color: var(--e2-function);
+  font: 12.5px/1.5 var(--e2-font);
+}
+
+.e2-suggestion-info :is(code + code) {
+  margin-top: 4px;
+}
+
+.e2-suggestion-info i {
+  color: var(--e2-typename);
+  font-style: normal;
+}
+
+.e2-suggestion-info p {
+  margin: 6px 0;
+}
+
+.e2-suggestion-info small {
+  display: block;
+  margin-top: 6px;
+  color: #9a9a9a;
+  font-size: 12px;
+}
+
+.e2-suggestion-info hr {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid #333333;
+}
+
+.e2-suggestion-info .e2-suggestion-old {
+  color: var(--e2-directive);
+}
+
+/* The arguments of the function whose brackets the cursor is in, see js/ui/editor/assist/argument_hint.js. It never gets in the way of the mouse */
+.e2-arguments {
+  position: fixed;
+  z-index: 49;
+  box-sizing: border-box;
+  max-width: min(640px, calc(100vw - 16px));
+  padding: 6px 10px;
+  color: #b4b4b4;
+  background: #262629;
+  border: 1px solid #4d4d4d;
+  border-radius: 7px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  font: 13px/1.4 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.e2-arguments[hidden] {
+  display: none;
+}
+
+.e2-arguments code {
+  display: block;
+  font: 12.5px/1.6 var(--e2-font);
+}
+
+.e2-arguments code + code {
+  opacity: 0.65;
+}
+
+.e2-arguments span {
+  color: var(--e2-function);
+}
+
+.e2-arguments b {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--e2-function);
+  text-underline-offset: 3px;
+}
+
+.e2-arguments i {
+  color: var(--e2-typename);
+  font-style: normal;
+}
+
+.e2-arguments small {
+  font-size: 12px;
+}
+
+.e2-arguments p {
+  display: -webkit-box;
+  margin: 4px 0 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.e2-arguments p[hidden] {
+  display: none;
+}
+
+/* The description is below the list */
+@media (max-width: 760px) {
+  .e2-suggestions {
+    flex-direction: column;
+    width: min(420px, calc(100vw - 16px));
+  }
+
+  .e2-suggestion-list {
+    flex: 0 1 auto;
+    width: 100%;
+    max-height: 190px;
+  }
+
+  .e2-suggestion-info {
+    flex: 0 1 auto;
+    width: 100%;
+    max-height: 92px;
+    border-top: 1px solid #333333;
+    border-left: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .e2-suggestion {
+    height: 36px;
+  }
+}

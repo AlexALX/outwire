@@ -1,0 +1,27 @@
+## SHOULD_PASS:EXECUTE
+
+@strict
+
+# Functions throw errors when they can not do their work
+
+function void checkId() {
+	try {
+		noentity():id()
+	} catch (Err) {
+		assert(Err == "Invalid entity!")
+		return
+	}
+	error("id() did not throw an error")
+}
+checkId()
+
+function void checkSetAlpha() {
+	try {
+		noentity():setAlpha(100)
+	} catch (Err) {
+		assert(Err == "Invalid entity!")
+		return
+	}
+	error("setAlpha() did not throw an error")
+}
+checkSetAlpha()

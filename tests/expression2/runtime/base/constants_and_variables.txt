@@ -1,0 +1,9 @@
+## SHOULD_PASS:EXECUTE
+
+@persist PI E:entity INF:string
+
+# Variables that are called as constants without "_" start with the default value of their type
+
+assert(PI == 0)
+assert(E == noentity())
+assert(INF == "")

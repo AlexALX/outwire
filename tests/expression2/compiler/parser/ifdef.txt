@@ -1,0 +1,24 @@
+## SHOULD_PASS:EXECUTE
+
+# Only the first function counts, whatever is after it
+#ifdef abs(number) | noSuchFunction(string)
+local A = 1
+#else
+local A = 2
+#endif
+
+#ifndef noSuchFunction(number) | abs(number)
+local B = 1
+#else
+local B = 2
+#endif
+
+#ifdef entity:pos()
+local C = 1
+#else
+local C = 2
+#endif
+
+assert(A == 1)
+assert(B == 1)
+assert(C == 1)

@@ -1,0 +1,29 @@
+## SHOULD_PASS:EXECUTE
+@persist N:number S:string V:vector V2:vector2 V4:vector4 A:angle Q:quaternion C:complex
+@persist M:matrix M2:matrix2 M4:matrix4 R:array T:table E:entity Ranger:ranger
+
+# Variables that nobody has given a value
+assert(!N & !S & !V & !V2 & !V4 & !A & !C & !M & !M2 & !M4 & !E)
+assert(Q == quat())
+assert(R:count() == 0)
+assert(T:count() == 0)
+assert(V == vec())
+assert(C + 1i == 1i)
+assert(M + identity() == identity())
+assert(Ranger ? 0 : 1)
+
+# They already are values of their type, a part of them can be changed
+V[1] = 1
+V2[2] = 2
+V4[4] = 4
+A[3] = 3
+Q[1] = 5
+R[1, number] = 6
+T["a", number] = 7
+assert(V == vec(1, 0, 0))
+assert(V2 == vec2(0, 2))
+assert(V4 == vec4(0, 0, 0, 4))
+assert(A == ang(0, 0, 3))
+assert(Q:real() == 5)
+assert(R[1, number] == 6)
+assert(T["a", number] == 7)

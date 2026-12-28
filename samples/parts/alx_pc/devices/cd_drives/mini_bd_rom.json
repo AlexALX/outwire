@@ -1,0 +1,280 @@
+{
+  "info": {
+    "name": "CD Drive Mini-BD-ROM",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":36},
+        "name": "SATA",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "sata",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":996,"y":481},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/CD_Drive.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "cd_drive_4",
+      "className": "cd_drive",
+      "node": {
+        "position": {"x":360,"y":36},
+        "name": "Mini-BD-ROM",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "preset": "Mini-BD-ROM",
+        "showAllPorts": false
+      },
+      "dupeInfo": {
+        "parts": ["prop_physics_5","prop_physics_6","prop_physics_7","gmod_wire_cd_lock_8","gmod_wire_cd_ray_9","gmod_wire_hydraulic_10","gmod_wire_value_11"],
+        "disc": null
+      }
+    },
+    {
+      "id": "prop_physics_5",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Base"
+      },
+      "config": {
+        "solid": true,
+        "model": "models/hunter/blocks/cube025x075x025.mdl",
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      },
+      "hosted": true
+    },
+    {
+      "id": "prop_physics_6",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Stand"
+      },
+      "config": {
+        "solid": true,
+        "model": "models/hunter/blocks/cube025x05x025.mdl",
+        "pos": [-0.03,0.02,11.94],
+        "angles": [0,0,270],
+        "entityOutput": false
+      },
+      "hosted": true
+    },
+    {
+      "id": "prop_physics_7",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Gear"
+      },
+      "config": {
+        "solid": true,
+        "model": "models/props_phx/gears/spur9.mdl",
+        "pos": [-5.93,-30.35,12.1],
+        "angles": [0,0,0]
+      },
+      "hosted": true
+    },
+    {
+      "id": "gmod_wire_cd_lock_8",
+      "className": "gmod_wire_cd_lock",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "CD Lock"
+      },
+      "config": {
+        "model": "models/venompapa/wirecdlock.mdl",
+        "pos": [-5.93,-30.35,18.2],
+        "angles": [0,0,0],
+        "wirelinkOutput": true
+      },
+      "hosted": true
+    },
+    {
+      "id": "gmod_wire_cd_ray_9",
+      "className": "gmod_wire_cd_ray",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "CD Ray"
+      },
+      "config": {
+        "localPosOutput": true,
+        "model": "models/jaanus/wiretool/wiretool_range.mdl",
+        "pos": [-6,-21,12],
+        "angles": [0,0,0],
+        "range": 38,
+        "track": 15,
+        "wirelinkOutput": true
+      },
+      "hosted": true
+    },
+    {
+      "id": "gmod_wire_hydraulic_10",
+      "className": "gmod_wire_hydraulic",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Hydraulic"
+      },
+      "config": {
+        "homeLengthOutput": true,
+        "model": "models/beer/wiremod/hydraulic_mini.mdl",
+        "ent1": "gmod_wire_cd_ray_9",
+        "ent2": "prop_physics_6",
+        "lpos1": [0,3.91,1.15],
+        "lpos2": [-5.93,-4.31,0],
+        "speed": 4,
+        "fixed": true,
+        "negate": true,
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      },
+      "hosted": true
+    },
+    {
+      "id": "gmod_wire_value_11",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":120,"y":120},
+        "name": "Constant Value"
+      },
+      "config": {
+        "values": [{"name":"Device_Name","type":"s","value":"Wire Mini-BD-ROM Drive"},{"name":"SupportedDiscs","type":"s","value":"Mini-CD=0,Mini-DVD=0,Mini-BD=0"}],
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "guessType": true
+      },
+      "hosted": true
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_socket_2.A->gmod_wire_expression2_3.InA",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_socket_2.Wirelink->gmod_wire_expression2_3.PlugSocket",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "PlugSocket"
+    },
+    {
+      "id": "prop_physics_5.Entity->gmod_wire_expression2_3.DriveBase",
+      "fromId": "prop_physics_5",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "DriveBase"
+    },
+    {
+      "id": "gmod_wire_cd_ray_9.Wirelink->gmod_wire_expression2_3.Reader",
+      "fromId": "gmod_wire_cd_ray_9",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Reader"
+    },
+    {
+      "id": "gmod_wire_cd_ray_9.LocalPos->gmod_wire_expression2_3.ReaderPos",
+      "fromId": "gmod_wire_cd_ray_9",
+      "fromPort": "LocalPos",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "ReaderPos"
+    },
+    {
+      "id": "cd_drive_4.MaxPos->gmod_wire_expression2_3.MaxPos",
+      "fromId": "cd_drive_4",
+      "fromPort": "MaxPos",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "MaxPos"
+    },
+    {
+      "id": "prop_physics_7.Entity->gmod_wire_expression2_3.Wheel",
+      "fromId": "prop_physics_7",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Wheel"
+    },
+    {
+      "id": "gmod_wire_cd_lock_8.Wirelink->gmod_wire_expression2_3.Holder",
+      "fromId": "gmod_wire_cd_lock_8",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Holder"
+    },
+    {
+      "id": "gmod_wire_cd_lock_8.Locked->gmod_wire_expression2_3.Locked",
+      "fromId": "gmod_wire_cd_lock_8",
+      "fromPort": "Locked",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Locked"
+    },
+    {
+      "id": "gmod_wire_hydraulic_10.HomeLength->gmod_wire_expression2_3.DefLength",
+      "fromId": "gmod_wire_hydraulic_10",
+      "fromPort": "HomeLength",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "DefLength"
+    },
+    {
+      "id": "gmod_wire_expression2_3.Length->gmod_wire_hydraulic_10.Length",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "Length",
+      "toId": "gmod_wire_hydraulic_10",
+      "toPort": "Length"
+    },
+    {
+      "id": "gmod_wire_value_11.Device_Name->gmod_wire_expression2_3.Device_Name",
+      "fromId": "gmod_wire_value_11",
+      "fromPort": "Device_Name",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Device_Name"
+    },
+    {
+      "id": "gmod_wire_value_11.SupportedDiscs->gmod_wire_expression2_3.SupportedDiscs",
+      "fromId": "gmod_wire_value_11",
+      "fromPort": "SupportedDiscs",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "SupportedDiscs"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1390,
+      "height": 1134,
+      "name": "CD Drive Mini-BD-ROM",
+      "color": "#4a4d57",
+      "look": "metal",
+      "wires": "curves"
+    }
+  ]
+}
