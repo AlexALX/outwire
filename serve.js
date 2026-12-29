@@ -12,7 +12,7 @@ import { listUnitTests, runUnitTests } from "./scripts/unit_tests.mjs";
 
 const HOST = "127.0.0.1";
 const DEFAULT_PORT = 8080;
-const START_PAGE = "editor.html"; // what the address without a path shows
+const START_PAGE = "nodes.html"; // what the address without a path shows
 const UNIT_TESTS = "api/unit-tests"; // GET: the files with unit tests, POST: runs those in the body
 
 const MIME_TYPES = {

@@ -26,6 +26,7 @@ async function write(path, content) {
 before(async () => {
   root = await mkdtemp(join(tmpdir(), "e2js-"));
   await write("editor.html", "<title>Editor</title>");
+  await write("nodes.html", "<title>Nodes</title>");
   await write("js/ui/editor_page.js", "export {};");
   await write("css/editor.css", "body {}");
   await write("outside/secret.txt", "secret");

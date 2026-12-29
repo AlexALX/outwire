@@ -4,7 +4,7 @@ Where everything is. The rules that most tasks need are in [AGENTS.md](../AGENTS
 
 ```
 e2_js/
-├── index.html            # Only leads to editor.html, for static hosts
+├── index.html            # Only leads to nodes.html, for static hosts
 ├── editor.html           # E2 code editor page (editor UI, console, chat, files)
 ├── tests.html            # Test runner page: E2 tests, and unit tests with serve.js
 ├── nodes.html            # Node/circuit graph editor page
