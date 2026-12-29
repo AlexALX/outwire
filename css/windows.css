@@ -132,9 +132,20 @@
   color: var(--status-warn);
 }
 
-@media (max-width: 680px) {
+@media (max-width: 910px) {
+  .e2-modal-toolbar {
+    gap: 2px;
+    padding: 0 8px 8px;
+  }
+
+  .e2-modal .e2-modal-toolbar button {
+    gap: 4px;
+    min-width: var(--button-height);
+    padding: 0;
+  }
+
   .e2-modal-cursor,
-  .e2-modal-long,
+  .e2-modal-label,
   .e2-modal-main[data-is-new="false"] > span {
     display: none;
   }

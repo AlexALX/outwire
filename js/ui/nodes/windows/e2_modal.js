@@ -53,15 +53,15 @@ const VIEW = Object.freeze({
 const TEMPLATE = `
   ${drawHeader({ icon: "chip", title: "Expression 2", tone: "e2" })}
   <div class="e2-modal-toolbar">
-    <button type="button" class="ghost" id="e2ModalLibrary" data-hint="Show or hide the list of files">${drawIcon("panel")}Files</button>
+    <button type="button" class="ghost" id="e2ModalLibrary" data-hint="Show or hide the list of files" aria-label="Files">${drawIcon("panel")}<span class="e2-modal-label">Files</span></button>
     <span class="e2-modal-space"></span>
-    <button type="button" class="ghost" id="e2ModalSave" data-hint="Save the file in this browser. The chip does not change" data-hint-key="Ctrl+S">${drawIcon("disk")}Save</button>
-    <button type="button" class="ghost" id="e2ModalSaveAs" data-hint="Save under another path" data-hint-key="Ctrl+Shift+S">Save as</button>
-    <button type="button" class="ghost" id="e2ModalImportTxt" data-hint="Open a .txt file, or codes from a .zip or an AdvDupe2 file. ${LOCAL_HINT}">Import</button>
-    <button type="button" class="ghost" id="e2ModalExportTxt" data-hint="Save this file, the opened tabs or all files on your disk">Export</button>
-    <button type="button" class="ghost" id="e2ModalDownload" data-hint="${DOWNLOAD_HINT}">${drawIcon("save")}Download<span class="e2-modal-long">from Chip</span></button>
-    <button type="button" class="ghost" id="e2ModalHelper" data-hint="All functions of E2, with descriptions" data-hint-key="F1">${drawIcon("book")}Helper</button>
-    <button type="button" class="ghost" id="e2ModalOpenEditor" data-hint="Open the code in the E2 editor">${drawIcon("external")}Open in Editor</button>
+    <button type="button" class="ghost" id="e2ModalSave" data-hint="Save the file in this browser. The chip does not change" data-hint-key="Ctrl+S" aria-label="Save">${drawIcon("disk")}<span class="e2-modal-label">Save</span></button>
+    <button type="button" class="ghost" id="e2ModalSaveAs" data-hint="Save under another path" data-hint-key="Ctrl+Shift+S" aria-label="Save as">${drawIcon("saveAs")}<span class="e2-modal-label">Save as</span></button>
+    <button type="button" class="ghost" id="e2ModalImportTxt" data-hint="Open a .txt file, or codes from a .zip or an AdvDupe2 file. ${LOCAL_HINT}" aria-label="Import">${drawIcon("open")}<span class="e2-modal-label">Import</span></button>
+    <button type="button" class="ghost" id="e2ModalExportTxt" data-hint="Save this file, the opened tabs or all files on your disk" aria-label="Export">${drawIcon("save")}<span class="e2-modal-label">Export</span></button>
+    <button type="button" class="ghost" id="e2ModalDownload" data-hint="${DOWNLOAD_HINT}" aria-label="Download from Chip">${drawIcon("save")}<span class="e2-modal-label">Download from Chip</span></button>
+    <button type="button" class="ghost" id="e2ModalHelper" data-hint="All functions of E2, with descriptions" data-hint-key="F1" aria-label="Helper">${drawIcon("book")}<span class="e2-modal-label">Helper</span></button>
+    <button type="button" class="ghost" id="e2ModalOpenEditor" data-hint="Open the code in the E2 editor" aria-label="Open in Editor">${drawIcon("external")}<span class="e2-modal-label">Open in Editor</span></button>
     <input type="file" id="e2ModalFileInput" accept=".txt,.e2,.zip" hidden />
   </div>
   <div class="e2-modal-body">
