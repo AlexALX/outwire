@@ -2,7 +2,7 @@
 
 [![Outwire: Expression 2 and Wiremod in the browser](preview.png)](https://alexalx.github.io/outwire/)
 
-**Try it: [alexalx.github.io/outwire](https://alexalx.github.io/outwire/)**
+**Try it:** [alexalx.github.io/outwire](https://alexalx.github.io/outwire/) · **About & ready blueprints:** [alexalx.github.io/outwire.html](https://alexalx.github.io/outwire.html)
 
 **Wiremod's Expression 2 outside of the game: write E2 code, wire up circuits and boot a whole computer, right in the browser.**
 
