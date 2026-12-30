@@ -219,12 +219,12 @@
   "labels": [
     {
       "id": "label_1",
+      "text": "E: start / attack Q: to yell\nW, A, S and D: walk",
       "align": "center",
+      "x": 136,
+      "y": 520,
       "size": 24,
-      "y": 518,
-      "color": "",
-      "text": "E: start\nW, A, S and D: walk",
-      "x": 136
+      "color": ""
     }
   ]
 }
