@@ -1,0 +1,23 @@
+@name Hello World & Variables
+@inputs Name:string
+@persist Count
+
+# Variables in E2 always start with an uppercase letter
+Count = 42
+PiApprox = 3.14159
+HexVal = 0xFF
+BinVal = 0b1010
+Message = "Wiremod E2"
+
+print("Message: " + Message)
+print("Count: " + Count + ", Pi: " + PiApprox)
+print("Hex 0xFF = " + HexVal + ", Bin 0b1010 = " + BinVal)
+
+# Compound assignments & increment/decrement
+Count += 8
+Count++
+print("Updated Count: " + Count)
+
+# Ternary expression
+Status = Count > 50 ? "High" : "Low"
+print("Status: " + Status)

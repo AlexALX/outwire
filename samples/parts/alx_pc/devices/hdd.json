@@ -1,0 +1,165 @@
+{
+  "info": {
+    "name": "HDD",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":684,"y":36},
+        "name": "SATA",
+        "cardView": "minimal",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "sata",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":566,"y":120},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/HDD.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_dhdd_4",
+      "className": "gmod_wire_dhdd",
+      "node": {
+        "position": {"x":24,"y":42},
+        "name": "Bank 1",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "wirelinkOutput": true
+      },
+      "dupeInfo": {
+        "ROM": false,
+        "DHDD": {"Memory":{},"AllowWrite":true}
+      }
+    },
+    {
+      "id": "gmod_wire_dhdd_5",
+      "className": "gmod_wire_dhdd",
+      "node": {
+        "position": {"x":272,"y":42},
+        "name": "Bank 2",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "wirelinkOutput": true
+      },
+      "dupeInfo": {
+        "ROM": false,
+        "DHDD": {"Memory":{},"AllowWrite":true}
+      }
+    },
+    {
+      "id": "gmod_wire_dhdd_6",
+      "className": "gmod_wire_dhdd",
+      "node": {
+        "position": {"x":24,"y":206},
+        "name": "Bank 3",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "wirelinkOutput": true
+      },
+      "dupeInfo": {
+        "ROM": false,
+        "DHDD": {"Memory":{},"AllowWrite":true}
+      }
+    },
+    {
+      "id": "gmod_wire_dhdd_7",
+      "className": "gmod_wire_dhdd",
+      "node": {
+        "position": {"x":272,"y":206},
+        "name": "Bank 4",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "wirelinkOutput": true
+      },
+      "dupeInfo": {
+        "ROM": false,
+        "DHDD": {"Memory":{},"AllowWrite":true}
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_socket_2.A->gmod_wire_expression2_3.InA",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_socket_2.Wirelink->gmod_wire_expression2_3.PlugSocket",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "PlugSocket"
+    },
+    {
+      "id": "gmod_wire_dhdd_4.Wirelink->gmod_wire_expression2_3.Bank1",
+      "fromId": "gmod_wire_dhdd_4",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Bank1"
+    },
+    {
+      "id": "gmod_wire_dhdd_5.Wirelink->gmod_wire_expression2_3.Bank2",
+      "fromId": "gmod_wire_dhdd_5",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Bank2"
+    },
+    {
+      "id": "gmod_wire_dhdd_6.Wirelink->gmod_wire_expression2_3.Bank3",
+      "fromId": "gmod_wire_dhdd_6",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Bank3"
+    },
+    {
+      "id": "gmod_wire_dhdd_7.Wirelink->gmod_wire_expression2_3.Bank4",
+      "fromId": "gmod_wire_dhdd_7",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Bank4"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 884,
+      "height": 384,
+      "name": "HDD",
+      "color": "#4a4d57",
+      "look": "metal",
+      "wires": "curves"
+    }
+  ]
+}

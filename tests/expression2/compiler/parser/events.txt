@@ -1,0 +1,16 @@
+## SHOULD_PASS:COMPILE
+
+event playerEnteredVehicle(P:entity, V:entity) {}
+event playerLeftVehicle(P:entity, V:entity) {}
+event playerPhysgunPickup(P:entity, E:entity) {}
+event playerPhysgunDrop(P:entity, E:entity) {}
+event playerGravGunPickup(P:entity, E:entity) {}
+event playerGravGunDrop(P:entity, E:entity) {}
+event playerPhysicsPickup(P:entity, E:entity) {}
+event playerPhysicsDrop(P:entity, E:entity, Thrown:number) {}
+event weaponPickup(W:entity, O:entity) {}
+event weaponSwitched(P:entity, Old:entity, New:entity) {}
+event entityCreated(E:entity) {}
+event entityRemoved(E:entity) {}
+event entityDamage(V:entity, D:damage) {}
+event entityCollision(E:entity, Hit:entity, C:collision) {}

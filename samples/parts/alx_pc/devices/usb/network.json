@@ -1,0 +1,213 @@
+{
+  "info": {
+    "name": "USB Network Controller",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_plug_2",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":0,"y":36},
+        "name": "USB Plug",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "usb",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_value_3",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":40,"y":206},
+        "name": "Name",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "guessType": false,
+        "values": [{"name":"Name","type":"s","value":"USB Network Controller"}],
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_4",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":330,"y":50},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/USB_Device.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_5",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":680,"y":34},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/NetworkController.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_6",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":1050,"y":52},
+        "name": "LAN 0 Link",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#00ff00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_7",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":1174,"y":52},
+        "name": "LAN 0 Data",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#ffbf00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_socket_8",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":1100,"y":114},
+        "name": "LAN",
+        "cardView": "minimal",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "network",
+        "wirelinkOutput": true
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_plug_2.A->gmod_wire_expression2_4.InA",
+      "fromId": "gmod_wire_plug_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_plug_2.Wirelink->gmod_wire_expression2_4.UsbBoard",
+      "fromId": "gmod_wire_plug_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "UsbBoard"
+    },
+    {
+      "id": "gmod_wire_value_3.Name->gmod_wire_expression2_4.USB_NAME",
+      "fromId": "gmod_wire_value_3",
+      "fromPort": "Name",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "USB_NAME"
+    },
+    {
+      "id": "gmod_wire_expression2_5.ContID->gmod_wire_expression2_4.ContID",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "ContID",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "ContID"
+    },
+    {
+      "id": "gmod_wire_expression2_4.A->gmod_wire_expression2_5.InA",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_expression2_4.Board->gmod_wire_expression2_5.Board",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "Board",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "Board"
+    },
+    {
+      "id": "gmod_wire_socket_8.Wirelink->gmod_wire_expression2_5.NetSocket_0",
+      "fromId": "gmod_wire_socket_8",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "NetSocket_0"
+    },
+    {
+      "id": "gmod_wire_socket_8.C->gmod_wire_expression2_5.NetSocketC_0",
+      "fromId": "gmod_wire_socket_8",
+      "fromPort": "C",
+      "toId": "gmod_wire_expression2_5",
+      "toPort": "NetSocketC_0"
+    },
+    {
+      "id": "gmod_wire_expression2_5.EntID->gmod_wire_socket_8.C",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_8",
+      "toPort": "C"
+    },
+    {
+      "id": "gmod_wire_expression2_5.NetSocketIndG_0->gmod_wire_indicator_6.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "NetSocketIndG_0",
+      "toId": "gmod_wire_indicator_6",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_5.NetSocketIndY_0->gmod_wire_indicator_7.A",
+      "fromId": "gmod_wire_expression2_5",
+      "fromPort": "NetSocketIndY_0",
+      "toId": "gmod_wire_indicator_7",
+      "toPort": "A"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1300,
+      "height": 314,
+      "name": "USB Network Controller",
+      "color": "#2b5f96",
+      "look": "plain",
+      "wires": "curves"
+    }
+  ]
+}

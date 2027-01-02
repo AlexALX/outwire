@@ -1,0 +1,213 @@
+{
+  "info": {
+    "name": "BMP Example",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_digitalscreen_122",
+      "className": "gmod_wire_digitalscreen",
+      "node": {
+        "position": {"x":24,"y":36},
+        "name": "Screen",
+        "cardView": "minimal",
+        "board": "board_22",
+        "scene": {"x":0,"y":0,"width":512}
+      },
+      "config": {
+        "screenWidth": 400,
+        "screenHeight": 300,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_123",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":620,"y":50},
+        "cardView": "compact",
+        "board": "board_22"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/bmp_reader_main.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_124",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1010,"y":62},
+        "cardView": "compact",
+        "board": "board_22"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/helpers/bmpdshelper.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_125",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":620,"y":380},
+        "cardView": "compact",
+        "board": "board_22"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/bmp_reader_sub.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_126",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1010,"y":380},
+        "cardView": "compact",
+        "board": "board_22"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/bmp_reader_sub.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "motd_127",
+      "className": "motd",
+      "node": {
+        "position": {"x":0,"y":634}
+      },
+      "config": {
+        "title": "BMP Example",
+        "text": "# BMP Example\nA chip that is written in Expression 2 reads a BMP picture byte by byte, without any libraries, and draws it on a Digital Screen.\n\nWhen you close this window, the page asks if the chip may load it from the internet: press **Allow**.\n\n## Your own pictures\nWrite `!bmp https://...` in the **Chat** at the bottom of the page. More about it is in the message of *BMP Reader* in the window **Blueprints**.\n\n---\nNothing happens? Write this in the **Chat** at the bottom of the page: `!bmp https://raw.githubusercontent.com/libsdl-org/SDL/SDL2/test/sample.bmp`"
+      }
+    },
+    {
+      "id": "gmod_wire_value_128",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":480,"y":754},
+        "name": "What to load"
+      },
+      "config": {
+        "values": [{"name":"LongURL","type":"s","value":"https://raw.githubusercontent.com/libsdl-org/SDL/SDL2/test/sample.bmp"}],
+        "guessType": false
+      }
+    },
+    {
+      "id": "gmod_wire_gate_129",
+      "className": "gmod_wire_gate",
+      "node": {
+        "position": {"x":860,"y":634},
+        "name": "After the message is closed"
+      },
+      "config": {
+        "action": "string_repeat"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_digitalscreen_122.Wirelink->gmod_wire_expression2_123.DS",
+      "fromId": "gmod_wire_digitalscreen_122",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_123",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_digitalscreen_122.Wirelink->gmod_wire_expression2_124.DS",
+      "fromId": "gmod_wire_digitalscreen_122",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_expression2_123.BmpError->gmod_wire_expression2_124.BmpError",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "BmpError",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "BmpError"
+    },
+    {
+      "id": "gmod_wire_expression2_123.E2Processor->gmod_wire_expression2_124.E2Processor",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "E2Processor",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "E2Processor"
+    },
+    {
+      "id": "gmod_wire_expression2_123.BmpStep->gmod_wire_expression2_124.BmpStep",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "BmpStep",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "BmpStep"
+    },
+    {
+      "id": "gmod_wire_expression2_123.BmpPercent->gmod_wire_expression2_124.BmpPercent",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "BmpPercent",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "BmpPercent"
+    },
+    {
+      "id": "gmod_wire_expression2_123.BmpDrew->gmod_wire_expression2_124.BmpDrew",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "BmpDrew",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "BmpDrew"
+    },
+    {
+      "id": "gmod_wire_expression2_123.BmpCurrentStep->gmod_wire_expression2_124.BmpCurrentStep",
+      "fromId": "gmod_wire_expression2_123",
+      "fromPort": "BmpCurrentStep",
+      "toId": "gmod_wire_expression2_124",
+      "toPort": "BmpCurrentStep"
+    },
+    {
+      "id": "gmod_wire_value_128.LongURL->gmod_wire_gate_129.A",
+      "fromId": "gmod_wire_value_128",
+      "fromPort": "LongURL",
+      "toId": "gmod_wire_gate_129",
+      "toPort": "A"
+    },
+    {
+      "id": "motd_127.Closed->gmod_wire_gate_129.Num",
+      "fromId": "motd_127",
+      "fromPort": "Closed",
+      "toId": "gmod_wire_gate_129",
+      "toPort": "Num"
+    },
+    {
+      "id": "gmod_wire_gate_129.Out->gmod_wire_expression2_123.LongURL",
+      "fromId": "gmod_wire_gate_129",
+      "fromPort": "Out",
+      "toId": "gmod_wire_expression2_123",
+      "toPort": "LongURL"
+    }
+  ],
+  "camera": {
+    "x": 464.50000000000006,
+    "y": 316.83684210526314,
+    "k": 0.5623005401729325,
+    "seen": {
+      "x": -378,
+      "y": -563,
+      "width": 2139,
+      "height": 1457
+    },
+    "scene": true
+  },
+  "boards": [
+    {
+      "id": "board_22",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1330,
+      "height": 574,
+      "name": "BMP Reader",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves",
+      "board": null
+    }
+  ]
+}

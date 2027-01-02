@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "USB Keyboard",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":76},
+        "name": "USB Cord",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "usb",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_value_3",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":40,"y":266},
+        "name": "Name",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "guessType": false,
+        "values": [{"name":"Name","type":"s","value":"USB Keyboard"}],
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_4",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":330,"y":46},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/USB_Device.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_keyboard_5",
+      "className": "gmod_wire_keyboard",
+      "node": {
+        "position": {"x":330,"y":290},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "layout": "American",
+        "leaveKey": "AltLeft",
+        "autoBuffer": true,
+        "synchronous": true,
+        "enterKeyAscii": true,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_6",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":810,"y":150},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/Keyboard.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_plug_7",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":-420,"y":99},
+        "cardView": "minimal",
+        "side": "left"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "usb"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_socket_2.A->gmod_wire_expression2_4.InA",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_socket_2.Wirelink->gmod_wire_expression2_4.UsbBoard",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "UsbBoard"
+    },
+    {
+      "id": "gmod_wire_value_3.Name->gmod_wire_expression2_4.USB_NAME",
+      "fromId": "gmod_wire_value_3",
+      "fromPort": "Name",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "USB_NAME"
+    },
+    {
+      "id": "gmod_wire_expression2_6.EntID->gmod_wire_expression2_4.ContID",
+      "fromId": "gmod_wire_expression2_6",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "ContID"
+    },
+    {
+      "id": "gmod_wire_expression2_4.A->gmod_wire_expression2_6.InA",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_6",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_keyboard_5.Memory->gmod_wire_expression2_6.Memory",
+      "fromId": "gmod_wire_keyboard_5",
+      "fromPort": "Memory",
+      "toId": "gmod_wire_expression2_6",
+      "toPort": "Memory"
+    },
+    {
+      "id": "gmod_wire_keyboard_5.User->gmod_wire_expression2_6.User",
+      "fromId": "gmod_wire_keyboard_5",
+      "fromPort": "User",
+      "toId": "gmod_wire_expression2_6",
+      "toPort": "User"
+    },
+    {
+      "id": "gmod_wire_keyboard_5.Wirelink->gmod_wire_expression2_6.Keyboard",
+      "fromId": "gmod_wire_keyboard_5",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_6",
+      "toPort": "Keyboard"
+    }
+  ],
+  "constraints": [
+    {
+      "type": "Rope",
+      "entities": [
+        "gmod_wire_plug_7",
+        "gmod_wire_socket_2"
+      ],
+      "color": "",
+      "length": 3900
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1200,
+      "height": 606,
+      "name": "USB Keyboard",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+## SHOULD_PASS:EXECUTE
+
+# remove() shifts the entries after it together with their types
+local Queue = table(10, "remove", table(), 40)
+assert(Queue:remove(2) == 1)
+assert(Queue:count() == 3)
+assert(Queue[1, number] == 10)
+assert(Queue[2, table]:count() == 0)
+assert(Queue[3, number] == 40)
+assert(!Queue:exists(4))
+assert(Queue:typeids()[1, string] == "n")
+assert(Queue:typeids()[2, string] == "t")
+assert(Queue:typeids()[3, string] == "n")
+
+# unset() does not
+Queue = table(10, 20)
+assert(Queue:unset(1) == 1)
+assert(Queue:count() == 1)
+assert(!Queue:exists(1))
+assert(Queue[2, number] == 20)
+assert(Queue:typeids()[2, string] == "n")
+
+# Tables keep the fraction of a key, only arrays round it down
+const F = table(1 = "one", 2 = "two", 1.5 = "between", -0.5 = "below")
+assert(F[1.5, string] == "between")
+assert(F[-0.5, string] == "below")
+assert(F[1, string] == "one")
+assert(F[0.5, string] == "")
+assert(!F:exists(2.5))
+assert(F:exists(1.5))
+F[2.5, number] = 5
+assert(F:count() == 5)
+assert(F:ncount() == 2)
+assert(F:unset(1.5) == 1)
+assert(F:unset(1.7) == 0)
+assert(F:count() == 4)
+assert(F:ncount() == 2)
+assert(F[2, string] == "two")
+assert(F:removeString(-0.5) == "below")
+assert(F:count() == 3)
+assert(array(5, 6)[2.9, number] == 6)
+
+# Arrays that are made of a table start at index 1
+local T = table(1 = "RAW", 2 = "WM1", 3 = 7, "key" = "val")
+
+local Keys = T:keys()
+assert(Keys:count() == 4)
+assert(Keys[1, number] == 1)
+assert(Keys[2, number] == 2)
+assert(Keys[3, number] == 3)
+assert(Keys[4, string] == "key")
+
+local Values = T:values()
+assert(Values:count() == 4)
+assert(Values[1, string] == "RAW")
+assert(Values[2, string] == "WM1")
+assert(Values[3, number] == 7)
+assert(Values[4, string] == "val")
+
+local Array = T:toArray()
+assert(Array:count() == 3)
+assert(Array[1, string] == "RAW")
+assert(Array[2, string] == "WM1")
+assert(Array[3, number] == 7)
+
+assert(T:typeidsArray():concat(",") == "s,s,n")
+
+assert(table():keys():count() == 0)
+assert(table():toArray():count() == 0)
+
+# toArray() keeps the indexes when it skips a table
+Array = table("a", table(), "c"):toArray()
+assert(Array[1, string] == "a")
+assert(!Array:exists(2))
+assert(Array[3, string] == "c")
+
+# A table is copied by its keys
+local From = table("RAW", "WM1", "WCD")
+local To = table()
+local Entries = From:keys()
+for (I = 1, From:count()) {
+	local ID = Entries[I, number]
+	To[ID, string] = From[ID, string]
+}
+assert(To:count() == 3)
+assert(!To:exists(0))
+assert(To[1, string] + To[2, string] + To[3, string] == "RAWWM1WCD")
+
+# The text of a table
+T = table(1 = 0.1 + 0.2, "key" = "text", "v" = vec(1, 2.5, 3), "a" = ang(1, 2, 3))
+T["sub", table] = table("x" = 1)
+T["arr", array] = array(1, "s", vec(0, 0, 1))
+local Text = T:toString()
+assert(Text:find("1\t=\t0.3\n") == 1)
+assert(Text:find("key\t=\ttext\n"))
+assert(Text:find("v\t=\t[1,2.5,3]\n"))
+assert(Text:find("a\t=\t[1,2,3]\n"))
+assert(Text:find("sub:\n\t\tx\t=\t1\n"))
+assert(Text:find("arr:\n\t\t1\t=\t1\n\t\t2\t=\ts\n\t\t3\t=\t[0,0,1]\n"))
+
+# Entities in it look like in Lua
+assert(table(world(), noentity()):toString() == "1\t=\tEntity [0][worldspawn]\n2\t=\t[NULL Entity]\n")
+assert(table(array(world())):toString() == "1:\n\t\t1\t=\tEntity [0][worldspawn]\n")
+
+# Names that objects of JavaScript have by themselves are usual keys
+local Names = table()
+foreach (I, Name:string = array("constructor", "__proto__", "valueOf")) {
+    assert(!Names:exists(Name))
+    Names[Name, number] = I
+    assert(Names:exists(Name))
+    assert(Names[Name, number] == I)
+}
+assert(Names:count() == 3)
+assert(Names:clone():exists("__proto__"))
+assert(jsonDecode(jsonEncode(Names))["__proto__", number] == 2)
+Names:clear()
+assert(!Names:exists("constructor"))

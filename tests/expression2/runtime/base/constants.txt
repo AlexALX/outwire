@@ -1,0 +1,50 @@
+## SHOULD_PASS:EXECUTE
+
+# Constants of numbers
+
+assert(abs(_PI - 3.14159265) < 0.0000001)
+assert(abs(_E - 2.71828182) < 0.0000001)
+assert(_INF == inf())
+assert(_TAU == _PI * 2)
+
+# Constants of the libraries
+
+assert(_RENDERMODE_NORMAL == 0)
+assert(_RENDERMODE_GLOW == 3)
+assert(_COLLISION_GROUP_NONE == 0)
+assert(_COLLISION_GROUP_WORLD == 20)
+assert(_SOLID_BSP == 1)
+assert(_HUD_PRINTCENTER == 4)
+
+# Constants of other types
+
+assert(!_NO_ENTITY)
+assert(_NO_ENTITY == noentity())
+assert(_VECTOR_UP == vec(0, 0, 1))
+assert(_VECTOR_ORIGIN == vec())
+
+# They can stand wherever a value can
+
+let List = array(_PI, _VECTOR_UP, _NO_ENTITY)
+assert(List[1, number] == _PI)
+assert(List[2, vector] == vec(0, 0, 1))
+assert(_VECTOR_UP:z() == 1)
+
+switch (3) {
+  case _RENDERMODE_NORMAL,
+    assert(0)
+  break
+  case _RENDERMODE_GLOW,
+    assert(1)
+  break
+  default,
+    assert(0)
+}
+
+# A variable of the same name is something else: it starts empty
+
+if (1) {
+  local PI = 5
+  assert(PI == 5)
+  assert(_PI < 4)
+}

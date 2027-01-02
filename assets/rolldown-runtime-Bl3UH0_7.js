@@ -1,0 +1,1 @@
+var e=Object.defineProperty,__name=(n,r,i,a)=>i&&(a=t(n,`name`))&&typeof a.value!=`string`?n:e(n,`name`,{value:r,configurable:!0}),t=Object.getOwnPropertyDescriptor;export{__name as t};

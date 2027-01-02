@@ -1,0 +1,131 @@
+{
+  "info": {
+    "name": "PS/2 Keyboard",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":76},
+        "name": "PS/2 Cord",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "ps2"
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":716,"y":40},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/Keyboard.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_keyboard_4",
+      "className": "gmod_wire_keyboard",
+      "node": {
+        "position": {"x":296,"y":40},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "layout": "American",
+        "leaveKey": "AltLeft",
+        "autoBuffer": true,
+        "synchronous": true,
+        "enterKeyAscii": true,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_plug_5",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":-420,"y":99},
+        "cardView": "minimal",
+        "side": "left"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "ps2"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_socket_2.A->gmod_wire_expression2_3.InA",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_expression2_3.EntID->gmod_wire_socket_2.A",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_2",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_keyboard_4.Memory->gmod_wire_expression2_3.Memory",
+      "fromId": "gmod_wire_keyboard_4",
+      "fromPort": "Memory",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Memory"
+    },
+    {
+      "id": "gmod_wire_keyboard_4.User->gmod_wire_expression2_3.User",
+      "fromId": "gmod_wire_keyboard_4",
+      "fromPort": "User",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "User"
+    },
+    {
+      "id": "gmod_wire_keyboard_4.Wirelink->gmod_wire_expression2_3.Keyboard",
+      "fromId": "gmod_wire_keyboard_4",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Keyboard"
+    }
+  ],
+  "constraints": [
+    {
+      "type": "Rope",
+      "entities": [
+        "gmod_wire_plug_5",
+        "gmod_wire_socket_2"
+      ],
+      "color": "",
+      "length": 3900
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1120,
+      "height": 352,
+      "name": "PS/2 Keyboard",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves"
+    }
+  ]
+}

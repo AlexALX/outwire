@@ -1,0 +1,88 @@
+## SHOULD_PASS:EXECUTE
+
+# Every call of changed() remembers a value of its own
+
+assert(changed(5))
+assert(changed(5))
+
+local Count = 0
+for (I = 1, 3) { Count += changed(5) }
+assert(Count == 1)
+
+function number check(V:number) { return changed(V) }
+assert(check(5))
+assert(!check(5))
+assert(check(6))
+assert(check(5))
+
+function number check(V:string) { return changed(V) }
+assert(check(""))
+assert(!check(""))
+assert(check("a"))
+assert(!check("a"))
+
+function number check(V:entity) { return changed(V) }
+assert(check(noentity()))
+assert(!check(noentity()))
+
+# Vectors, angles and others are compared by their numbers
+
+function number check(V:vector) { return changed(V) }
+assert(check(vec(1, 2, 3)))
+assert(!check(vec(1, 2, 3)))
+assert(check(vec(1, 2, 4)))
+assert(!check(vec(1, 2, 4)))
+assert(check(hsv2rgb(vec(120, 1, 1))))
+assert(!check(vec(0, 255, 0)))
+
+function number check(V:angle) { return changed(V) }
+assert(check(ang(1, 2, 3)))
+assert(!check(ang(1, 2, 3)))
+assert(check(ang(1, 2, 4)))
+
+function number check(V:vector2) { return changed(V) }
+assert(check(vec2(1, 2)))
+assert(!check(vec2(1, 2)))
+assert(check(vec2(1, 3)))
+
+function number check(V:vector4) { return changed(V) }
+assert(check(vec4(1, 2, 3, 4)))
+assert(!check(vec4(1, 2, 3, 4)))
+assert(check(vec4(1, 2, 3, 5)))
+
+function number check(V:quaternion) { return changed(V) }
+assert(check(quat(1, 2, 3, 4)))
+assert(!check(quat(1, 2, 3, 4)))
+assert(check(quat(1, 2, 3, 5)))
+
+function number check(V:matrix) { return changed(V) }
+assert(check(matrix(ang(1, 2, 3))))
+assert(!check(matrix(ang(1, 2, 3))))
+assert(check(matrix(ang(1, 2, 4))))
+
+function number check(V:function) { return changed(V) }
+local F = function() {}
+assert(check(F))
+assert(!check(F))
+assert(check(function() {}))
+
+# The value is not copied, so a vector that is changed in place is still the remembered one
+
+local V = vec(7, 8, 9)
+assert(check(V))
+V[1] = 10
+assert(!check(V))
+assert(check(vec(7, 8, 9)))
+
+local V4 = vec4(6, 7, 8, 9)
+assert(check(V4))
+V4[1] = 10
+assert(!check(V4))
+assert(check(vec4(6, 7, 8, 9)))
+
+# Calls by name remember their values too
+
+function number checkByName(V:number) { return "changed"(V)[number] }
+assert(checkByName(5))
+assert(!checkByName(5))
+assert(checkByName(6))

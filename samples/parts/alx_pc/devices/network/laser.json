@@ -1,0 +1,334 @@
+{
+  "info": {
+    "name": "Network Laser",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_button_2",
+      "className": "gmod_wire_button",
+      "node": {
+        "position": {"x":40,"y":312},
+        "name": "Start",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "toggle": false,
+        "entityout": false,
+        "offValue": 0,
+        "onValue": 1,
+        "toggledOn": false,
+        "color": "#46b96a",
+        "text": "POWER"
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_3",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":200,"y":331},
+        "name": "Online LED",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#1d00ff",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_4",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":400,"y":60},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/NetworkSwitch.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_socket_5",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":104},
+        "name": "LAN",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "network",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_6",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":84,"y":42},
+        "name": "LAN 0 Link",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#00ff00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_7",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":210,"y":42},
+        "name": "LAN 0 Data",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#ffbf00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_8",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":1150,"y":42},
+        "name": "Laser Link",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#00ff00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_9",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":1276,"y":42},
+        "name": "Laser Data",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#ffbf00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_value_10",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":750,"y":90},
+        "name": "Range",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "guessType": false,
+        "values": [{"name":"Range","type":"n","value":"10000"}],
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      }
+    },
+    {
+      "id": "gmod_wire_gate_11",
+      "className": "gmod_wire_gate",
+      "node": {
+        "position": {"x":750,"y":200},
+        "name": "Range Gate",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "action": "*"
+      }
+    },
+    {
+      "id": "gmod_wire_data_transferer_12",
+      "className": "gmod_wire_data_transferer",
+      "node": {
+        "position": {"x":1120,"y":104},
+        "name": "Laser",
+        "cardView": "compact",
+        "beamSide": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "range": 10000,
+        "defaultZero": true,
+        "direction": 0,
+        "ignoreZero": false,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_data_satellitedish_13",
+      "className": "gmod_wire_data_satellitedish",
+      "node": {
+        "position": {"x":1444,"y":104},
+        "name": "Laser Dish",
+        "cardView": "compact",
+        "beamSide": "right"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": "models/props_wasteland/prison_lamp001c.mdl"
+      },
+      "dupeInfo": {
+        "Transmitter": "gmod_wire_data_transferer_12"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_button_2.Out->gmod_wire_expression2_4.Start",
+      "fromId": "gmod_wire_button_2",
+      "fromPort": "Out",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "Start"
+    },
+    {
+      "id": "gmod_wire_expression2_4.Init->gmod_wire_indicator_3.A",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "Init",
+      "toId": "gmod_wire_indicator_3",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_value_10.Range->gmod_wire_gate_11.A",
+      "fromId": "gmod_wire_value_10",
+      "fromPort": "Range",
+      "toId": "gmod_wire_gate_11",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_4.EntID->gmod_wire_gate_11.B",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_gate_11",
+      "toPort": "B"
+    },
+    {
+      "id": "gmod_wire_gate_11.Out->gmod_wire_data_transferer_12.Range",
+      "fromId": "gmod_wire_gate_11",
+      "fromPort": "Out",
+      "toId": "gmod_wire_data_transferer_12",
+      "toPort": "Range"
+    },
+    {
+      "id": "gmod_wire_socket_5.Wirelink->gmod_wire_expression2_4.NetSocket_0",
+      "fromId": "gmod_wire_socket_5",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "NetSocket_0"
+    },
+    {
+      "id": "gmod_wire_socket_5.C->gmod_wire_expression2_4.NetSocketC_0",
+      "fromId": "gmod_wire_socket_5",
+      "fromPort": "C",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "NetSocketC_0"
+    },
+    {
+      "id": "gmod_wire_expression2_4.EntID->gmod_wire_socket_5.C",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_5",
+      "toPort": "C"
+    },
+    {
+      "id": "gmod_wire_expression2_4.NetSocketIndG_0->gmod_wire_indicator_6.A",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "NetSocketIndG_0",
+      "toId": "gmod_wire_indicator_6",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_4.NetSocketIndY_0->gmod_wire_indicator_7.A",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "NetSocketIndY_0",
+      "toId": "gmod_wire_indicator_7",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_data_transferer_12.Wirelink->gmod_wire_expression2_4.NetSocket_1",
+      "fromId": "gmod_wire_data_transferer_12",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "NetSocket_1"
+    },
+    {
+      "id": "gmod_wire_data_transferer_12.C->gmod_wire_expression2_4.NetSocketC_1",
+      "fromId": "gmod_wire_data_transferer_12",
+      "fromPort": "C",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "NetSocketC_1"
+    },
+    {
+      "id": "gmod_wire_expression2_4.EntID->gmod_wire_data_transferer_12.C",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_data_transferer_12",
+      "toPort": "C"
+    },
+    {
+      "id": "gmod_wire_expression2_4.NetSocketIndG_1->gmod_wire_indicator_8.A",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "NetSocketIndG_1",
+      "toId": "gmod_wire_indicator_8",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_4.NetSocketIndY_1->gmod_wire_indicator_9.A",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "NetSocketIndY_1",
+      "toId": "gmod_wire_indicator_9",
+      "toPort": "A"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1420,
+      "height": 440,
+      "name": "Network Laser",
+      "color": "#4a4d57",
+      "look": "metal",
+      "wires": "curves"
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "info": {
+    "name": "Chicken Scratch",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_digitalscreen_103",
+      "className": "gmod_wire_digitalscreen",
+      "node": {
+        "position": {"x":24,"y":36},
+        "name": "Screen",
+        "cardView": "minimal",
+        "board": "board_18",
+        "scene": {"x":0,"y":0,"width":512}
+      },
+      "config": {
+        "screenWidth": 400,
+        "screenHeight": 300,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_keyboard_104",
+      "className": "gmod_wire_keyboard",
+      "node": {
+        "position": {"x":24,"y":574},
+        "name": "Keyboard 1",
+        "cardView": "compact",
+        "board": "board_18",
+        "scene": {"x":-16,"y":590,"width":540}
+      },
+      "config": {
+        "layout": "American",
+        "leaveKey": "AltLeft",
+        "autoBuffer": true,
+        "synchronous": true,
+        "enterKeyAscii": true,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_keyboard_105",
+      "className": "gmod_wire_keyboard",
+      "node": {
+        "position": {"x":410,"y":574},
+        "name": "Keyboard 2",
+        "cardView": "compact",
+        "board": "board_18"
+      },
+      "config": {
+        "layout": "American",
+        "leaveKey": "AltLeft",
+        "autoBuffer": true,
+        "synchronous": true,
+        "enterKeyAscii": true,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_106",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":880,"y":300},
+        "cardView": "compact",
+        "board": "board_18"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/chip8_emu.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_107",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1290,"y":322},
+        "cardView": "compact",
+        "board": "board_18"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/helpers/chip8dshelper.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "motd_108",
+      "className": "motd",
+      "node": {
+        "position": {"x":0,"y":950}
+      },
+      "config": {
+        "title": "Chicken Scratch",
+        "text": "# Chicken Scratch\nA chicken in a maze: a game for [color=purple]XO-CHIP[/color], a successor of the CHIP-8 of the 1970s. It is by John Earnest, from the [CHIP-8 Archive](https://johnearnest.github.io/chip8Archive/), and runs in an emulator that is written in Expression 2.\n\nWhen you close this window, the page asks if the chip may load it from the internet: press **Allow**.\n\n## How to play\n1. Click the keyboard below the screen, so that it gets your keys. `Left Alt` lets them go again.\n2. Press `E` to start. The game says Space, but here that is another key.\n3. Walk with `W`, `A`, `S` and `D`.\n\n`F1` starts the game again, `F2` is pause.\n\n---\nNothing happens? Write this in the **Chat** at the bottom of the page: `!ch8 https://raw.githubusercontent.com/JohnEarnest/chip8Archive/master/roms/chickenScratch.ch8`\n\nOther games: open *CHIP-8 Emulator (Standalone)* in the window **Blueprints**, its message says where to find them. This one runs with `!ch8freq 10000`, most others need `!ch8freq 500`."
+      }
+    },
+    {
+      "id": "gmod_wire_value_109",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":480,"y":1070},
+        "name": "What to load"
+      },
+      "config": {
+        "values": [{"name":"LongURL","type":"s","value":"https://raw.githubusercontent.com/JohnEarnest/chip8Archive/master/roms/chickenScratch.ch8"},{"name":"Frequency","type":"n","value":"10000"}],
+        "guessType": false
+      }
+    },
+    {
+      "id": "gmod_wire_gate_110",
+      "className": "gmod_wire_gate",
+      "node": {
+        "position": {"x":860,"y":950},
+        "name": "After the message is closed"
+      },
+      "config": {
+        "action": "string_repeat"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_keyboard_104.Wirelink->gmod_wire_expression2_106.KB",
+      "fromId": "gmod_wire_keyboard_104",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_106",
+      "toPort": "KB"
+    },
+    {
+      "id": "gmod_wire_keyboard_105.Wirelink->gmod_wire_expression2_106.KB2",
+      "fromId": "gmod_wire_keyboard_105",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_106",
+      "toPort": "KB2"
+    },
+    {
+      "id": "gmod_wire_digitalscreen_103.Wirelink->gmod_wire_expression2_106.DS",
+      "fromId": "gmod_wire_digitalscreen_103",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_106",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_digitalscreen_103.Wirelink->gmod_wire_expression2_107.DS",
+      "fromId": "gmod_wire_digitalscreen_103",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_107",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_expression2_106.IsLoaded->gmod_wire_expression2_107.IsLoaded",
+      "fromId": "gmod_wire_expression2_106",
+      "fromPort": "IsLoaded",
+      "toId": "gmod_wire_expression2_107",
+      "toPort": "IsLoaded"
+    },
+    {
+      "id": "gmod_wire_expression2_106.ChipError->gmod_wire_expression2_107.ChipError",
+      "fromId": "gmod_wire_expression2_106",
+      "fromPort": "ChipError",
+      "toId": "gmod_wire_expression2_107",
+      "toPort": "ChipError"
+    },
+    {
+      "id": "gmod_wire_value_109.Frequency->gmod_wire_expression2_106.Frequency",
+      "fromId": "gmod_wire_value_109",
+      "fromPort": "Frequency",
+      "toId": "gmod_wire_expression2_106",
+      "toPort": "Frequency"
+    },
+    {
+      "id": "gmod_wire_value_109.LongURL->gmod_wire_gate_110.A",
+      "fromId": "gmod_wire_value_109",
+      "fromPort": "LongURL",
+      "toId": "gmod_wire_gate_110",
+      "toPort": "A"
+    },
+    {
+      "id": "motd_108.Closed->gmod_wire_gate_110.Num",
+      "fromId": "motd_108",
+      "fromPort": "Closed",
+      "toId": "gmod_wire_gate_110",
+      "toPort": "Num"
+    },
+    {
+      "id": "gmod_wire_gate_110.Out->gmod_wire_expression2_106.LongURL",
+      "fromId": "gmod_wire_gate_110",
+      "fromPort": "Out",
+      "toId": "gmod_wire_expression2_106",
+      "toPort": "LongURL"
+    }
+  ],
+  "camera": {
+    "x": 422.30000000000007,
+    "y": 317.0298780487806,
+    "k": 0.4722588947453133,
+    "seen": {
+      "x": -361,
+      "y": -671,
+      "width": 2547,
+      "height": 1734
+    },
+    "scene": true
+  },
+  "boards": [
+    {
+      "id": "board_18",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1640,
+      "height": 890,
+      "name": "CHIP-8 Emulator (Standalone)",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves",
+      "board": null
+    }
+  ],
+  "labels": [
+    {
+      "id": "label_1",
+      "text": "E: start / attack Q: to yell\nW, A, S and D: walk",
+      "align": "center",
+      "x": 136,
+      "y": 520,
+      "size": 24,
+      "color": ""
+    }
+  ]
+}

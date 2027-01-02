@@ -1,0 +1,68 @@
+{
+  "info": {
+    "name": "CPU",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_expression2_2",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":320,"y":48},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/CPU.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_plug_3",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":0,"y":46},
+        "name": "CPU Plug",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "cpu",
+        "wirelinkOutput": true
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_plug_3.A->gmod_wire_expression2_2.InA",
+      "fromId": "gmod_wire_plug_3",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_2",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_plug_3.Wirelink->gmod_wire_expression2_2.Board",
+      "fromId": "gmod_wire_plug_3",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_2",
+      "toPort": "Board"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 580,
+      "height": 215,
+      "name": "CPU",
+      "color": "#5b3f8c",
+      "look": "pcb",
+      "wires": "traces"
+    }
+  ]
+}

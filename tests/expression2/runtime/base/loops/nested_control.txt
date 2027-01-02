@@ -1,0 +1,37 @@
+## SHOULD_PASS:EXECUTE
+
+# continue and break inside of nested conditions skip the rest of the loop block
+
+function number checkContinue() {
+	local FirstCall = 0
+	local Code = 0
+	local I = 0
+	while (I < 2) {
+		I++
+		if (I >= 1) {
+			if (I == 1) {
+				Code = 4
+				FirstCall = 1
+				continue
+			}
+			if (I == 2) { Code = 0 }
+			if (FirstCall == 1) { return Code }
+		}
+	}
+	return -1
+}
+assert(checkContinue() == 0)
+
+function number checkBreak() {
+	local ReachedAfterBreak = 0
+	local I = 0
+	while (I < 1) {
+		if (I == 0) {
+			if (I == 0) { break }
+			ReachedAfterBreak = 1
+		}
+		I++
+	}
+	return ReachedAfterBreak
+}
+assert(checkBreak() == 0)

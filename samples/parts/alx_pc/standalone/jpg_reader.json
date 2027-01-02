@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "JPG Reader",
+    "author": "AlexALX"
+  },
+  "camera": {
+    "x": 464.50000000000006,
+    "y": 316.83684210526314,
+    "k": 0.5623005401729325,
+    "seen": {
+      "x": -378,
+      "y": -563,
+      "width": 2139,
+      "height": 1457
+    },
+    "scene": true
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_digitalscreen_2",
+      "className": "gmod_wire_digitalscreen",
+      "node": {
+        "position": {"x":24,"y":36},
+        "name": "Screen",
+        "cardView": "minimal",
+        "board": "board_1",
+        "scene": {"x":0,"y":0,"width":512}
+      },
+      "config": {
+        "screenWidth": 400,
+        "screenHeight": 300,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":620,"y":80},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/jpg_reader.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_4",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1010,"y":92},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/helpers/jpgdshelper.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "motd_5",
+      "className": "motd",
+      "node": {
+        "position": {"x":1357,"y":77}
+      },
+      "config": {
+        "title": "How to Use the JPG Reader",
+        "text": "# Welcome to the JPG Reader!\nOne Expression 2 chip that reads a [color=cyan]JPG[/color] photo and draws it on a Digital Screen. Everything is controlled in the **Chat** at the bottom of this page.\n\n## Try it\nWrite this in the chat, a new picture can follow at any time:\n`!jpg https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg`\n\n## Open your own files\n1. Add a JPG file in the **Data** window of this page, for example `photo.jpg`.\n2. Write `!jpgfile photo.jpg` in the chat.\n\nFrom the internet it is `!jpg https://...`. The page asks before it loads something from the internet: press **Allow**. Some sites do not let other pages load their files, then download the file and use **Data**.\n\n## More commands\n- `!jpgmode preview` shows progressive photos early, `fullpreview` after each step (slow), `normal` only when they are done\n- `!jpgsize 128` makes bigger pictures smaller, up to 512. Small ones are drawn faster\n- `!jpgkeepar 0` stretches the picture to the whole screen, `1` keeps its shape\n- `!jpgabort` stops the drawing\n\nSettings are for the next picture.\n\n---\n### What it can read\nBaseline and progressive photos of any size, with the usual kinds of color (4:4:4, 4:2:2 and 4:2:0). Big photos take a while, the screen shows how far it is."
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_digitalscreen_2.Wirelink->gmod_wire_expression2_3.DS",
+      "fromId": "gmod_wire_digitalscreen_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_digitalscreen_2.Wirelink->gmod_wire_expression2_4.DS",
+      "fromId": "gmod_wire_digitalscreen_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_expression2_3.Warning->gmod_wire_expression2_4.Warning",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "Warning",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "Warning"
+    },
+    {
+      "id": "gmod_wire_expression2_3.Processing->gmod_wire_expression2_4.Processing",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "Processing",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "Processing"
+    },
+    {
+      "id": "gmod_wire_expression2_3.E2Processor->gmod_wire_expression2_4.E2Processor",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "E2Processor",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "E2Processor"
+    },
+    {
+      "id": "gmod_wire_expression2_3.ProgressText->gmod_wire_expression2_4.ProgressText",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "ProgressText",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "ProgressText"
+    },
+    {
+      "id": "gmod_wire_expression2_3.Progress->gmod_wire_expression2_4.Progress",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "Progress",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "Progress"
+    },
+    {
+      "id": "gmod_wire_expression2_3.CurrentState->gmod_wire_expression2_4.CurrentState",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "CurrentState",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "CurrentState"
+    },
+    {
+      "id": "gmod_wire_expression2_3.Error->gmod_wire_expression2_4.Error",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "Error",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "Error"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1330,
+      "height": 574,
+      "name": "JPG Reader",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves"
+    }
+  ]
+}

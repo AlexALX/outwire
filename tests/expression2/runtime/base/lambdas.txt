@@ -1,0 +1,5 @@
+## SHOULD_PASS:EXECUTE
+
+local F = function(A:string, B:vector2, C:number) {}
+assert(F:getParameterTypes():count() == 3)
+assert(F:getParameterTypes():concat(",") == "s,xv2,n")

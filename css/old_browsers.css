@@ -1,0 +1,244 @@
+/* css/old_browsers.css */
+/* What the oldest supported browsers need instead of newer CSS, see "Browsers" in docs/build_and_tests.md. It is the last file of a page, and its
+   selectors are those of the rules that it replaces. A line before a rule does not work for this: what has a var() in it counts as known */
+
+/* Without color-mix(): Safari before 16.2, Chrome before 111. Two opaque colors are mixed by a layer with one of them above the other */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  /* Safari of that time gives "flex: 1" no height in a window that is as high as what is in it */
+  .window :is(.window-body, .pick-list, .compare-view, .user-files-list, .blueprints-list, .motd-body, .motd-editor-body, .motd-editor-text, .memory-body),
+  .text-popup pre {
+    flex-basis: auto;
+  }
+
+  /* dialogs.css, page.css, windows.css: a bit of a color of the page on a dark background. These are the values of the colors in base.css */
+  .leave-warning,
+  .library-updates {
+    background: rgba(240, 160, 80, 0.12);
+  }
+
+  .leave-warning {
+    border-color: rgba(240, 160, 80, 0.35);
+  }
+
+  .library-updates:hover {
+    background: rgba(240, 160, 80, 0.22);
+  }
+
+  .toolbar .toolbar-dupe,
+  .kept-dupe {
+    background: rgba(240, 160, 80, 0.14);
+  }
+
+  .kept-dupe {
+    border-color: rgba(240, 160, 80, 0.45);
+  }
+
+  .library .kept-dupe button {
+    background: rgba(240, 160, 80, 0.2);
+  }
+
+  .toolbar .toolbar-dupe:hover,
+  .library .kept-dupe button:hover {
+    background: rgba(240, 160, 80, 0.3);
+  }
+
+  .local-note {
+    background: rgba(74, 194, 116, 0.12);
+    border-color: rgba(74, 194, 116, 0.35);
+  }
+
+  .window .local-note .window-close:hover {
+    color: #ffffff;
+    background: rgba(74, 194, 116, 0.25);
+  }
+
+  .window .blueprints-file:enabled {
+    color: #ffffff;
+    background: rgba(74, 194, 116, 0.2);
+  }
+
+  .window .blueprints-file:enabled:hover {
+    background: rgba(74, 194, 116, 0.3);
+  }
+
+  .compare-line[data-kind="added"] {
+    background: rgba(63, 176, 104, 0.16);
+  }
+
+  .compare-line[data-kind="removed"] {
+    background: rgba(240, 96, 96, 0.16);
+  }
+
+  .compare-line[data-kind="added"] mark {
+    background: rgba(63, 176, 104, 0.42);
+  }
+
+  .compare-line[data-kind="removed"] mark {
+    background: rgba(240, 96, 96, 0.42);
+  }
+
+  .memory-dump .is-changed {
+    background: rgba(240, 96, 96, 0.22);
+  }
+
+  .memory-dump .is-selection.is-active i {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .dupe-changes .dupe-warning {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--e2-typename);
+  }
+
+  .window button.danger:hover {
+    background: var(--status-err);
+    filter: brightness(1.12);
+  }
+
+  /* Colors that depend on the element */
+  .compare-author {
+    border-top-color: var(--border);
+  }
+
+  .window-choice:has(input:checked),
+  .window-icon,
+  .inspector-head > .icon,
+  .test-status,
+  .code-state {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .code-state:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  /* Cards */
+  .entity-card-header,
+  :is(.motd-window, .motd-editor) .window-header,
+  :is(.motd-window, .motd-editor) .window-footer .primary {
+    background: linear-gradient(rgba(34, 34, 34, 0.74), rgba(34, 34, 34, 0.74)), var(--kind);
+  }
+
+  .entity-card-header,
+  :is(.motd-window, .motd-editor) .window-header {
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+
+  :is(.motd-window, .motd-editor) .window-footer .primary {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  :is(.motd-window, .motd-editor) .window-footer .primary:hover {
+    background: linear-gradient(rgba(34, 34, 34, 0.6), rgba(34, 34, 34, 0.6)), var(--kind);
+  }
+
+  body[data-names="true"] .is-far .entity-card:not(.entity-card--part, .entity-card--cable, .entity-card--screen, .shows-hud, .entity-card--cd_drive, .entity-card--gmod_wire_indicator) > .entity-card-header > .entity-title {
+    background: linear-gradient(rgba(34, 34, 34, 0.74), rgba(34, 34, 34, 0.74)), var(--kind);
+  }
+
+  .entity-class {
+    color: #b4b4b4;
+  }
+
+  .scene-panel {
+    background: linear-gradient(rgba(20, 20, 20, 0.52), rgba(20, 20, 20, 0.52)), var(--panel-color);
+    border-color: var(--panel-color);
+  }
+
+  /* Boards */
+  .board {
+    --board-edge: var(--board-color);
+    --board-ink: #dcdcdc;
+    background-color: var(--board-color);
+    background-image: linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.48));
+    background-origin: border-box;
+    border-bottom-color: #1a1a1a;
+  }
+
+  .board--pcb {
+    background-image: var(--board-traces), linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.48));
+    background-position: 8px calc(30px + var(--board-extra)), 0 0;
+    background-size: 270px 210px, auto;
+    background-origin: padding-box, border-box;
+  }
+
+  .board-header:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .board-traces {
+    --trace-copper: var(--board-color);
+  }
+
+  .board-traces .trace {
+    --trace-color: var(--trace-copper);
+  }
+
+  .board-traces .trace--bottom {
+    stroke: var(--trace-color);
+    stroke-opacity: 0.55;
+  }
+
+  /* Buttons and keyboards */
+  .push-button-cap {
+    --side: #141414;
+    color: #ffffff;
+    background: linear-gradient(rgba(60, 60, 60, 0.42), rgba(30, 30, 30, 0.48) 45%, rgba(20, 20, 20, 0.56)), var(--button);
+  }
+
+  .push-button-control:hover .push-button-cap {
+    background: linear-gradient(rgba(70, 70, 70, 0.34), rgba(38, 38, 38, 0.4) 45%, rgba(28, 28, 28, 0.48)), var(--button);
+  }
+
+  .push-button.is-on .push-button-cap {
+    color: var(--button-ink);
+    background: radial-gradient(ellipse 70% 120% at 50% 45%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 75%), var(--button);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 1px 0 var(--side), 0 0 8px var(--button);
+  }
+
+  .wire-keyboard-case,
+  .wire-keyboard-case:hover {
+    background: linear-gradient(rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.12)), var(--case);
+  }
+}
+
+/* Without sizes of containers: Safari before 16. What has --size and --shape knows its height by them, and everything in it is that large */
+@supports not (container-type: size) {
+  .device-picture,
+  .card-mirror {
+    width: 100%;
+  }
+
+  .card-mirror {
+    height: 100%;
+  }
+
+  .device-window,
+  .scene-item {
+    --share: calc(var(--size) / var(--shape) / 100); /* one hundredth of the height */
+  }
+
+  .device-window.is-big .device-picture {
+    width: min(100%, (100dvh - var(--header)) * var(--shape));
+  }
+
+  .device-picture > .push-button {
+    padding: min(8px, 9 * var(--share));
+  }
+
+  .device-picture .push-button-cap {
+    padding: 0 min(10px, var(--size) * 0.05);
+    font-size: clamp(7px, 26 * var(--share), 48px);
+  }
+
+  .device-picture .wire-keyboard-label {
+    font-size: clamp(8px, 15 * var(--share), 40px);
+    box-shadow: 0 0 0 max(2px, 3 * var(--share)) var(--case);
+  }
+
+  .cd-disc-picture canvas {
+    width: auto;
+    max-width: min(100%, 460px);
+    max-height: 100%;
+  }
+}

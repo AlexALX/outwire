@@ -1,0 +1,168 @@
+{
+  "info": {
+    "name": "CHIP-8 Emulator (Standalone)",
+    "author": "AlexALX"
+  },
+  "camera": {
+    "x": 422.30000000000007,
+    "y": 317.0298780487806,
+    "k": 0.4722588947453133,
+    "seen": {
+      "x": -361,
+      "y": -671,
+      "width": 2547,
+      "height": 1734
+    },
+    "scene": true
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_digitalscreen_103",
+      "className": "gmod_wire_digitalscreen",
+      "node": {
+        "position": {"x":24,"y":36},
+        "name": "Screen",
+        "cardView": "minimal",
+        "board": "board_18",
+        "scene": {"x":0,"y":0,"width":512}
+      },
+      "config": {
+        "screenWidth": 400,
+        "screenHeight": 300,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_keyboard_104",
+      "className": "gmod_wire_keyboard",
+      "node": {
+        "position": {"x":24,"y":574},
+        "name": "Keyboard 1",
+        "cardView": "compact",
+        "board": "board_18",
+        "scene": {"x":-16,"y":536,"width":540}
+      },
+      "config": {
+        "layout": "American",
+        "leaveKey": "AltLeft",
+        "autoBuffer": true,
+        "synchronous": true,
+        "enterKeyAscii": true,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_keyboard_105",
+      "className": "gmod_wire_keyboard",
+      "node": {
+        "position": {"x":410,"y":574},
+        "name": "Keyboard 2",
+        "cardView": "compact",
+        "board": "board_18"
+      },
+      "config": {
+        "layout": "American",
+        "leaveKey": "AltLeft",
+        "autoBuffer": true,
+        "synchronous": true,
+        "enterKeyAscii": true,
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_106",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":880,"y":300},
+        "cardView": "compact",
+        "board": "board_18"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/chip8_emu.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_107",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1290,"y":322},
+        "cardView": "compact",
+        "board": "board_18"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/helpers/chip8dshelper.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "motd_108",
+      "className": "motd",
+      "node": {
+        "position": {"x":1680,"y":147}
+      },
+      "config": {
+        "title": "How to Use the CHIP-8 Emulator",
+        "text": "# Welcome to the CHIP-8 Emulator!\nCHIP-8 is a small virtual machine for games from the 1970s. This Expression 2 chip runs its games, called ROMs. Load one in the **Chat** at the bottom of this page.\n\n## Try it\n1. Write in the chat: `!ch8 https://raw.githubusercontent.com/JohnEarnest/chip8Archive/master/roms/br8kout.ch8`\n2. Click the keyboard on the screen, so that it gets your keys. `Left Alt` lets them go again.\n3. Move the paddle with `A` and `D`.\n\n## The most beautiful one\n[color=purple]**Super NeatBoy**[/color] shows best what the emulator can do. It needs a faster machine, so send two messages:\n1. `!ch8freq 10000`\n2. `!ch8 https://raw.githubusercontent.com/JohnEarnest/chip8Archive/master/roms/superneatboy.ch8`\n\nClick the keyboard and press `E` to start. Walk with `A` and `D`, jump with `E`. `!ch8freq 500` brings back the usual speed for other games.\n\n## Where to find games\nThe [CHIP-8 Archive](https://johnearnest.github.io/chip8Archive/) shows many free games and their keys, and [here are its files](https://github.com/JohnEarnest/chip8Archive/tree/master/roms). The emulator finds out by itself which kind a game is:\n- [color=green]**CHIP-8**[/color]: the first one, 64 x 32 pixels, for example `br8kout.ch8`\n- [color=yellow]**SUPER-CHIP**[/color]: 128 x 64 pixels and scrolling, for example `octopeg.ch8`\n- [color=purple]**XO-CHIP**[/color]: four colors and bigger games, for example `superneatboy.ch8`. Many of them need `!ch8freq 10000`\n\n## Open your own files\n1. Add a .ch8 file in the **Data** window of this page, for example `game.ch8`.\n2. Write `!ch8file game.ch8` in the chat.\n\nFrom the internet it is `!ch8 https://...`. The page asks before it loads something from the internet: press **Allow**. Some sites do not let other pages load their files, then download the file and use **Data**.\n\n*The screen says that files have to be called .txt. That is only needed in the game, not here.*\n\n## Keys\nThe machine has 16 keys, and every game uses others:\n```\nYour keyboard      CHIP-8\n1 2 3 4            1 2 3 C\nQ W E R            4 5 6 D\nA S D F            7 8 9 E\nZ X C V            A 0 B F\n```\n- The arrow keys are 2, 8, 4 and 6, `Space` is 5\n- `F1` starts the game again, `F2` is pause, `F4` stops it\n- `F3` changes what happens at the edges of the screen, try it if a game looks wrong\n\n## More commands\n- `!ch8freq 1000` makes games faster, 500 is the usual speed\n- `!ch8restart` and `!ch8abort` start the game again and stop it"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_keyboard_104.Wirelink->gmod_wire_expression2_106.KB",
+      "fromId": "gmod_wire_keyboard_104",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_106",
+      "toPort": "KB"
+    },
+    {
+      "id": "gmod_wire_keyboard_105.Wirelink->gmod_wire_expression2_106.KB2",
+      "fromId": "gmod_wire_keyboard_105",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_106",
+      "toPort": "KB2"
+    },
+    {
+      "id": "gmod_wire_digitalscreen_103.Wirelink->gmod_wire_expression2_106.DS",
+      "fromId": "gmod_wire_digitalscreen_103",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_106",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_digitalscreen_103.Wirelink->gmod_wire_expression2_107.DS",
+      "fromId": "gmod_wire_digitalscreen_103",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_107",
+      "toPort": "DS"
+    },
+    {
+      "id": "gmod_wire_expression2_106.IsLoaded->gmod_wire_expression2_107.IsLoaded",
+      "fromId": "gmod_wire_expression2_106",
+      "fromPort": "IsLoaded",
+      "toId": "gmod_wire_expression2_107",
+      "toPort": "IsLoaded"
+    },
+    {
+      "id": "gmod_wire_expression2_106.ChipError->gmod_wire_expression2_107.ChipError",
+      "fromId": "gmod_wire_expression2_106",
+      "fromPort": "ChipError",
+      "toId": "gmod_wire_expression2_107",
+      "toPort": "ChipError"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_18",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1640,
+      "height": 890,
+      "name": "CHIP-8 Emulator (Standalone)",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves",
+      "board": null
+    }
+  ]
+}

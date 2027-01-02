@@ -1,0 +1,199 @@
+{
+  "info": {
+    "name": "USB Flash Drive",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_dhdd_2",
+      "className": "gmod_wire_dhdd",
+      "node": {
+        "position": {"x":1000,"y":126},
+        "name": "Memory",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "wirelinkOutput": true
+      },
+      "dupeInfo": {
+        "ROM": false,
+        "DHDD": {"Memory":{"0":2304,"1":67095554,"8":21930,"9":3231063,"13":4128782,"14":17301250,"15":264188247,"16":1358789406,"17":1935764550,"18":1917067368,"19":6649449,"21":200636,"22":1437204482,"23":-52905,"24":65535,"2070":-52905,"2071":65535,"4181":46,"4183":131072,"4184":268435456},"AllowWrite":true}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1290,"y":92},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/HDD.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_4",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":660,"y":40},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/HDD_Controller.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_5",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":1057,"y":46},
+        "name": "Activity LED",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#1d00ff",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_value_6",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":40,"y":206},
+        "name": "Name",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "guessType": false,
+        "values": [{"name":"Name","type":"s","value":"USB Flash Drive"}],
+        "pos": [0,0,0],
+        "angles": [0,0,0]
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_7",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":330,"y":40},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/USB_Device.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_plug_8",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":0,"y":36},
+        "name": "USB Plug",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "usb",
+        "wirelinkOutput": true
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_plug_8.A->gmod_wire_expression2_7.InA",
+      "fromId": "gmod_wire_plug_8",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_7",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_plug_8.Wirelink->gmod_wire_expression2_7.UsbBoard",
+      "fromId": "gmod_wire_plug_8",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_7",
+      "toPort": "UsbBoard"
+    },
+    {
+      "id": "gmod_wire_value_6.Name->gmod_wire_expression2_7.USB_NAME",
+      "fromId": "gmod_wire_value_6",
+      "fromPort": "Name",
+      "toId": "gmod_wire_expression2_7",
+      "toPort": "USB_NAME"
+    },
+    {
+      "id": "gmod_wire_expression2_4.EntID->gmod_wire_expression2_7.ContID",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_expression2_7",
+      "toPort": "ContID"
+    },
+    {
+      "id": "gmod_wire_expression2_7.A->gmod_wire_expression2_4.InA",
+      "fromId": "gmod_wire_expression2_7",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_expression2_7.Board->gmod_wire_expression2_4.Board",
+      "fromId": "gmod_wire_expression2_7",
+      "fromPort": "Board",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "Board"
+    },
+    {
+      "id": "gmod_wire_expression2_3.EntID->gmod_wire_expression2_4.SATA_0",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_expression2_4",
+      "toPort": "SATA_0"
+    },
+    {
+      "id": "gmod_wire_expression2_4.EntID->gmod_wire_expression2_3.InA",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_dhdd_2.Wirelink->gmod_wire_expression2_3.Bank1",
+      "fromId": "gmod_wire_dhdd_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Bank1"
+    },
+    {
+      "id": "gmod_wire_expression2_4.Ind->gmod_wire_indicator_5.A",
+      "fromId": "gmod_wire_expression2_4",
+      "fromPort": "Ind",
+      "toId": "gmod_wire_indicator_5",
+      "toPort": "A"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1640,
+      "height": 290,
+      "name": "USB Flash Drive",
+      "color": "#2b5f96",
+      "look": "plain",
+      "wires": "curves"
+    }
+  ]
+}

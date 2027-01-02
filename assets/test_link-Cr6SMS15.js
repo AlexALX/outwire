@@ -1,0 +1,1 @@
+import"./rolldown-runtime-Bl3UH0_7.js";var e=`test`,t=/^(tests\/expression2|external\/tests)(\/[\w-][\w.-]*)+\.txt$/,getTestLink=t=>`./editor.html#${new URLSearchParams({[e]:t})}`;function readTestLink(n){let r=new URLSearchParams(n.slice(1)).get(e)??``;return t.test(r)?r:``}export{readTestLink as n,getTestLink as t};

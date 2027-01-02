@@ -1,0 +1,49 @@
+## SHOULD_PASS:EXECUTE
+
+# Arrays that string functions return start at index 1
+
+local Parts = "a,b,c":explode(",")
+assert(Parts:count() == 3)
+assert(Parts[1, string] == "a")
+assert(Parts[2, string] == "b")
+assert(Parts[3, string] == "c")
+
+Parts = "single":explode("\n")
+assert(Parts:count() == 1)
+assert(Parts[1, string] == "single")
+
+Parts = "x1y2":explodeRE("[0-9]")
+assert(Parts:count() == 3)
+assert(Parts[1, string] == "x")
+assert(Parts[2, string] == "y")
+assert(Parts[3, string] == "")
+
+Parts = "key=val":match("(%w+)=(%w+)")
+assert(Parts:count() == 2)
+assert(Parts[1, string] == "key")
+assert(Parts[2, string] == "val")
+
+# An array of captures for every match, or the whole match if there are no captures
+local Matches = "a1 b2 c3":gmatch("(%a)(%d)")
+assert(Matches:count() == 3)
+assert(Matches[1, array]:count() == 2)
+assert(Matches[1, array][1, string] == "a")
+assert(Matches[1, array][2, string] == "1")
+assert(Matches[3, array][1, string] == "c")
+
+Matches = "a1 b2 c3":gmatch("%a%d", 2)
+assert(Matches:count() == 2)
+assert(Matches[1, array]:count() == 1)
+assert(Matches[1, array][1, string] == "b2")
+
+assert("abc":gmatch("%d"):count() == 0)
+
+local Bytes = "AB":toUnicodeByte(1, 2)
+assert(Bytes:count() == 2)
+assert(Bytes[1, number] == 65)
+assert(Bytes[2, number] == 66)
+
+# The same checksum as a text and as a number
+assert(hashCRC("abc") == "891568578")
+assert(hash("abc") == 891568578)
+assert(hash("") == 0)

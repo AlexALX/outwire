@@ -1,0 +1,89 @@
+{
+  "info": {
+    "name": "Digital Screen",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":614},
+        "name": "HDMI",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "hdmi"
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":340,"y":570},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/WirelinkController.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_digitalscreen_4",
+      "className": "gmod_wire_digitalscreen",
+      "node": {
+        "position": {"x":93,"y":36},
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "screenWidth": 32,
+        "screenHeight": 32,
+        "wirelinkOutput": true
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_socket_2.G->gmod_wire_expression2_3.InG",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "G",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "InG"
+    },
+    {
+      "id": "gmod_wire_expression2_3.EntID->gmod_wire_socket_2.G",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_2",
+      "toPort": "G"
+    },
+    {
+      "id": "gmod_wire_digitalscreen_4.Wirelink->gmod_wire_expression2_3.Ent",
+      "fromId": "gmod_wire_digitalscreen_4",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Ent"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 700,
+      "height": 766,
+      "name": "Digital Screen",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves"
+    }
+  ]
+}

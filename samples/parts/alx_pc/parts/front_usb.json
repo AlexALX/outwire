@@ -1,0 +1,104 @@
+{
+  "info": {
+    "name": "Front USB",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":166},
+        "name": "USB Header",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "front_usb"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_3",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":320,"y":36},
+        "name": "USB 0",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "usb"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_4",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":320,"y":366},
+        "name": "USB 1",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "usb"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_socket_3.A->gmod_wire_socket_2.A",
+      "fromId": "gmod_wire_socket_3",
+      "fromPort": "A",
+      "toId": "gmod_wire_socket_2",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_4.A->gmod_wire_socket_2.B",
+      "fromId": "gmod_wire_socket_4",
+      "fromPort": "A",
+      "toId": "gmod_wire_socket_2",
+      "toPort": "B"
+    },
+    {
+      "id": "gmod_wire_socket_2.A->gmod_wire_socket_3.A",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_socket_3",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_2.B->gmod_wire_socket_4.A",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "B",
+      "toId": "gmod_wire_socket_4",
+      "toPort": "A"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 570,
+      "height": 516,
+      "name": "Front USB",
+      "color": "#c6c6c6",
+      "look": "metal",
+      "wires": "curves"
+    }
+  ]
+}

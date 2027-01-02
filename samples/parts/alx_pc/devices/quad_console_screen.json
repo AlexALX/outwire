@@ -1,0 +1,148 @@
+{
+  "info": {
+    "name": "Quad Console Screen",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_consolescreen_2",
+      "className": "gmod_wire_consolescreen",
+      "node": {
+        "position": {"x":93,"y":36},
+        "name": "Top Left",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_consolescreen_3",
+      "className": "gmod_wire_consolescreen",
+      "node": {
+        "position": {"x":607,"y":36},
+        "name": "Top Right",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_consolescreen_4",
+      "className": "gmod_wire_consolescreen",
+      "node": {
+        "position": {"x":93,"y":550},
+        "name": "Bottom Left",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_consolescreen_5",
+      "className": "gmod_wire_consolescreen",
+      "node": {
+        "position": {"x":607,"y":550},
+        "name": "Bottom Right",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_socket_6",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":1128},
+        "name": "HDMI",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "hdmi"
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_7",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":786,"y":1084},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/QuadConsoleScreen.txt","isEdited":false}
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_consolescreen_2.Wirelink->gmod_wire_expression2_7.LinkTopLeft",
+      "fromId": "gmod_wire_consolescreen_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_7",
+      "toPort": "LinkTopLeft"
+    },
+    {
+      "id": "gmod_wire_consolescreen_3.Wirelink->gmod_wire_expression2_7.LinkTopRight",
+      "fromId": "gmod_wire_consolescreen_3",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_7",
+      "toPort": "LinkTopRight"
+    },
+    {
+      "id": "gmod_wire_consolescreen_4.Wirelink->gmod_wire_expression2_7.LinkBottomLeft",
+      "fromId": "gmod_wire_consolescreen_4",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_7",
+      "toPort": "LinkBottomLeft"
+    },
+    {
+      "id": "gmod_wire_consolescreen_5.Wirelink->gmod_wire_expression2_7.LinkBottomRight",
+      "fromId": "gmod_wire_consolescreen_5",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_7",
+      "toPort": "LinkBottomRight"
+    },
+    {
+      "id": "gmod_wire_socket_6.G->gmod_wire_expression2_7.InG",
+      "fromId": "gmod_wire_socket_6",
+      "fromPort": "G",
+      "toId": "gmod_wire_expression2_7",
+      "toPort": "InG"
+    },
+    {
+      "id": "gmod_wire_expression2_7.EntID->gmod_wire_socket_6.G",
+      "fromId": "gmod_wire_expression2_7",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_6",
+      "toPort": "G"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1214,
+      "height": 1393,
+      "name": "Quad Console Screen",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves"
+    }
+  ]
+}

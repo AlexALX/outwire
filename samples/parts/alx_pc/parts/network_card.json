@@ -1,0 +1,246 @@
+{
+  "info": {
+    "name": "Network Card",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_plug_2",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":0,"y":46},
+        "name": "PCI Plug",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "pci",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":340,"y":42},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/NetworkController.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_4",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":1750,"y":46},
+        "name": "LAN 0 Link",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#00ff00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_5",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":1876,"y":46},
+        "name": "LAN 0 Data",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#ffbf00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_6",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":1750,"y":226},
+        "name": "LAN 1 Link",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#00ff00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_7",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":1876,"y":226},
+        "name": "LAN 1 Data",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#ffbf00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_socket_8",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":1800,"y":108},
+        "name": "LAN 0",
+        "cardView": "minimal",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "network",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_socket_9",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":1800,"y":288},
+        "name": "LAN 1",
+        "cardView": "minimal",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "network",
+        "wirelinkOutput": true
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_plug_2.A->gmod_wire_expression2_3.InA",
+      "fromId": "gmod_wire_plug_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_plug_2.Wirelink->gmod_wire_expression2_3.Board",
+      "fromId": "gmod_wire_plug_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Board"
+    },
+    {
+      "id": "gmod_wire_socket_8.Wirelink->gmod_wire_expression2_3.NetSocket_0",
+      "fromId": "gmod_wire_socket_8",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "NetSocket_0"
+    },
+    {
+      "id": "gmod_wire_socket_8.C->gmod_wire_expression2_3.NetSocketC_0",
+      "fromId": "gmod_wire_socket_8",
+      "fromPort": "C",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "NetSocketC_0"
+    },
+    {
+      "id": "gmod_wire_expression2_3.EntID->gmod_wire_socket_8.C",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_8",
+      "toPort": "C"
+    },
+    {
+      "id": "gmod_wire_socket_9.Wirelink->gmod_wire_expression2_3.NetSocket_1",
+      "fromId": "gmod_wire_socket_9",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "NetSocket_1"
+    },
+    {
+      "id": "gmod_wire_socket_9.C->gmod_wire_expression2_3.NetSocketC_1",
+      "fromId": "gmod_wire_socket_9",
+      "fromPort": "C",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "NetSocketC_1"
+    },
+    {
+      "id": "gmod_wire_expression2_3.EntID->gmod_wire_socket_9.C",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_9",
+      "toPort": "C"
+    },
+    {
+      "id": "gmod_wire_expression2_3.NetSocketIndG_0->gmod_wire_indicator_4.A",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "NetSocketIndG_0",
+      "toId": "gmod_wire_indicator_4",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_3.NetSocketIndY_0->gmod_wire_indicator_5.A",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "NetSocketIndY_0",
+      "toId": "gmod_wire_indicator_5",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_3.NetSocketIndG_1->gmod_wire_indicator_6.A",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "NetSocketIndG_1",
+      "toId": "gmod_wire_indicator_6",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_expression2_3.NetSocketIndY_1->gmod_wire_indicator_7.A",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "NetSocketIndY_1",
+      "toId": "gmod_wire_indicator_7",
+      "toPort": "A"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 2000,
+      "height": 404,
+      "name": "Network Card",
+      "color": "#2b5f96",
+      "look": "pcb",
+      "wires": "traces"
+    }
+  ]
+}

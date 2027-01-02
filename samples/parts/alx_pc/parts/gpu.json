@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "GPU",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_plug_2",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":0,"y":46},
+        "name": "PCI-E Plug",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "pcie",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":340,"y":80},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/GPU.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_socket_4",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":1800,"y":56},
+        "name": "HDMI 0",
+        "cardView": "minimal",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "hdmi"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_5",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":1800,"y":172},
+        "name": "HDMI 1",
+        "cardView": "minimal",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "hdmi"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_6",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":1800,"y":288},
+        "name": "HDMI 2",
+        "cardView": "minimal",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "hdmi"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_plug_2.A->gmod_wire_expression2_3.InA",
+      "fromId": "gmod_wire_plug_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "InA"
+    },
+    {
+      "id": "gmod_wire_plug_2.Wirelink->gmod_wire_expression2_3.Board",
+      "fromId": "gmod_wire_plug_2",
+      "fromPort": "Wirelink",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Board"
+    },
+    {
+      "id": "gmod_wire_socket_4.G->gmod_wire_expression2_3.ScreenSockG_0",
+      "fromId": "gmod_wire_socket_4",
+      "fromPort": "G",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "ScreenSockG_0"
+    },
+    {
+      "id": "gmod_wire_expression2_3.EntID->gmod_wire_socket_4.G",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_4",
+      "toPort": "G"
+    },
+    {
+      "id": "gmod_wire_socket_5.G->gmod_wire_expression2_3.ScreenSockG_1",
+      "fromId": "gmod_wire_socket_5",
+      "fromPort": "G",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "ScreenSockG_1"
+    },
+    {
+      "id": "gmod_wire_expression2_3.EntID->gmod_wire_socket_5.G",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_5",
+      "toPort": "G"
+    },
+    {
+      "id": "gmod_wire_socket_6.G->gmod_wire_expression2_3.ScreenSockG_2",
+      "fromId": "gmod_wire_socket_6",
+      "fromPort": "G",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "ScreenSockG_2"
+    },
+    {
+      "id": "gmod_wire_expression2_3.EntID->gmod_wire_socket_6.G",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_6",
+      "toPort": "G"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 2000,
+      "height": 404,
+      "name": "GPU",
+      "color": "#2f7a4d",
+      "look": "pcb",
+      "wires": "traces"
+    }
+  ]
+}

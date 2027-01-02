@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'" />
+  <title>E2 Tests - Outwire</title>
+  <link rel="icon" href="./assets/favicon-CIsSQGqZ.svg" type="image/svg+xml" />
+  <script type="module" crossorigin src="./assets/tests-BHW7bPVa.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Bl3UH0_7.js">
+  <link rel="modulepreload" crossorigin href="./assets/classPrivateFieldGet2-BvKIeEfJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/classPrivateMethodInitSpec-DKN3QWW-.js">
+  <link rel="modulepreload" crossorigin href="./assets/wirelib-DvcGj3kA.js">
+  <link rel="modulepreload" crossorigin href="./assets/spawned-SYGS8t7a.js">
+  <link rel="modulepreload" crossorigin href="./assets/quotas-BCyR06cm.js">
+  <link rel="modulepreload" crossorigin href="./assets/saved_settings-BuKwm4Rb.js">
+  <link rel="modulepreload" crossorigin href="./assets/view_menu-ApC2tLee.js">
+  <link rel="modulepreload" crossorigin href="./assets/packed_files-2kqOKXfK.js">
+  <link rel="modulepreload" crossorigin href="./assets/quaternion-DM09HUM7.js">
+  <link rel="modulepreload" crossorigin href="./assets/players-5jOsY7i1.js">
+  <link rel="modulepreload" crossorigin href="./assets/files-B1Qg9aZZ.js">
+  <link rel="modulepreload" crossorigin href="./assets/chip-C_N1IuGK.js">
+  <link rel="modulepreload" crossorigin href="./assets/test_link-Cr6SMS15.js">
+  <link rel="stylesheet" crossorigin href="./assets/view_menu-CnAhAgmr.css">
+  <link rel="stylesheet" crossorigin href="./assets/tests-CtQzT2eh.css">
+  <meta name="e2js-packs" content="samples/expression2/ samples/starfall/ external/starfallex/ external/wiremod/ tests/expression2/ external/tests/">
+</head>
+<body>
+  <!-- Here and not in the head: the build would put it before the other styles -->
+  <link rel="stylesheet" href="./css/old_browsers.css"  />
+  <!-- Only seen if the script of the page, which removes it, does not load. old_browsers.js says which of the two reasons it is -->
+  <div id="load-note" class="load-note" role="alert">
+    <strong>The scripts of this page have not loaded.</strong>
+    <p class="load-note-old"><span>Your browser may be too old.</span> The oldest ones that work are Safari 15.4, Chrome and Edge 109, and Firefox 115. All browsers
+      of an iPhone or iPad need iOS 15.4 or newer.</p>
+    <p class="load-note-file">Browsers also block scripts if the page is opened as a file. You can start a local server in the folder of the
+      project with <code>npm run serve</code> or <code>node serve.js</code> (needs Node.js 24 or newer).</p>
+  </div>
+  <script src="./js/platform/old_browsers.js" ></script>
+  <div class="app page is-loading">
+    <header class="toolbar">
+      <div class="toolbar-group">
+        <button id="toggleLibraryBtn" class="toolbar-square" type="button" data-hint="Search and filters" data-hint-key="L" aria-label="Search and filters"><i data-icon="panel"></i></button>
+      </div>
+      <div class="toolbar-group toolbar-brand"><button type="button" data-about data-hint="About this page and the project" aria-label="E2 Tests: about this page" aria-haspopup="dialog"><i data-icon="flask"></i><b>E2 Tests</b></button></div>
+      <div class="toolbar-group">
+        <button id="runBtn" class="toolbar-go" type="button" data-hint="Run all E2 tests in the browser" data-hint-key="Ctrl+Enter"><i data-icon="play"></i>Run E2 tests<kbd>Ctrl+Enter</kbd></button>
+        <button id="runUnitBtn" type="button" data-overflow="4" disabled><i data-icon="play"></i>Run unit tests</button>
+        <button id="runFailedBtn" type="button" data-overflow="5" data-hint="Run again what has failed" aria-label="Run failed" disabled><i data-icon="redo"></i><span class="toolbar-label">Run failed</span></button>
+        <button id="stopBtn" class="toolbar-stop" type="button" data-hint="Stop the tests" aria-label="Stop" disabled><i data-icon="stop"></i><span class="toolbar-label">Stop</span></button>
+      </div>
+      <div class="toolbar-space"></div>
+      <div class="toolbar-group">
+        <button id="copyReportBtn" type="button" data-overflow="3" data-hint="Copy all failures as a text" aria-label="Copy report"><i data-icon="copy"></i><span class="toolbar-label">Copy report</span></button>
+      </div>
+      <div class="toolbar-group">
+        <button id="viewMenuBtn" type="button" data-hint="What the page shows" aria-label="View"><i data-icon="view"></i><span class="toolbar-label">View</span></button>
+        <a href="./editor.html" target="_blank" data-overflow="2" data-hint="E2 code editor" aria-label="Editor"><i data-icon="code"></i><span class="toolbar-label">Editor</span></a>
+        <a href="./nodes.html" target="_blank" data-overflow="1" data-hint="Circuits with chips and other components" aria-label="Nodes"><i data-icon="logo"></i><span class="toolbar-label">Nodes</span></a>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside id="library" class="library" aria-label="Search and filters">
+        <label class="search-field">
+          <i data-icon="search"></i>
+          <input type="text" placeholder="Search path or name" aria-label="Search" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="side-list"></div>
+      </aside>
+
+      <main class="main-pane">
+        <div id="summary" class="tests-summary"></div>
+        <div id="progress" class="tests-progress"><i></i></div>
+        <p id="error" class="tests-error" role="alert" hidden></p>
+        <div id="tests" class="tests-list"></div>
+      </main>
+
+      <section id="source" class="side-pane" aria-label="Source of the test">
+        <div class="output-header">
+          <div class="source-title"><strong></strong><small></small></div>
+          <a id="editSourceLink" class="output-btn source-edit" target="_blank" data-hint="Open the test in the E2 editor and run it there"><i data-icon="code"></i>Open in editor</a>
+          <button id="runSourceBtn" class="output-btn" type="button" data-hint="Run this file" aria-label="Run this file"><i data-icon="play"></i></button>
+          <button id="copySourceBtn" class="output-btn output-copy" type="button" data-hint="Copy the source" aria-label="Copy the source"><i data-icon="copy"></i><i data-icon="check"></i></button>
+          <button id="moveSourceBtn" class="output-btn move-pane" type="button" data-hint="Beside or below the list" aria-label="Beside or below the list"><i data-icon="dock"></i><i data-icon="side"></i></button>
+          <button id="closeSourceBtn" class="output-btn" type="button" data-hint="Close" data-hint-key="Esc" aria-label="Close"><i data-icon="close"></i></button>
+        </div>
+        <div class="source-result"></div>
+        <div class="source-body">
+          <div class="source-lines">
+            <pre class="e2-gutter"></pre>
+            <pre class="viewer-code e2-code"></pre>
+            <div class="source-mark" hidden></div>
+          </div>
+        </div>
+        <div class="pane-grip" data-hint="Pull to change the size"></div>
+      </section>
+    </div>
+
+    <footer class="status-line">
+      <div id="statusInfo" class="status-line-info"></div>
+    </footer>
+  </div>
+
+</body>
+</html>

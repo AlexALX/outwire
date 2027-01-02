@@ -1,0 +1,1 @@
+export{t as Wiremod}from"./wiremod-zJRRiLD-.js";

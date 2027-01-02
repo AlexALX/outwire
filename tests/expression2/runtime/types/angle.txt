@@ -1,0 +1,66 @@
+## SHOULD_PASS:EXECUTE
+
+function number near(A:vector, B:vector) { return (A - B):length() < 0.001 }
+function number near(A:angle, B:angle) { return near(vec(A), vec(B)) }
+
+local A = ang(10, 20, 30)
+local B = ang(45, -70, 15)
+local PosA = vec(1, 2, 3)
+local PosB = vec(4, 5, 6)
+
+# The axes of an angle
+assert(near(ang():forward(), vec(1, 0, 0)))
+assert(near(ang():right(), vec(0, -1, 0)))
+assert(near(ang():up(), vec(0, 0, 1)))
+
+# Quaternions do the same with a math of their own
+assert(near(A:forward(), quat(A):forward()))
+assert(near(A:right(), quat(A):right()))
+assert(near(A:up(), quat(A):up()))
+
+# toWorldAng and toLocalAng turn one angle by the other
+assert(near(toWorldAng(vec(), ang(0, 90, 0), vec(), ang(45, 0, 0)), ang(0, 90, 45)))
+assert(near(toWorldAng(vec(), A, vec(), B), (quat(B) * quat(A)):toAngle()))
+assert(near(toLocalAng(vec(), A, vec(), B), (inv(quat(B)) * quat(A)):toAngle()))
+assert(near(toLocalAng(vec(), toWorldAng(vec(), A, vec(), B), vec(), B), A))
+
+# toWorldPosAng and toLocalPosAng return both values
+local World = toWorldPosAng(PosA, A, PosB, B)
+assert(World:count() == 2)
+assert(near(World[1, vector], toWorld(PosA, A, PosB, B)))
+assert(near(World[2, angle], toWorldAng(PosA, A, PosB, B)))
+
+local Local = toLocalPosAng(PosA, A, PosB, B)
+assert(Local:count() == 2)
+assert(near(Local[1, vector], toLocal(PosA, A, PosB, B)))
+assert(near(Local[2, angle], toLocalAng(PosA, A, PosB, B)))
+
+assert(near(toWorld(vec(1, 2, 3), ang(), vec(10, 0, 0), ang()), vec(11, 2, 3)))
+assert(near(toLocal(vec(11, 2, 3), ang(), vec(10, 0, 0), ang()), vec(1, 2, 3)))
+assert(near(toLocal(toWorld(PosA, A, PosB, B), ang(), PosB, B), PosA))
+
+# An angle is turned around an axis
+assert(near(A:rotateAroundAxis(vec(0, 0, 5), 40), ang(10, 60, 30)))
+assert(near(A:rotateAroundAxis(vec(1, 2, 3), 50), (qRotation(vec(1, 2, 3), 50) * quat(A)):toAngle()))
+assert(near(ang(90, 0, 0):rotateAroundAxis(vec(0, 0, 1), 40), ang(90, 40, 0)))
+assert(near(A:rotateAroundAxis(vec(), 40), A))
+
+# Vectors are turned by angles of any origin
+assert(near(vec(1, 0, 0):rotate(ang(0, 90, 0)), vec(0, 1, 0)))
+assert(near(vec(1, 0, 0):rotate(vec(0, 1, 0):toAngle()), vec(0, 1, 0)))
+assert(near(toWorld(vec(1, 0, 0), ang(), vec(5, 5, 5), ang(0, 90, 0)), vec(5, 6, 5)))
+assert(near(toWorld(vec(1, 0, 0), ang(), vec(5, 5, 5), vec(0, 1, 0):toAngle()), vec(5, 6, 5)))
+
+# mod keeps the sign of the number, a negative divisor changes the result
+assert(mod(ang(7, -7, 6), 3) == ang(1, -1, 0))
+assert(mod(ang(7, -7, 6), -3) == ang(-2, 2, 0))
+assert(mod(ang(7, -7, 7), ang(3, 4, -5)) == ang(1, -3, -3))
+
+# The lower limit wins if the limits are swapped
+assert(clamp(ang(-5, 5, 15), 0, 10) == ang(0, 5, 10))
+assert(clamp(ang(-5, 5, 15), 10, 0) == ang(10, 10, 0))
+assert(clamp(ang(1, 2, 3), ang(2, 0, 0), ang(0, 1, 4)) == ang(2, 1, 3))
+
+assert(near(round(ang(1.26, -1.24, 3), 1), ang(1.3, -1.2, 3)))
+assert(near(ceil(ang(1.21, -1.29, 3), 1), ang(1.3, -1.2, 3)))
+assert(near(floor(ang(1.29, -1.21, 3), 1), ang(1.2, -1.3, 3)))

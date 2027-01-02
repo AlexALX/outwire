@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Front Panel",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":46},
+        "name": "Front Buttons",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "front_buttons"
+      }
+    },
+    {
+      "id": "gmod_wire_button_3",
+      "className": "gmod_wire_button",
+      "node": {
+        "position": {"x":296,"y":40},
+        "name": "Power",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "toggle": false,
+        "entityout": false,
+        "offValue": 0,
+        "onValue": 1,
+        "toggledOn": false,
+        "color": "#4a86e8",
+        "text": "POWER"
+      }
+    },
+    {
+      "id": "gmod_wire_button_4",
+      "className": "gmod_wire_button",
+      "node": {
+        "position": {"x":296,"y":142},
+        "name": "Reset",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "toggle": false,
+        "entityout": false,
+        "offValue": 0,
+        "onValue": 1,
+        "toggledOn": false,
+        "color": "",
+        "text": "RESET"
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_5",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":460,"y":59},
+        "name": "Power LED",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#00ff00",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    },
+    {
+      "id": "gmod_wire_indicator_6",
+      "className": "gmod_wire_indicator",
+      "node": {
+        "position": {"x":460,"y":161},
+        "name": "HDD LED",
+        "cardView": "minimal",
+        "board": "board_1"
+      },
+      "config": {
+        "aColor": "#000000",
+        "bColor": "#ff0000",
+        "a": 0,
+        "aAlpha": 255,
+        "b": 1,
+        "bAlpha": 255
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_button_3.Out->gmod_wire_socket_2.H",
+      "fromId": "gmod_wire_button_3",
+      "fromPort": "Out",
+      "toId": "gmod_wire_socket_2",
+      "toPort": "H"
+    },
+    {
+      "id": "gmod_wire_button_4.Out->gmod_wire_socket_2.G",
+      "fromId": "gmod_wire_button_4",
+      "fromPort": "Out",
+      "toId": "gmod_wire_socket_2",
+      "toPort": "G"
+    },
+    {
+      "id": "gmod_wire_socket_2.H->gmod_wire_indicator_5.A",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "H",
+      "toId": "gmod_wire_indicator_5",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_2.G->gmod_wire_indicator_6.A",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "G",
+      "toId": "gmod_wire_indicator_6",
+      "toPort": "A"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 600,
+      "height": 248,
+      "name": "Front Panel",
+      "color": "#c6c6c6",
+      "look": "metal",
+      "wires": "curves"
+    }
+  ]
+}

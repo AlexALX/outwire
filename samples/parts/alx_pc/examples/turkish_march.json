@@ -1,0 +1,629 @@
+{
+  "info": {
+    "name": "Turkish March",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_button_128",
+      "className": "gmod_wire_button",
+      "node": {
+        "position": {"x":24,"y":50},
+        "name": "Play / Pause",
+        "cardView": "minimal",
+        "board": "board_23",
+        "scene": {"x":0,"y":528,"width":152}
+      },
+      "config": {
+        "toggle": false,
+        "entityout": false,
+        "offValue": 0,
+        "onValue": 1,
+        "toggledOn": false,
+        "color": "#4a86e8",
+        "text": "PLAY"
+      }
+    },
+    {
+      "id": "gmod_wire_button_129",
+      "className": "gmod_wire_button",
+      "node": {
+        "position": {"x":170,"y":50},
+        "name": "Stop",
+        "cardView": "minimal",
+        "board": "board_23",
+        "scene": {"x":360,"y":528,"width":152}
+      },
+      "config": {
+        "toggle": false,
+        "entityout": false,
+        "offValue": 0,
+        "onValue": 1,
+        "toggledOn": false,
+        "color": "",
+        "text": "STOP"
+      }
+    },
+    {
+      "id": "gmod_wire_button_130",
+      "className": "gmod_wire_button",
+      "node": {
+        "position": {"x":316,"y":50},
+        "name": "Repeat",
+        "cardView": "minimal",
+        "board": "board_23",
+        "scene": {"x":176,"y":528,"width":152}
+      },
+      "config": {
+        "toggle": false,
+        "entityout": false,
+        "offValue": 0,
+        "onValue": 1,
+        "toggledOn": false,
+        "color": "#4a86e8",
+        "text": "RESET"
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_131",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":620,"y":76},
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/midi_player.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_132",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":1050,"y":470},
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/helpers/midihelper.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "gmod_wire_textscreen_133",
+      "className": "gmod_wire_textscreen",
+      "node": {
+        "position": {"x":1462,"y":232},
+        "name": "Screen",
+        "cardView": "minimal",
+        "board": "board_23",
+        "scene": {"x":0,"y":0,"width":512}
+      },
+      "config": {
+        "text": "Midi Player | Created by AlexALX (c) 2026\n-------------------\nSpecifications:\n- Support MIDI Type 0 and 1 (multiple tracks)\n- Have 3 play modes with different sound set\n- May not play all notes simultaneously\n- Sound quality is poor with default e2 limits\nRecommended e2 settings for better playback:\nwire_expression2_maxsounds 128\nwire_expression2_sound_burst_max 64\nwire_expression2_sound_burst_rate 0\nAnd then do wire_expression2_reload or reload map\nUsage via chat commands:\n!midi http://midfileurl - open midi file from the web\nNote: long url may be cut, use input LongURL instead\n!midifile filename.mid.txt - open midi file from a garrysmod/data/e2files/, file extension must be .txt\n!midiabort - abort playing\n!midimode - playing mode (synth, instrumental, addon)\nMore information you can read inside expression2 chip\n",
+        "chrPerLine": 15,
+        "textJust": 0,
+        "valign": 0,
+        "tfont": "ChatFont",
+        "fgColor": {"r":255,"g":255,"b":255},
+        "bgColor": {"r":0,"g":0,"b":0},
+        "fgColorHex": "#ffffff",
+        "bgColorHex": "#000000",
+        "wirelinkOutput": true
+      }
+    },
+    {
+      "id": "prop_physics_134",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":24,"y":164},
+        "name": "Voice 1",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_135",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":24,"y":238},
+        "name": "Voice 2",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_136",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":24,"y":312},
+        "name": "Voice 3",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_137",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":24,"y":386},
+        "name": "Voice 4",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_138",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":24,"y":460},
+        "name": "Voice 5",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_139",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":24,"y":534},
+        "name": "Voice 6",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_140",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":24,"y":608},
+        "name": "Voice 7",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_141",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":24,"y":682},
+        "name": "Voice 8",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_142",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":274,"y":164},
+        "name": "Voice 9",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_143",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":274,"y":238},
+        "name": "Voice 10",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_144",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":274,"y":312},
+        "name": "Voice 11",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_145",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":274,"y":386},
+        "name": "Voice 12",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_146",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":274,"y":460},
+        "name": "Voice 13",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_147",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":274,"y":534},
+        "name": "Voice 14",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_148",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":274,"y":608},
+        "name": "Voice 15",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_149",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":274,"y":682},
+        "name": "Voice 16",
+        "cardView": "compact",
+        "board": "board_23"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "motd_150",
+      "className": "motd",
+      "node": {
+        "position": {"x":0,"y":840}
+      },
+      "config": {
+        "title": "Turkish March",
+        "text": "# Turkish March\nMusic by Wolfgang Amadeus Mozart, played by Bernd Krueger, [piano-midi.de](http://www.piano-midi.de/), license [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). A chip that is written in Expression 2 reads the notes of the file and plays them with 16 voices.\n\nWhen you close this window, the page asks if the chip may load it from the internet: press **Allow**.\n\n- [color=blue]**PLAY**[/color] stops for a while and goes on\n- [color=blue]**RESET**[/color] plays it again from the start\n- [color=red]**STOP**[/color] ends it\n\nNo sound? Look at the volume at the top of the page.\n\n---\nNothing happens? Write this in the **Chat** at the bottom of the page: `!midi https://upload.wikimedia.org/wikipedia/commons/9/9f/Mozart_-_Turkish_March.mid`"
+      }
+    },
+    {
+      "id": "gmod_wire_value_151",
+      "className": "gmod_wire_value",
+      "node": {
+        "position": {"x":480,"y":960},
+        "name": "What to load"
+      },
+      "config": {
+        "values": [{"name":"LongURL","type":"s","value":"https://upload.wikimedia.org/wikipedia/commons/9/9f/Mozart_-_Turkish_March.mid"}],
+        "guessType": false
+      }
+    },
+    {
+      "id": "gmod_wire_gate_152",
+      "className": "gmod_wire_gate",
+      "node": {
+        "position": {"x":860,"y":840},
+        "name": "After the message is closed"
+      },
+      "config": {
+        "action": "string_repeat"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_button_128.Out->gmod_wire_expression2_131.MidiPlayPause",
+      "fromId": "gmod_wire_button_128",
+      "fromPort": "Out",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "MidiPlayPause"
+    },
+    {
+      "id": "gmod_wire_button_129.Out->gmod_wire_expression2_131.MidiStop",
+      "fromId": "gmod_wire_button_129",
+      "fromPort": "Out",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "MidiStop"
+    },
+    {
+      "id": "gmod_wire_button_130.Out->gmod_wire_expression2_131.MidiRepeat",
+      "fromId": "gmod_wire_button_130",
+      "fromPort": "Out",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "MidiRepeat"
+    },
+    {
+      "id": "gmod_wire_expression2_131.Processing->gmod_wire_expression2_132.Processing",
+      "fromId": "gmod_wire_expression2_131",
+      "fromPort": "Processing",
+      "toId": "gmod_wire_expression2_132",
+      "toPort": "Processing"
+    },
+    {
+      "id": "gmod_wire_expression2_131.Progress->gmod_wire_expression2_132.Progress",
+      "fromId": "gmod_wire_expression2_131",
+      "fromPort": "Progress",
+      "toId": "gmod_wire_expression2_132",
+      "toPort": "Progress"
+    },
+    {
+      "id": "gmod_wire_expression2_131.MidiWarning->gmod_wire_expression2_132.MidiWarning",
+      "fromId": "gmod_wire_expression2_131",
+      "fromPort": "MidiWarning",
+      "toId": "gmod_wire_expression2_132",
+      "toPort": "MidiWarning"
+    },
+    {
+      "id": "gmod_wire_expression2_131.MidiPlayMode->gmod_wire_expression2_132.MidiPlayMode",
+      "fromId": "gmod_wire_expression2_131",
+      "fromPort": "MidiPlayMode",
+      "toId": "gmod_wire_expression2_132",
+      "toPort": "MidiPlayMode"
+    },
+    {
+      "id": "gmod_wire_expression2_131.CurrentState->gmod_wire_expression2_132.CurrentState",
+      "fromId": "gmod_wire_expression2_131",
+      "fromPort": "CurrentState",
+      "toId": "gmod_wire_expression2_132",
+      "toPort": "CurrentState"
+    },
+    {
+      "id": "gmod_wire_expression2_131.ProgressText->gmod_wire_expression2_132.ProgressText",
+      "fromId": "gmod_wire_expression2_131",
+      "fromPort": "ProgressText",
+      "toId": "gmod_wire_expression2_132",
+      "toPort": "ProgressText"
+    },
+    {
+      "id": "gmod_wire_expression2_131.Error->gmod_wire_expression2_132.Error",
+      "fromId": "gmod_wire_expression2_131",
+      "fromPort": "Error",
+      "toId": "gmod_wire_expression2_132",
+      "toPort": "Error"
+    },
+    {
+      "id": "gmod_wire_expression2_132.String->gmod_wire_textscreen_133.String",
+      "fromId": "gmod_wire_expression2_132",
+      "fromPort": "String",
+      "toId": "gmod_wire_textscreen_133",
+      "toPort": "String"
+    },
+    {
+      "id": "prop_physics_134.Entity->gmod_wire_expression2_131.Voice1",
+      "fromId": "prop_physics_134",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice1"
+    },
+    {
+      "id": "prop_physics_135.Entity->gmod_wire_expression2_131.Voice2",
+      "fromId": "prop_physics_135",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice2"
+    },
+    {
+      "id": "prop_physics_136.Entity->gmod_wire_expression2_131.Voice3",
+      "fromId": "prop_physics_136",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice3"
+    },
+    {
+      "id": "prop_physics_137.Entity->gmod_wire_expression2_131.Voice4",
+      "fromId": "prop_physics_137",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice4"
+    },
+    {
+      "id": "prop_physics_138.Entity->gmod_wire_expression2_131.Voice5",
+      "fromId": "prop_physics_138",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice5"
+    },
+    {
+      "id": "prop_physics_139.Entity->gmod_wire_expression2_131.Voice6",
+      "fromId": "prop_physics_139",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice6"
+    },
+    {
+      "id": "prop_physics_140.Entity->gmod_wire_expression2_131.Voice7",
+      "fromId": "prop_physics_140",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice7"
+    },
+    {
+      "id": "prop_physics_141.Entity->gmod_wire_expression2_131.Voice8",
+      "fromId": "prop_physics_141",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice8"
+    },
+    {
+      "id": "prop_physics_142.Entity->gmod_wire_expression2_131.Voice9",
+      "fromId": "prop_physics_142",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice9"
+    },
+    {
+      "id": "prop_physics_143.Entity->gmod_wire_expression2_131.Voice10",
+      "fromId": "prop_physics_143",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice10"
+    },
+    {
+      "id": "prop_physics_144.Entity->gmod_wire_expression2_131.Voice11",
+      "fromId": "prop_physics_144",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice11"
+    },
+    {
+      "id": "prop_physics_145.Entity->gmod_wire_expression2_131.Voice12",
+      "fromId": "prop_physics_145",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice12"
+    },
+    {
+      "id": "prop_physics_146.Entity->gmod_wire_expression2_131.Voice13",
+      "fromId": "prop_physics_146",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice13"
+    },
+    {
+      "id": "prop_physics_147.Entity->gmod_wire_expression2_131.Voice14",
+      "fromId": "prop_physics_147",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice14"
+    },
+    {
+      "id": "prop_physics_148.Entity->gmod_wire_expression2_131.Voice15",
+      "fromId": "prop_physics_148",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice15"
+    },
+    {
+      "id": "prop_physics_149.Entity->gmod_wire_expression2_131.Voice16",
+      "fromId": "prop_physics_149",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "Voice16"
+    },
+    {
+      "id": "gmod_wire_value_151.LongURL->gmod_wire_gate_152.A",
+      "fromId": "gmod_wire_value_151",
+      "fromPort": "LongURL",
+      "toId": "gmod_wire_gate_152",
+      "toPort": "A"
+    },
+    {
+      "id": "motd_150.Closed->gmod_wire_gate_152.Num",
+      "fromId": "motd_150",
+      "fromPort": "Closed",
+      "toId": "gmod_wire_gate_152",
+      "toPort": "Num"
+    },
+    {
+      "id": "gmod_wire_gate_152.Out->gmod_wire_expression2_131.LongURL",
+      "fromId": "gmod_wire_gate_152",
+      "fromPort": "Out",
+      "toId": "gmod_wire_expression2_131",
+      "toPort": "LongURL"
+    }
+  ],
+  "camera": {
+    "x": 377.59999999999997,
+    "y": 283.115,
+    "k": 0.41967436500000005,
+    "seen": {
+      "x": -299,
+      "y": -675,
+      "width": 2867,
+      "height": 1952
+    },
+    "scene": true
+  },
+  "boards": [
+    {
+      "id": "board_23",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 2000,
+      "height": 780,
+      "name": "MIDI Player (Standalone)",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves",
+      "board": null
+    }
+  ]
+}

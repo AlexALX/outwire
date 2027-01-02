@@ -1,0 +1,39 @@
+## SHOULD_PASS:EXECUTE
+
+# There is no ranger
+local None = noranger()
+assert(None ? 0 : 1)
+assert(None:distance() == 0)
+assert(None:position() == vec())
+assert(None:hitNormal() == vec())
+assert(!None:entity())
+assert(!None:hit())
+assert(None:hitTexture() == "")
+assert(None:toTable():count() == 0)
+# The world is not a player and has no place to start from
+assert(world():eyeTrace() ? 0 : 1)
+assert(ranger(world(), 100) ? 0 : 1)
+
+# At first a ranger only hits entities and the map
+rangerReset()
+assert(rangerFlags() == "e")
+rangerFlags("WZ")
+assert(rangerFlags():length() == 2)
+assert(rangerFlags():find("w") & rangerFlags():find("z"))
+rangerHitWater(0)
+rangerIgnoreWorld(1)
+rangerWhitelist(1)
+rangerDefaultZero(0)
+assert(rangerFlags():length() == 2)
+assert(rangerFlags():find("i") & rangerFlags():find("v"))
+rangerReset()
+assert(rangerFlags() == "e")
+rangerHitEntities(0)
+assert(rangerFlags() == "")
+
+# A place that is not a number gives no ranger at all
+assert(rangerOffset(vec(0 / 0, 0, 0), vec()) ? 0 : 1)
+
+# Containers keep rangers
+local Array = array(None)
+assert(Array[1, ranger] ? 0 : 1)

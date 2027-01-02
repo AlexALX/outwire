@@ -1,0 +1,73 @@
+{
+  "info": {
+    "name": "Front eSATA",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":36},
+        "name": "SATA inside",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "sata"
+      }
+    },
+    {
+      "id": "gmod_wire_socket_3",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":390,"y":36},
+        "name": "eSATA",
+        "cardView": "compact",
+        "side": "right",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "sata"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_socket_2.A->gmod_wire_socket_3.A",
+      "fromId": "gmod_wire_socket_2",
+      "fromPort": "A",
+      "toId": "gmod_wire_socket_3",
+      "toPort": "A"
+    },
+    {
+      "id": "gmod_wire_socket_3.A->gmod_wire_socket_2.A",
+      "fromId": "gmod_wire_socket_3",
+      "fromPort": "A",
+      "toId": "gmod_wire_socket_2",
+      "toPort": "A"
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 640,
+      "height": 186,
+      "name": "Front eSATA",
+      "color": "#c6c6c6",
+      "look": "metal",
+      "wires": "curves"
+    }
+  ]
+}

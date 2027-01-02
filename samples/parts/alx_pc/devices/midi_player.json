@@ -1,0 +1,460 @@
+{
+  "info": {
+    "name": "MIDI Player",
+    "author": "AlexALX"
+  },
+  "entities": [
+    {
+      "id": "gmod_wire_socket_2",
+      "className": "gmod_wire_socket",
+      "node": {
+        "position": {"x":0,"y":46},
+        "name": "Audio Cord",
+        "cardView": "compact",
+        "side": "left",
+        "board": "board_1"
+      },
+      "config": {
+        "arrayInput": false,
+        "attachRange": 72,
+        "socketKey": "default",
+        "connector": "audio"
+      }
+    },
+    {
+      "id": "gmod_wire_expression2_3",
+      "className": "gmod_wire_expression2",
+      "node": {
+        "position": {"x":880,"y":140},
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "codeFile": {"path":"alx_pc/standalone/midi/alxos.txt","isEdited":false}
+      }
+    },
+    {
+      "id": "prop_physics_4",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":330,"y":46},
+        "name": "Speaker",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_5",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":330,"y":134},
+        "name": "Voice 1",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_6",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":330,"y":208},
+        "name": "Voice 2",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_7",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":330,"y":282},
+        "name": "Voice 3",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_8",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":330,"y":356},
+        "name": "Voice 4",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_9",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":330,"y":430},
+        "name": "Voice 5",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_10",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":330,"y":504},
+        "name": "Voice 6",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_11",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":330,"y":578},
+        "name": "Voice 7",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_12",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":330,"y":652},
+        "name": "Voice 8",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_13",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":580,"y":134},
+        "name": "Voice 9",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_14",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":580,"y":208},
+        "name": "Voice 10",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_15",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":580,"y":282},
+        "name": "Voice 11",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_16",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":580,"y":356},
+        "name": "Voice 12",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_17",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":580,"y":430},
+        "name": "Voice 13",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_18",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":580,"y":504},
+        "name": "Voice 14",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_19",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":580,"y":578},
+        "name": "Voice 15",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "prop_physics_20",
+      "className": "prop_physics",
+      "node": {
+        "position": {"x":580,"y":652},
+        "name": "Voice 16",
+        "cardView": "compact",
+        "board": "board_1"
+      },
+      "config": {
+        "pos": [0,0,0],
+        "angles": [0,0,0],
+        "model": ""
+      }
+    },
+    {
+      "id": "gmod_wire_plug_21",
+      "className": "gmod_wire_plug",
+      "node": {
+        "position": {"x":-420,"y":69},
+        "cardView": "minimal",
+        "side": "left"
+      },
+      "config": {
+        "arrayInput": false,
+        "socketKey": "default",
+        "connector": "audio"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "gmod_wire_expression2_3.EntID->gmod_wire_socket_2.D",
+      "fromId": "gmod_wire_expression2_3",
+      "fromPort": "EntID",
+      "toId": "gmod_wire_socket_2",
+      "toPort": "D"
+    },
+    {
+      "id": "prop_physics_4.Entity->gmod_wire_expression2_3.SpeakerEnt",
+      "fromId": "prop_physics_4",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "SpeakerEnt"
+    },
+    {
+      "id": "prop_physics_5.Entity->gmod_wire_expression2_3.Voice1",
+      "fromId": "prop_physics_5",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice1"
+    },
+    {
+      "id": "prop_physics_6.Entity->gmod_wire_expression2_3.Voice2",
+      "fromId": "prop_physics_6",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice2"
+    },
+    {
+      "id": "prop_physics_7.Entity->gmod_wire_expression2_3.Voice3",
+      "fromId": "prop_physics_7",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice3"
+    },
+    {
+      "id": "prop_physics_8.Entity->gmod_wire_expression2_3.Voice4",
+      "fromId": "prop_physics_8",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice4"
+    },
+    {
+      "id": "prop_physics_9.Entity->gmod_wire_expression2_3.Voice5",
+      "fromId": "prop_physics_9",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice5"
+    },
+    {
+      "id": "prop_physics_10.Entity->gmod_wire_expression2_3.Voice6",
+      "fromId": "prop_physics_10",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice6"
+    },
+    {
+      "id": "prop_physics_11.Entity->gmod_wire_expression2_3.Voice7",
+      "fromId": "prop_physics_11",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice7"
+    },
+    {
+      "id": "prop_physics_12.Entity->gmod_wire_expression2_3.Voice8",
+      "fromId": "prop_physics_12",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice8"
+    },
+    {
+      "id": "prop_physics_13.Entity->gmod_wire_expression2_3.Voice9",
+      "fromId": "prop_physics_13",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice9"
+    },
+    {
+      "id": "prop_physics_14.Entity->gmod_wire_expression2_3.Voice10",
+      "fromId": "prop_physics_14",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice10"
+    },
+    {
+      "id": "prop_physics_15.Entity->gmod_wire_expression2_3.Voice11",
+      "fromId": "prop_physics_15",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice11"
+    },
+    {
+      "id": "prop_physics_16.Entity->gmod_wire_expression2_3.Voice12",
+      "fromId": "prop_physics_16",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice12"
+    },
+    {
+      "id": "prop_physics_17.Entity->gmod_wire_expression2_3.Voice13",
+      "fromId": "prop_physics_17",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice13"
+    },
+    {
+      "id": "prop_physics_18.Entity->gmod_wire_expression2_3.Voice14",
+      "fromId": "prop_physics_18",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice14"
+    },
+    {
+      "id": "prop_physics_19.Entity->gmod_wire_expression2_3.Voice15",
+      "fromId": "prop_physics_19",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice15"
+    },
+    {
+      "id": "prop_physics_20.Entity->gmod_wire_expression2_3.Voice16",
+      "fromId": "prop_physics_20",
+      "fromPort": "Entity",
+      "toId": "gmod_wire_expression2_3",
+      "toPort": "Voice16"
+    }
+  ],
+  "constraints": [
+    {
+      "type": "Rope",
+      "entities": [
+        "gmod_wire_plug_21",
+        "gmod_wire_socket_2"
+      ],
+      "color": "",
+      "length": 7100
+    }
+  ],
+  "boards": [
+    {
+      "id": "board_1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 1300,
+      "height": 740,
+      "name": "MIDI Player",
+      "color": "#2a2c33",
+      "look": "plain",
+      "wires": "curves"
+    }
+  ]
+}

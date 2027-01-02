@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'" />
+  <!-- Adds "script-src" to it. Nothing that runs may be before this -->
+  <script src="./js/platform/script_policy.js" ></script>
+  <title>E2 Editor - Outwire</title>
+  <meta name="description" content="Write and run Expression 2, the language of Wiremod chips in Garry's Mod, right in the browser." />
+  <meta property="og:title" content="E2 Editor - Outwire" />
+  <meta property="og:description" content="Write and run Expression 2, the language of Wiremod chips in Garry's Mod, right in the browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://alexalx.github.io/outwire/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./assets/favicon-CIsSQGqZ.svg" type="image/svg+xml" />
+  <script type="module" crossorigin src="./assets/editor-D33etpnh.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Bl3UH0_7.js">
+  <link rel="modulepreload" crossorigin href="./assets/classPrivateFieldGet2-BvKIeEfJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/classPrivateMethodInitSpec-DKN3QWW-.js">
+  <link rel="modulepreload" crossorigin href="./assets/wirelib-DvcGj3kA.js">
+  <link rel="modulepreload" crossorigin href="./assets/spawned-SYGS8t7a.js">
+  <link rel="modulepreload" crossorigin href="./assets/quotas-BCyR06cm.js">
+  <link rel="modulepreload" crossorigin href="./assets/saved_settings-BuKwm4Rb.js">
+  <link rel="modulepreload" crossorigin href="./assets/view_menu-ApC2tLee.js">
+  <link rel="modulepreload" crossorigin href="./assets/quaternion-DM09HUM7.js">
+  <link rel="modulepreload" crossorigin href="./assets/players-5jOsY7i1.js">
+  <link rel="modulepreload" crossorigin href="./assets/files-B1Qg9aZZ.js">
+  <link rel="modulepreload" crossorigin href="./assets/chip-C_N1IuGK.js">
+  <link rel="modulepreload" crossorigin href="./assets/preload-helper-TW6YrxW9.js">
+  <link rel="modulepreload" crossorigin href="./assets/byte_text-y9CXVzI7.js">
+  <link rel="modulepreload" crossorigin href="./assets/lzma-C2-uTdkx.js">
+  <link rel="modulepreload" crossorigin href="./assets/packed_files-2kqOKXfK.js">
+  <link rel="modulepreload" crossorigin href="./assets/code_helper-1VBQ6Pvv.js">
+  <link rel="modulepreload" crossorigin href="./assets/lua_files-B1Loyl3B.js">
+  <link rel="modulepreload" crossorigin href="./assets/copy_menu-BA1qqJa3.js">
+  <link rel="modulepreload" crossorigin href="./assets/lua_addon-zWbTURXk.js">
+  <link rel="modulepreload" crossorigin href="./assets/test_link-Cr6SMS15.js">
+  <link rel="modulepreload" crossorigin href="./assets/compiler_messages-Bib3UAcs.js">
+  <link rel="stylesheet" crossorigin href="./assets/view_menu-CnAhAgmr.css">
+  <link rel="stylesheet" crossorigin href="./assets/copy_menu-BUQingkH.css">
+  <link rel="stylesheet" crossorigin href="./assets/editor-jLU5CvCC.css">
+  <meta name="e2js-packs" content="samples/expression2/ samples/starfall/ external/starfallex/ external/wiremod/ tests/expression2/ external/tests/">
+</head>
+<body>
+<!-- Here and not in the head: the build would put it before the other styles -->
+<link rel="stylesheet" href="./css/old_browsers.css"  />
+<!-- Only seen if the script of the page, which removes it, does not load. old_browsers.js says which of the two reasons it is -->
+<div id="load-note" class="load-note" role="alert">
+  <strong>The scripts of this page have not loaded.</strong>
+  <p class="load-note-old"><span>Your browser may be too old.</span> The oldest ones that work are Safari 15.4, Chrome and Edge 109, and Firefox 115. All browsers
+    of an iPhone or iPad need iOS 15.4 or newer.</p>
+  <p class="load-note-file">Browsers also block scripts if the page is opened as a file. You can start a local server in the folder of the
+    project with <code>npm run serve</code> or <code>node serve.js</code> (needs Node.js 24 or newer).</p>
+</div>
+<script src="./js/platform/old_browsers.js" ></script>
+<div class="app page is-loading">
+  <header class="toolbar">
+    <div class="toolbar-group">
+      <button id="toggleLibraryBtn" class="toolbar-square" type="button" data-hint="Files" data-hint-key="L" aria-label="Files"><i data-icon="panel"></i></button>
+    </div>
+    <div class="toolbar-group toolbar-brand"><button type="button" data-about data-hint="About this page and the project" aria-label="E2 Editor: about this page" aria-haspopup="dialog"><i data-icon="chip"></i><b>E2 Editor</b></button></div>
+    <div class="toolbar-group">
+      <button id="runBtn" class="toolbar-go" type="button" data-hint="Compile the code and start it" data-hint-key="Ctrl+Enter"><i data-icon="play"></i>Run<kbd>Ctrl+Enter</kbd></button>
+      <button id="stopBtn" class="toolbar-stop" type="button" data-hint="Stop the chip" aria-label="Stop" disabled><i data-icon="stop"></i><span class="toolbar-label">Stop</span></button>
+      <button id="playerInputBtn" type="button" data-overflow="6" aria-pressed="false" aria-label="Player input"><i data-icon="gamepad"></i><span class="toolbar-label">Player input</span></button>
+    </div>
+    <div class="toolbar-space"></div>
+    <div class="toolbar-group">
+      <label class="toolbar-volume" data-overflow="5" data-hint="Master volume">
+        <i data-icon="volume"></i>
+        <input id="masterVolumeSlider" type="range" min="0" max="1" step="0.01" value="1" aria-label="Master sound volume" />
+      </label>
+      <button id="toggleOutputBtn" type="button" data-hint="Console, chat and more" data-hint-key="`" aria-label="Console, chat and more"><i data-icon="console"></i><span class="toolbar-label">Output</span></button>
+    </div>
+    <div class="toolbar-group">
+      <button id="saveBtn" type="button" data-overflow="7" data-hint="Save the file in this browser" data-hint-key="Ctrl+S" aria-label="Save"><i data-icon="disk"></i><span class="toolbar-label">Save</span></button>
+      <button id="saveAsBtn" type="button" data-overflow="2" data-hint="Save under another path" data-hint-key="Ctrl+Shift+S" aria-label="Save as"><i data-icon="saveAs"></i><span class="toolbar-label">Save as</span></button>
+      <button id="importBtn" type="button" data-overflow="4" data-hint="Open a .txt file, or codes from a .zip or an AdvDupe2 file. 100% local: your files are not uploaded to any server" aria-label="Import"><i data-icon="open"></i><span class="toolbar-label">Import</span></button>
+      <button id="exportBtn" type="button" data-overflow="3" data-hint="Save this file, the opened tabs or all files on your disk" aria-label="Export"><i data-icon="save"></i><span class="toolbar-label">Export</span></button>
+      <button id="keptDupeBtn" class="toolbar-dupe" type="button" data-hint="This AdvDupe2 file is kept, to export it with the codes that you change" hidden><i data-icon="package"></i><span class="toolbar-label"></span></button>
+      <input type="file" id="importFile" accept=".txt,.e2,.lua,.zip" hidden />
+    </div>
+    <div class="toolbar-group">
+      <button id="userFilesBtn" type="button" data-overflow="0" data-hint="Files and sounds for chips, kept in this browser" aria-label="Files and sounds for chips"><i data-icon="folder"></i><span class="toolbar-label">Data</span></button>
+      <button id="helperBtn" type="button" data-overflow="8" data-hint="All functions of E2, with descriptions" data-hint-key="F1" aria-label="E2 Helper"><i data-icon="book"></i><span class="toolbar-label">Helper</span></button>
+      <button id="viewMenuBtn" type="button" data-hint="What the page shows" aria-label="View"><i data-icon="view"></i><span class="toolbar-label">View</span></button>
+      <a id="languageLink" href="./editor.html?language=starfall" data-overflow="1" data-hint="Starfall code editor" aria-label="Starfall code editor" hidden><i data-icon="code"></i><span class="toolbar-label">Starfall</span></a>
+      <a href="./nodes.html" target="_blank" data-overflow="1" data-hint="Circuits with chips and other components" aria-label="Nodes"><i data-icon="logo"></i><span class="toolbar-label">Nodes</span></a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside id="library" class="library" aria-label="Files"></aside>
+
+    <main class="main-pane">
+      <div class="code-header">
+        <strong id="chipName"></strong>
+        <small id="chipSource"></small>
+        <button id="chipState" type="button" class="code-state" hidden></button>
+      </div>
+      <div class="code-body" id="codeEditor"></div>
+    </main>
+
+    <section id="output" class="side-pane output-pane" aria-label="Console, chat and more">
+      <div class="output-header">
+        <div class="output-tabs" role="tablist" aria-label="Output">
+          <button type="button" class="output-tab" data-output-tab="console" role="tab">Console</button>
+          <button type="button" class="output-tab" data-output-tab="chat" role="tab">Chat</button>
+          <button type="button" class="output-tab" data-output-tab="vars" role="tab">Variables</button>
+          <button type="button" class="output-tab" data-output-tab="tokens" role="tab">Tokens</button>
+          <button type="button" class="output-tab" data-output-tab="ast" role="tab">AST</button>
+        </div>
+        <button id="clearBtn" class="output-btn" type="button" data-hint="Clear all of it" aria-label="Clear all of it"><i data-icon="trash"></i></button>
+        <button id="copyOutputBtn" class="output-btn output-copy" type="button" data-hint="Copy all of it" aria-label="Copy all of it"><i data-icon="copy"></i><i data-icon="check"></i></button>
+        <button id="moveOutputBtn" class="output-btn move-pane" type="button" data-hint="Beside or below the code" aria-label="Beside or below the code"><i data-icon="dock"></i><i data-icon="side"></i></button>
+        <button id="closeOutputBtn" class="output-btn" type="button" data-hint="Close" data-hint-key="`" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <div class="output-body">
+        <div class="output-view console-panel" data-output-view="console" role="tabpanel" aria-label="Console">
+          <div class="convar-console-log">
+            <div id="consoleLogOutput" class="convar-console-messages"></div>
+          </div>
+          <form id="consoleCommandForm" class="convar-console-form">
+            <label for="consoleCommandInput">&gt;</label>
+            <input id="consoleCommandInput" type="text" autocomplete="off" spellcheck="false" aria-label="Console command" />
+            <button type="submit">Submit</button>
+          </form>
+        </div>
+        <div id="chatView" class="output-view" data-output-view="chat" role="tabpanel" aria-label="Chat" hidden></div>
+        <pre id="varsView" class="output-view output-data" data-output-view="vars" role="tabpanel" aria-label="Variables" tabindex="0" hidden></pre>
+        <pre id="tokensView" class="output-view output-data" data-output-view="tokens" role="tabpanel" aria-label="Tokens" tabindex="0" hidden></pre>
+        <pre id="astView" class="output-view output-data" data-output-view="ast" role="tabpanel" aria-label="AST" tabindex="0" hidden></pre>
+      </div>
+      <div class="pane-grip" data-hint="Pull to change the size"></div>
+    </section>
+  </div>
+
+  <footer class="status-line">
+    <div id="statusInfo" class="status-line-info"></div>
+    <span id="cursorPos" class="status-line-tip">Ln 1, Col 1</span>
+  </footer>
+</div>
+
+</body>
+</html>
