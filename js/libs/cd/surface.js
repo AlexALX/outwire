@@ -383,9 +383,13 @@ export class DiscTextureCache {
   }
 }
 
+/** Without it, in Safari before 16.1, a disc has no reflections. */
+const createConicGradient = (ctx, angle, x, y) => ctx.createConicGradient?.(angle, x, y) ?? null;
+
 // The light stays still while the disc turns under it
 function getLight(ctx, x, y) {
-  const gradient = ctx.createConicGradient(0.55, x, y);
+  const gradient = createConicGradient(ctx, 0.55, x, y);
+  if (!gradient) return "#00000000";
   for (const half of [0, 0.5]) {
     const stops = [
       [0, "#00000047"],
@@ -402,7 +406,8 @@ function getLight(ctx, x, y) {
 }
 
 function getRainbow(ctx, x, y) {
-  const gradient = ctx.createConicGradient(0.1, x, y);
+  const gradient = createConicGradient(ctx, 0.1, x, y);
+  if (!gradient) return "#00000000";
   const colors = [
     "#7a4dff00", "#7a4dff", "#3f7dff", "#2fd6e8", "#4fe07a", "#f2e24a", "#ff9a3d", "#ff4f6a", "#ff4f6a00"
   ];

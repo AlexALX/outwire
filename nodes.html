@@ -26,12 +26,17 @@
   <link rel="stylesheet" href="./css/windows.css" />
 </head>
 <body>
-  <!-- Only seen if the script of the page, which removes it, does not load -->
+  <!-- Here and not in the head: the build would put it before the other styles -->
+  <link rel="stylesheet" href="./css/old_browsers.css" vite-ignore />
+  <!-- Only seen if the script of the page, which removes it, does not load. old_browsers.js says which of the two reasons it is -->
   <div id="load-note" class="load-note" role="alert">
     <strong>The scripts of this page have not loaded.</strong>
-    Browsers block them if the page is opened as a file. You can start a local server in the folder of the
-    project with <code>npm run serve</code> or <code>node serve.js</code> (needs Node.js 24 or newer).
+    <p class="load-note-old"><span>Your browser may be too old.</span> The oldest ones that work are Safari 15.4, Chrome and Edge 109, and Firefox 115. All browsers
+      of an iPhone or iPad need iOS 15.4 or newer.</p>
+    <p class="load-note-file">Browsers also block scripts if the page is opened as a file. You can start a local server in the folder of the
+      project with <code>npm run serve</code> or <code>node serve.js</code> (needs Node.js 24 or newer).</p>
   </div>
+  <script src="./js/platform/old_browsers.js" vite-ignore></script>
   <div class="nodes-app page is-loading">
     <header class="toolbar">
       <div class="toolbar-group">

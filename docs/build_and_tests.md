@@ -49,7 +49,34 @@ node scripts/build_starfall_docs.mjs <folder of StarfallEx>
 
 Everything is plain ES modules loaded directly by the browser, there is no lint config. Browsers do not
 load modules of a page that is opened as a file (`file://`), so every page has a note about it
-(`#load-note`), which its script removes first.
+(`#load-note`), which its script removes first (`removeLoadNote()`).
+
+## Browsers
+
+The oldest browsers that the pages have to work in, the target for now is an iPhone 7 with iOS 15.8:
+
+| Browser | Oldest version | Which devices |
+| --- | --- | --- |
+| Safari, and all browsers of an iPhone or iPad | 15.4 | iOS and iPadOS 15.4, so iPhone 6s and newer |
+| Chrome and Edge for Windows | 109 | Windows 7 and newer, it is the last version for 7 and 8.1 |
+| Firefox for Windows | 115 | Windows 7 and newer, the ESR version is the last one for 7 and 8.1 |
+| Chrome for Android | 109 | Android 7 and newer, the last version for Android 6 is 106 |
+| Firefox for Android | 115 | Android 5 and newer, the last version for Android 5 to 7 is 143 |
+
+- **Newer functions of JavaScript** need a replacement in `js/platform/old_browsers.js`. Each page loads it as a usual script before its modules.
+  Syntax cannot be replaced: one regular expression with a lookbehind (`(?<!...)`) in any module stops the whole page in Safari before 16.4.
+  `matchAfter()` in `lua_context.js` does the same without it. `old_browsers.test.mjs` looks for what is known to be too new.
+- **The worker** of discs does not get these replacements, its modules have to do without them.
+- **Newer CSS** needs a replacement in `css/old_browsers.css`, the last file of each page. Its link is in the body, or Vite
+  would put it before the others. Two lines in one rule do not work if there is a `var()` in the
+  newer one: the browser takes it and then has no value at all. No nested rules, and no `:popover-open`: an unknown selector removes the whole rule.
+  Elements above everything are made with `createTopLayer()`, they have the class `is-open`.
+- **Older browsers** get the note of the page with these versions. The same script finds them by what they do not have. To see the note, open a page with
+  `?oldbrowser`, such as `nodes.html?oldbrowser`. The versions are also in the HTML of the three pages and in `TARGET` of `vite.config.js`.
+- **What is missing in Safari 15:** it cannot unpack compressed .zip files, and a disc has no reflections. The Content-Security-Policy of the pages
+  allows WebAssembly by a word that it may not know yet (`'wasm-unsafe-eval'`), then Starfall and the original E2 do not run and say so.
+- **To test without such a device:** Playwright has old versions for Windows, 1.22 comes with WebKit 15.4, 1.29 with Chromium 109 and 1.37 with Firefox 115.
+  This WebKit has no WebAssembly, but container queries, which Safari only has since 16.
 
 ## Tests
 

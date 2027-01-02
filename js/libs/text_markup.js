@@ -20,7 +20,7 @@ const LINK = /\[([^[\]\n]{1,300})\]\(([^()\s]{1,2000})\)/y;
 const ADDRESS = /https?:\/\/[^\s<>"'`*[\]()]+/y;
 const AFTER_ADDRESS = /[.,;:!?]+$/;
 const COLOR = /\[color=(#?\w{1,20})\]/iy;
-const COLOR_TAGS = /(?<!\\)\[(\/?)color(?:=#?\w{1,20})?\]/gi;
+const COLOR_TAGS = /\\\[|\[(\/?)color(?:=#?\w{1,20})?\]/gi;
 
 /** Names of colors that can be read on the dark page. */
 export const TEXT_COLORS = {
@@ -40,6 +40,7 @@ function findColorEnd(text, start) {
   let depth = 1;
   COLOR_TAGS.lastIndex = start;
   for (let tag = COLOR_TAGS.exec(text); tag; tag = COLOR_TAGS.exec(text)) {
+    if (tag[0] === "\\[") continue; // it is a letter
     depth += tag[1] ? -1 : 1;
     if (!depth) return tag;
   }

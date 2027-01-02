@@ -21,6 +21,8 @@ export class BaseEntity extends WireEntity {
   static runtime = "";
   /** The card is bigger than others, and its minimal view is only the picture, without a header. */
   static isScreen = false;
+  /** The card is as wide as that of a screen. It has a picture only while the player has the HUD, see hasBarePicture. */
+  static isHud = false;
   /** Where the entity stands, seen from the left top corner of its card, in pixels of the canvas. */
   static cardAnchor = Object.freeze({ x: 0, y: 0 });
   /** The same if the user wants to have it at the right side, null: it cannot stand there. See beamSide in circuit_node.js. */
@@ -98,6 +100,11 @@ export class BaseEntity extends WireEntity {
     const pos = add(this.pos, delta), world = this._world?.e2?.registry.world;
     if (world) placeEntity(world, this, { pos });
     else this.pos = pos;
+  }
+
+  /** Whether its minimal view is only its picture now, on the card, in windows and in the scene. */
+  get hasBarePicture() {
+    return this.constructor.isScreen;
   }
 
   getInspectorActions() {

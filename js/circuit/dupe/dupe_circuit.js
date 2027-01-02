@@ -25,6 +25,7 @@ const SPECIAL = Object.freeze({
 // About as big as the cards are, in pixels. Nobody knows that before they are on the page, which can arrange them again then
 const CARD = Object.freeze({ width: 310, head: 90, row: 26 });
 const SCREEN = Object.freeze({ width: 536, height: 560 });
+const HUD = Object.freeze({ width: 536, height: 360 }); // with its picture, which it gets when the player uses it
 const DRIVE = Object.freeze({ width: 360, height: 420 });
 
 const isTable = (value) => value !== null && typeof value === "object";
@@ -52,7 +53,7 @@ class Item {
     this.outputNames = new Map();
     for (const { option, mod } of Object.values(SPECIAL)) if (entity.EntityMods?.[mod]) this.record.config[option] = true;
     const Cls = entityClasses.get(record.className);
-    this.picture = Cls.isContraption ? DRIVE : Cls.isScreen ? SCREEN : null;
+    this.picture = Cls.isContraption ? DRIVE : Cls.isScreen ? SCREEN : Cls.isHud ? HUD : null;
     this.kindName = isForeign ? className : Cls.title;
     if (isForeign) {
       this.#addChipPorts();

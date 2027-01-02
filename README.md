@@ -58,6 +58,11 @@ Everything happens in your browser: there is no server behind it, and your files
 What needs more of the game is not there, such as 3D models, physics and sounds from the Internet (`bass`). Starfall needs a browser
 with WebAssembly and its exceptions, E2 and circuits work without them.
 
+### Browsers
+
+The oldest ones that work are Safari 15.4 (iPhone and iPad with iOS 15.4), Chrome and Edge 109, and Firefox 115. That is Windows 7 and Android 7 or
+newer. Starfall and the original Wiremod may need a newer one, on an iPhone probably iOS 16.
+
 ### The original Lua code of Wiremod
 
 E2 has two engines here. The usual one is the compiler and runtime in JavaScript, which is fast. The other one is Wiremod itself:

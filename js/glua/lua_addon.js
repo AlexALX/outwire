@@ -2,8 +2,20 @@
 // An addon of the game whose original Lua code runs in our world: both sides of the game for it, the entities of the world that have their classes in
 // this code, and the messages between the sides. What an addon needs beside that is in its subclass, as Starfall in ../starfallex/.
 
-/** Can this browser run Lua? Its errors need exceptions of WebAssembly, which are newer than WebAssembly itself, and some browsers can switch all of it off. */
-export const canRunLua = () => typeof globalThis.WebAssembly?.instantiate === "function" && typeof WebAssembly.Exception === "function";
+const EMPTY_MODULE = new Uint8Array([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]);
+
+/**
+ * Can this browser run Lua? Its errors need exceptions of WebAssembly, which are newer than WebAssembly itself, and some browsers can switch all of it off.
+ * Safari before 16 does not know the word of the Content-Security-Policy that allows it, so it has all of that and refuses every module.
+ */
+export function canRunLua() {
+  if (typeof globalThis.WebAssembly?.instantiate !== "function" || typeof WebAssembly.Exception !== "function") return false;
+  try {
+    return Boolean(new WebAssembly.Module(EMPTY_MODULE));
+  } catch {
+    return false;
+  }
+}
 
 export class LuaAddon {
   /** What a chip says in a browser that cannot run Lua. */

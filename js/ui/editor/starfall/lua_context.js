@@ -8,6 +8,22 @@ import { splitTypes } from "./starfall_reference.js";
 const HIDDEN = /--\[(=*)\[[\s\S]*?(?:\]\1\]|(?![\s\S]))|--[^\n]*|\/\*[\s\S]*?(?:\*\/|(?![\s\S]))|\/\/[^\n]*|\[(=*)\[[\s\S]*?(?:\]\2\]|(?![\s\S]))|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?/g;
 const NAME = "[A-Za-z_]\\w*", PATH = `${NAME}(?:\\s*[.:]\\s*${NAME})*`;
 
+/**
+ * matchAll() for patterns that depend on the letter before them: Safari has no lookbehind before 16.4, one in a module stops the whole page.
+ * @param {string} text @param {RegExp} pattern with the flag "g"
+ * @param {(before: string, match: RegExpExecArray, text: string) => boolean} isWanted before: "" at the start of the text
+ */
+export function* matchAfter(text, pattern, isWanted) {
+  const reader = new RegExp(pattern);
+  for (let match = reader.exec(text); match; match = reader.exec(text)) {
+    if (isWanted(text[match.index - 1] ?? "", match, text)) yield match;
+    else reader.lastIndex = match.index + 1;
+  }
+}
+
+/** Not the rest of another name, and no field or method. */
+export const isNameStart = (before) => !/[\w.:]/.test(before);
+
 const isComment = (text) => /^(?:--|\/[/*])/.test(text);
 const isLong = (text) => /^\[=*\[/.test(text);
 
@@ -176,7 +192,7 @@ export function findValueType(text, { getType, getReturn }) {
   return type;
 }
 
-const FIELD = new RegExp(`(${PATH})\\s*=\\s*$`), KEY = new RegExp(`${NAME}(?=\\s*=(?!=))`, "y");
+const FIELD = new RegExp(`(${PATH})\\s*=\\s*$`), KEY = new RegExp(`(\\s*)${NAME}(?=\\s*=(?!=))`, "y");
 const MAX_HEAD = 300; // letters before a bracket or a function that are looked at
 
 /**
@@ -185,15 +201,16 @@ const MAX_HEAD = 300; // letters before a bracket or a function that are looked 
  */
 function findFields(text) {
   const open = [], fields = new Map();
-  for (const { 0: sign, index } of text.matchAll(/[()[\]{}]|(?<=[{,;]\s*)[A-Za-z_]/g)) {
+  for (const { 0: sign, index } of text.matchAll(/[()[\]{},;]/g)) {
     if (sign === "{") {
       const table = open.at(-1), [, name] = FIELD.exec(text.slice(Math.max(0, index - MAX_HEAD), index)) ?? [];
       open.push({ sign, path: !name ? null : table?.sign !== "{" ? name.replace(/\s+/g, "") : table.path && `${table.path}.${name}` });
     } else if (sign === "(" || sign === "[") open.push({ sign });
     else if (")]}".includes(sign)) open.pop();
-    else if (open.at(-1)?.sign === "{") {
-      KEY.lastIndex = index;
-      if (KEY.test(text)) fields.set(index, open.at(-1).path);
+    if ("{,;".includes(sign) && open.at(-1)?.sign === "{") {
+      KEY.lastIndex = index + 1;
+      const key = KEY.exec(text);
+      if (key) fields.set(index + 1 + key[1].length, open.at(-1).path);
     }
   }
   return fields;
@@ -201,12 +218,12 @@ function findFields(text) {
 
 /** @typedef {{ name: string, self: string, isMethod: boolean, params: string, isLocal: boolean, at: number }} UserFunction self: "lib" of "function lib.foo()" */
 
-const FUNCTION = new RegExp(`\\bfunction\\s+(${PATH})\\s*\\(([^()]*)\\)|(?<![\\w.:])(${PATH})\\s*=\\s*function\\s*\\(([^()]*)\\)`, "g");
+const FUNCTION = new RegExp(`\\bfunction\\s+(${PATH})\\s*\\(([^()]*)\\)|(${PATH})\\s*=\\s*function\\s*\\(([^()]*)\\)`, "g");
 
 /** The functions with names that a code has. @param {string} text see maskTexts() @returns {UserFunction[]} */
 export function findUserFunctions(text) {
   const fields = findFields(text);
-  return Array.from(text.matchAll(FUNCTION), ({ 1: name, 2: params, 3: variable, 4: others, index: at }) => {
+  return Array.from(matchAfter(text, FUNCTION, (before, { 3: variable }) => !variable || isNameStart(before)), ({ 1: name, 2: params, 3: variable, 4: others, index: at }) => {
     const path = (name ?? variable).replace(/\s+/g, ""), [, self = "", sign = "", own] = /^(?:(.*)([.:]))?(\w+)$/.exec(path);
     return {
       name: own, self: fields.has(at) ? fields.get(at) : self.replaceAll(":", "."), isMethod: sign === ":", params: (params ?? others).trim().replace(/\s+/g, " "),
@@ -222,7 +239,9 @@ export const findSelf = (functions, at) => functions.findLast((item) => item.isM
 export const replaceSelf = (path, self) => (self ? path.replace(/^self\b/, self) : path);
 
 const DECLARED = new RegExp(`\\blocal\\s+(?!function\\b)(${NAME}(?:\\s*,\\s*${NAME})*)(?:\\s*=(?!=)\\s*(?=([^\\n]*)))?`, "g");
-const ASSIGNED = new RegExp(`(?<![\\w.:])(?<!\\blocal\\s+)(${NAME}(?:\\s*\\.\\s*${NAME})*)\\s*=(?!=)[ \\t]*(?=([^\\n]*))`, "g");
+const ASSIGNED = new RegExp(`(${NAME}(?:\\s*\\.\\s*${NAME})*)\\s*=(?!=)[ \\t]*(?=([^\\n]*))`, "g");
+/** A variable that is not declared there. */
+const isAssigned = (before, { index }, text) => isNameStart(before) && !(/\s/.test(before) && /\blocal\s+$/.test(text.slice(Math.max(0, index - MAX_HEAD), index)));
 const LOOP = new RegExp(`\\bfor\\s+(${NAME}(?:\\s*,\\s*${NAME})*)\\s+(in\\b\\s*([^\\n]*)|=)`, "g");
 const PARAMS = new RegExp(`\\bfunction\\b\\s*(?:${PATH})?\\s*\\(([^()]*)\\)`, "g");
 const readNames = (text) => text.match(/[A-Za-z_]\w*/g) ?? [];
@@ -304,7 +323,7 @@ export function findVariables(code, reference, userFunctions = []) {
     const list = splitValues(values);
     names.forEach((name, i) => add(name, findValueType(list[i] ?? "", known)));
   };
-  const found = readers.flatMap(([pattern, read]) => Array.from(text.matchAll(pattern), (match) => ({ match, read })));
+  const found = readers.flatMap(([pattern, read]) => Array.from(pattern === ASSIGNED ? matchAfter(text, pattern, isAssigned) : text.matchAll(pattern), (match) => ({ match, read })));
   found.sort((a, b) => a.match.index - b.match.index);
   for (const { match, read } of found) read(match);
   return { variables, known };

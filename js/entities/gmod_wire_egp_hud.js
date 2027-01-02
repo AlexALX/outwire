@@ -23,6 +23,7 @@ export class WireEgpHudEntity extends EgpEntity {
   static className = "gmod_wire_egp_hud";
   static title = "EGP HUD";
   static printName = "Wire EGP HUD";
+  static isHud = true;
   static category = "Wiremod";
 
   #canvas = null;
@@ -44,6 +45,10 @@ export class WireEgpHudEntity extends EgpEntity {
   /** Whether the player has it. */
   get isOn() {
     return this.luaScreen ? this.luaScreen.isOnHud : this.Users.has(this._world?.localPlayer);
+  }
+
+  get hasBarePicture() {
+    return this.isOn;
   }
 
   onLuaScreen(screen) {
@@ -90,7 +95,7 @@ export class WireEgpHudEntity extends EgpEntity {
     if (!this.isOn) {
       return {
         tag: "div",
-        className: "wire-puzzle-badge egp-hud-switch",
+        className: "wire-puzzle-badge hud-switch",
         previewKey: "egp hud off",
         children: [{ tag: "span", className: "wire-puzzle-status", text: "Click to put it on your HUD" }],
         events: createPressEvents((e, { entity, world, view }) => {

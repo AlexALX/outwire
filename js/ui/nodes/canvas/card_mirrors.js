@@ -2,8 +2,8 @@
 // Where a card or its picture is shown once more: in windows and in the scene. The canvas keeps its card, whose ports are the ends of
 // wires, so a mirror is a second card with the same values.
 
-/** What a mirror shows of a card in the minimal view: that one has only a title. */
-const getMirrorView = (cardView) => (cardView === "minimal" ? "compact" : cardView);
+/** What a mirror shows of a card in the minimal view: that one has only a title, unless it is only a picture. */
+const getMirrorView = (entity, cardView) => (cardView === "minimal" && !entity.hasBarePicture ? "compact" : cardView);
 
 /** @typedef {{ el: HTMLElement, isMirror: boolean }} PictureSlot */
 
@@ -76,7 +76,7 @@ export class CardMirrors {
   refresh(entity, cardView, getState) {
     const mirrors = this.#mirrors.get(entity.id);
     if (!mirrors) return;
-    const view = getMirrorView(cardView), state = getState(view);
+    const view = getMirrorView(entity, cardView), state = getState(view);
     for (const mirror of mirrors) {
       this.#arrangeParts(entity, mirror);
       mirror.readouts.show({ ...state, view });

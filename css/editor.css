@@ -88,6 +88,15 @@ body {
   animation: show-load-note 0s 3s forwards;
 }
 
+/* The browser is known to be too old, see js/platform/old_browsers.js */
+.load-note.is-shown {
+  visibility: visible;
+}
+
+.load-note p {
+  margin: 4px 0 0;
+}
+
 .load-note strong {
   display: block;
   color: var(--status-warn);
@@ -154,7 +163,7 @@ button.primary:hover {
   font-size: var(--text-base);
 }
 
-.player-input-bar:popover-open {
+.player-input-bar.is-open {
   display: flex;
   align-items: center;
   gap: 14px;

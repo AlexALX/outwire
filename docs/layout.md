@@ -24,7 +24,7 @@ e2_js/
 │   │                     # tabs and status line of all pages, and .workspace, the frame of the editor page and of the tests),
 │   │                     # editor_page.css (the rest of the editor page), nodes_page.css (the same around the canvas), nodes.css
 │   │                     # (canvas, cards and inspector), windows.css (windows of the nodes page), tests.css (list and source
-│   │                     # of the tests)
+│   │                     # of the tests), old_browsers.css (what the oldest supported browsers need instead of newer CSS, the last one of each page)
 │   └── expression2/      # For E2 code, also for other projects, where the files have the same names: e2_editor.css (colors and the
 │                         # editor) and its options e2_editor_completion.css and e2_editor_helper.css, starfall/starfall_editor.css (theme and colors of Starfall)
 ├── js/                   # Folders are layers, from the bottom to the top; see Target Architecture
@@ -120,7 +120,7 @@ e2_js/
 │   ├── ui/               # Pages, editors and windows
 │   │   ├── editor_page.js, nodes_page.js, tests_page.js   # One for each page, they put all together
 │   │   ├── common/           # For more than one page: dialog.js (parts of all windows), ask_modal.js (windows with
-│   │   │                     # one question), about_modal.js (what the page and the project are, with the links), welcome_modal.js (greets visitors), news_modal.js ("What's New"), local_note.js (says in windows that files are not uploaded), markup_view.js (texts with formatting, asks before their links are opened), icons.js, hints.js (hints instead of `title`), e2_mode.js (switch between our E2 and the original one), chat_panel.js, convar_console.js,
+│   │   │                     # one question), about_modal.js (what the page and the project are, with the links), welcome_modal.js (greets visitors), news_modal.js ("What's New"), local_note.js (says in windows that files are not uploaded), markup_view.js (texts with formatting, asks before their links are opened), icons.js, hints.js (hints instead of `title`), top_layer.js (what is above everything), load_note.js (removes the note that the scripts have not loaded), e2_mode.js (switch between our E2 and the original one), chat_panel.js, convar_console.js,
 │   │   │                     # volume, bar and button of "Player Input", screen_keyboard.js (its keys for a touch screen),
 │   │   │                     # keyboard_shortcuts.js, packed_files.js (codes of a folder of the site, which a built site has in one file),
 │   │   │                     # console_log.js (lines of the console, at most
@@ -205,7 +205,7 @@ e2_js/
 │   │       ├── canvas/       # card_view.js (views of a card: full, used ports, minimal), arrange_cards.js (places for all cards of a dupe), card_readouts.js
 │   │       │                 # (what a card shows, it only changes what is different), port_value.js (values as
 │   │       │                 # texts), port_popups.js (values of ports that were clicked), canvas_drag.js (moves the canvas),
-│   │       │                 # canvas_zoom.js (zooms it, also with two fingers), card_drag.js (moves cards with what goes along, and ropes hold them
+│   │       │                 # canvas_zoom.js (zooms it, also with two fingers), screen_matrix.js (where an SVG of it is on the screen), card_drag.js (moves cards with what goes along, and ropes hold them
 │   │       │                 # back), key_move.js (the same with the arrow keys), selection_frame.js (selects several cards), off_screen_cards.js (hides cards that nobody can see),
 │   │       │                 # whole_pixels.js (moves the canvas by whole pixels of the screen), beam_knob.js (beams of
 │   │       │                 # Data Transferers and the lasers that turn them), beam_shapes.js (pictures of a
@@ -247,6 +247,7 @@ e2_js/
 │   │   ├── database.js                   # IndexedDB, shared by all opened pages
 │   │   ├── code_store.js, cd_store.js, blueprint_store.js, dupe_store.js   # Saved E2 files, drives and discs, circuits and parts, the last AdvDupe2 file, each in a
 │   │   │                                 # database of its own
+│   │   ├── old_browsers.js               # A usual script of each page: newer functions for the oldest supported browsers, and the note for those before them
 │   │   └── keyboard.js                   # Keys of the player ("Player Input", Wire Keyboard)
 │   └── vendor/           # Third-party libraries (do not modify unless required)
 ├── external/             # Content of other repositories as it is, from npm run fetch (git-ignored)

@@ -5,6 +5,7 @@ import { makeBlueprintLink, readBlueprintLink } from "./common/blueprint_link.js
 import { BusyWindow, waitForPaint } from "./common/busy_window.js";
 import { attachConVarConsole } from "./common/convar_console.js";
 import { attachHints } from "./common/hints.js";
+import { removeLoadNote } from "./common/load_note.js";
 import { getQuotas } from "../expression2/chip/quotas.js";
 import { attachMasterVolumeControl } from "./common/master_volume_control.js";
 import { attachPlayerInputBar, attachPlayerInputButton } from "./common/player_input_bar.js";
@@ -89,8 +90,7 @@ import { SPECIAL_OUTPUTS } from "../wire/wirelib.js";
 // For tests: nodes.html?nowasm is a browser without WebAssembly
 if (new URLSearchParams(location.search).has("nowasm")) globalThis.WebAssembly = undefined;
 
-document.getElementById("load-note").remove();
-document.querySelector(".page").classList.remove("is-loading"); // the browser draws it after this script
+removeLoadNote();
 attachHints();
 attachAbout("nodes");
 const greeting = greetVisitor();

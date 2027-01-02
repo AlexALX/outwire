@@ -491,10 +491,10 @@ body[data-code-text="l"] .source-body pre { font-size: 17px; }
 /* The line that the test is about */
 .source-mark {
   position: absolute;
-  top: calc(12px + var(--line) * 1lh);
+  top: calc(12px + var(--line) * 1.5em);
   left: 0;
   width: 100%;
-  height: 1lh;
+  height: 1.5em; /* a line, browsers before 2023 do not know "lh" */
   background: var(--accent-soft);
   box-shadow: inset 3px 0 0 var(--accent);
   font: 14px/1.5 var(--e2-font);

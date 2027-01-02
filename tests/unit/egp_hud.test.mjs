@@ -21,7 +21,7 @@ test("whoever uses it gets it, and chips hear of that", async () => {
   const { world, hud, chip, chat, step } = await createHudCircuit(`@inputs Egp:wirelink
 @outputs Connected Users
     event egpHudConnect(Screen:wirelink, Player:entity, On:number) { Connected = On, Users = Egp:egpConnectedUsers():count() }`);
-  const read = () => [hud.isOn, chip.outputs.get("Connected").value, chip.outputs.get("Users").value];
+  const read = () => [hud.isOn && hud.hasBarePicture, chip.outputs.get("Connected").value, chip.outputs.get("Users").value];
   hud.use(world);
   step(2);
   assert.deepEqual(read(), [true, 1, 1]);

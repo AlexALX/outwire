@@ -6,6 +6,7 @@ import { copyText } from "./common/dialog.js";
 import { attachHints } from "./common/hints.js";
 import { fillIcons } from "./common/icons.js";
 import { getPlainKey } from "./common/keyboard_shortcuts.js";
+import { removeLoadNote } from "./common/load_note.js";
 import { isBuiltSite } from "./common/packed_files.js";
 import { NARROW } from "./common/side_pane.js";
 import { attachToolbarOverflow } from "./common/toolbar_overflow.js";
@@ -18,8 +19,7 @@ import { TEST_SETS, TestRunner } from "./tests/test_runner.js";
 import { formatReport } from "./tests/test_texts.js";
 import { ViewSettings } from "./tests/view_settings.js";
 
-document.getElementById("load-note").remove();
-document.querySelector(".page").classList.remove("is-loading"); // the browser draws it after this script
+removeLoadNote();
 
 const SHOWN = ["library", "below", "status"]; // switches that page.css knows as data-...
 const SWITCHES = [

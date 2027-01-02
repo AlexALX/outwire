@@ -44,7 +44,7 @@ export class StarfallView {
     let hud = null; // all HUDs show the same
     for (const { entity, canvas } of due) {
       const ratio = canvas.width / canvas.height;
-      if (!entity.isHud) starfall.drawScreen(entity, canvas);
+      if (!entity.constructor.isHud) starfall.drawScreen(entity, canvas);
       else if (!hud) {
         starfall.drawHud(canvas);
         hud = canvas;

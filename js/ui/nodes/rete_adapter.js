@@ -17,6 +17,7 @@ import { getCurve } from "./cables/cable_rope.js";
 import { drawCableEnd, getCableEndWidth } from "./cables/cable_shapes.js";
 import { CanvasDrag } from "./canvas/canvas_drag.js";
 import { CanvasZoom } from "./canvas/canvas_zoom.js";
+import { getScreenMatrix } from "./canvas/screen_matrix.js";
 import { CardDrag, getRopeReach } from "./canvas/card_drag.js";
 import { CardMirrors } from "./canvas/card_mirrors.js";
 import { CardReadouts, toPortTypeId } from "./canvas/card_readouts.js";
@@ -1040,7 +1041,7 @@ export class ReteWorldView {
   _createAreaMapper() {
     let matrix = null;
     try {
-      matrix = this._wiresLayer?.getScreenCTM?.()?.inverse();
+      if (this._wiresLayer?.getScreenCTM) matrix = getScreenMatrix(this._wiresLayer);
     } catch {} // the canvas is not on the screen
     if (matrix) {
       const { a, b, c, d, e, f } = matrix;
@@ -1939,10 +1940,11 @@ export class ReteWorldView {
 
   /** Makes a card of an empty element. */
   _createReadouts(entity, el, isInScene = false) {
-    const { title, customPorts, isContraption, isScreen } = entity.constructor;
+    const { title, customPorts, isContraption, isScreen, isHud } = entity.constructor;
     const { icon, color } = getComponentKind(entity.className);
     el.className = `entity-card entity-card--${entity.className}`;
     el.classList.toggle("entity-card--screen", Boolean(isScreen));
+    el.classList.toggle("entity-card--hud", Boolean(isHud));
     el.dataset.kind = color;
     const readouts = new CardReadouts(el, {
       className: entity.className, label: title, customPorts, hasParts: isContraption, format: formatPortValue
@@ -2497,7 +2499,8 @@ export class ReteWorldView {
         "is-at-edge": Boolean(fixedIds?.has(id)),
         "entity-card--minimal": isMinimal && !isCableEnd,
         "entity-card--cable": isCableEnd,
-        "entity-card--bare": isMinimal && Boolean(entity.constructor.isScreen)
+        "entity-card--bare": isMinimal && entity.hasBarePicture,
+        "shows-hud": entity.constructor.isHud && entity.hasBarePicture
       },
       isHidden: isHidden(ports),
       ...ports,
@@ -2506,7 +2509,9 @@ export class ReteWorldView {
     });
     this._mirrors.refresh(entity, cardView, (view) => {
       const shown = getPorts(view);
-      return { ...texts, classes: { "is-error": Boolean(entity.lastError) }, isHidden: isHidden(shown), ...shown };
+      const isBare = view === "minimal"; // see getMirrorView() in card_mirrors.js
+      const classes = { "is-error": Boolean(entity.lastError), "entity-card--minimal": isBare, "entity-card--bare": isBare };
+      return { ...texts, classes, isHidden: isHidden(shown), ...shown };
     });
     this._beamKnobs.get(id)?.place(node);
     this._refreshPreview(entity, readouts);

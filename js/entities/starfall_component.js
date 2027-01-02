@@ -86,13 +86,22 @@ export class StarfallComponentEntity extends LuaEntity {
     };
   }
 
+  /** What a click on the card of a linked one without a picture does, null: nothing. @type {{ text: string, events: object }|null} */
+  get linkedPress() {
+    return null;
+  }
+
   #renderLink() {
-    const { link } = this, name = link ? this._world.getDisplayName(link) : "";
+    const { link } = this, name = link ? this._world.getDisplayName(link) : "", press = link ? this.linkedPress : null;
     return {
-      previewKey: `${this.className}:${name}`,
+      previewKey: `${this.className}:${name}:${Boolean(press)}`,
       tag: "div",
-      className: `wire-puzzle-badge${name ? " is-linked" : ""}`,
-      children: [{ tag: "span", className: "wire-puzzle-status", text: name ? `Linked to ${name}` : "Not linked to a chip" }]
+      className: `wire-puzzle-badge${name ? " is-linked" : ""}${press ? " hud-switch" : ""}`,
+      children: [
+        { tag: "span", className: "wire-puzzle-status", text: name ? `Linked to ${name}` : "Not linked to a chip" },
+        ...(press ? [{ tag: "span", className: "wire-puzzle-meta", text: press.text }] : [])
+      ],
+      ...(press ? { events: press.events } : {})
     };
   }
 
@@ -168,15 +177,23 @@ export class StarfallHudEntity extends StarfallComponentEntity {
   static title = "Starfall HUD";
   static printName = "Starfall HUD";
   static usualModel = "models/bull/dynamicbuttonsf.mdl";
+  static isHud = true; // what it shows is the same for all HUDs
   #isOn = false; // the player has used it
-
-  /** What it shows is the same for all HUDs. */
-  get isHud() {
-    return true;
-  }
 
   get hasPicture() {
     return this.#isOn;
+  }
+
+  get hasBarePicture() {
+    return this.#isOn;
+  }
+
+  /** As a click on the card of an EGP HUD. Without Starfall nothing would come of it. */
+  get linkedPress() {
+    return this.starfall && {
+      text: "Click to put it on your HUD",
+      events: createPressEvents((_e, { world, view }) => this.performAction("use", null, { world, view }))
+    };
   }
 
   /** Looks whether its chip draws on the HUD of the player. @returns {boolean} that has changed */

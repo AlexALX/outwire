@@ -582,7 +582,7 @@
 
 /* The picture of a screen is 512x512 in every view, so without zoom its pixels are those of the page. Around it are its
    border, the padding of the body and the border of the card */
-.entity-card--screen {
+:is(.entity-card--screen, .entity-card--hud) {
   --screen-size: 512px;
   width: calc(var(--screen-size) + 2px + 20px + 2px);
   max-width: none;
@@ -597,6 +597,13 @@
   border: 1px solid var(--border);
   border-radius: 4px;
   background: #000;
+}
+
+/* As wide as a screen, also while it has no picture: what is docked there would lose its place */
+.entity-card--hud > .entity-card-body canvas {
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 4px;
 }
 
 /* DISC_CARD in js/ui/nodes/cd/cd_windows.js has the same size */
@@ -707,18 +714,18 @@
 .entity-card:not(.entity-card--part, .entity-card--minimal) > .entity-card-header > .entity-header-right:has(.card-window-btn) {
   flex-grow: 1;
   min-width: 72px;
+}
 
-  & > .entity-what {
-    flex-grow: 1;
-    min-width: 22px;
-    height: 17px;
-  }
+.entity-card:not(.entity-card--part, .entity-card--minimal) > .entity-card-header > .entity-header-right:has(.card-window-btn) > .entity-what {
+  flex-grow: 1;
+  min-width: 22px;
+  height: 17px;
+}
 
-  & .entity-class {
-    max-width: calc(100% - 28px);
-    margin-right: 28px;
-    margin-left: -28px; /* and so it needs no more than without the button */
-  }
+.entity-card:not(.entity-card--part, .entity-card--minimal) > .entity-card-header > .entity-header-right:has(.card-window-btn) .entity-class {
+  max-width: calc(100% - 28px);
+  margin-right: 28px;
+  margin-left: -28px; /* and so it needs no more than without the button */
 }
 
 :is(.entity-card--part, .entity-card--minimal) > .entity-card-header .entity-what {
@@ -735,19 +742,19 @@
 .entity-card--minimal:not(.entity-card--cd_drive, .entity-card--gmod_wire_cd_disk) > .entity-card-header .entity-what:has(.card-window-btn) {
   z-index: 1;
   margin-left: -28px;
+}
 
-  & > .card-window-btn {
-    background: #4a4a4a;
-  }
+.entity-card--minimal:not(.entity-card--cd_drive, .entity-card--gmod_wire_cd_disk) > .entity-card-header .entity-what:has(.card-window-btn) > .card-window-btn {
+  background: #4a4a4a;
+}
 
-  & > .card-window-btn[aria-pressed="true"] {
-    background: var(--accent);
-  }
+.entity-card--minimal:not(.entity-card--cd_drive, .entity-card--gmod_wire_cd_disk) > .entity-card-header .entity-what:has(.card-window-btn) > .card-window-btn[aria-pressed="true"] {
+  background: var(--accent);
+}
 
-  .entity-card--minimal:not(:hover, .is-selected) & > .card-window-btn:not([aria-pressed="true"], :focus-visible) {
-    opacity: 0;
-    pointer-events: none;
-  }
+.entity-card--minimal:not(:hover, .is-selected, .entity-card--cd_drive, .entity-card--gmod_wire_cd_disk) > .entity-card-header .entity-what:has(.card-window-btn) > .card-window-btn:not([aria-pressed="true"], :focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .card-window-btn {
@@ -1346,7 +1353,7 @@
   height: auto;
 }
 
-/* Of a HUD, whose card is as small as others */
+/* Of a HUD: as high as the screen of the player is for its width */
 :is(.starfall-screen, .egp-hud) {
   display: block;
   width: 100%;
@@ -1556,11 +1563,11 @@
   width: 300px;
 }
 
-.entity-card.has-link-connector.connector-right:not(.entity-card--screen) {
+.entity-card.has-link-connector.connector-right:not(.entity-card--screen, .entity-card--hud) {
   width: 300px;
 }
 
-.entity-card.has-link-connector.connector-right.entity-card--minimal:not(.entity-card--screen) {
+.entity-card.has-link-connector.connector-right.entity-card--minimal:not(.entity-card--screen, .entity-card--hud) {
   width: 220px;
 }
 
@@ -1814,11 +1821,11 @@
   line-height: 13px;
 }
 
-.egp-hud-switch {
+.hud-switch {
   cursor: pointer;
 }
 
-.egp-hud-switch:hover {
+.hud-switch:hover {
   border-color: var(--accent);
 }
 
@@ -2263,8 +2270,12 @@
 }
 
 /* A screen in the minimal view: only the picture, so several of them can stand side by side */
-.entity-card--bare {
+.entity-card--bare,
+.entity-card--hud.entity-card--minimal {
   width: calc(var(--screen-size) + 2px);
+}
+
+.entity-card--bare {
   border-radius: 0;
 }
 
@@ -2289,6 +2300,12 @@
 
 .entity-card--bare:hover {
   z-index: 4;
+}
+
+/* In a window and in the scene nothing else is there, also no dots of wires */
+.is-mirror.entity-card--bare > .entity-card-header,
+.is-mirror.entity-card--bare > .entity-card-body > .card-ports-slot {
+  display: none;
 }
 
 /* CD drive */

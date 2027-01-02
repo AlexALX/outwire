@@ -110,6 +110,8 @@ Pages, see [docs/ui.md](docs/ui.md), [docs/canvas.md](docs/canvas.md) and [docs/
 
 Everything else, see [docs/build_and_tests.md](docs/build_and_tests.md):
 
+- **The oldest browsers** are Safari 15.4 (the target is an iPhone 7 with iOS 15.8), Chrome 109 and Firefox 115, see "Browsers" in the same file. What is
+  newer needs a replacement in `js/platform/old_browsers.js` or `css/old_browsers.css`. Never use a lookbehind in regular expressions or nested CSS.
 - **Code has to work on a static host too:** no features of Vite in `js/`, paths relative to the page (`./samples/...`, not
   `import.meta.url`), nothing may need `serve.js`, and the case of file names matters.
 - **`external/`, `samples/discs/`, `samples/expression2/alx_pc/` and `samples/starfall/alx_pc/`** are git-ignored copies of other repositories: changes have to be made

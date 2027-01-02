@@ -5,6 +5,7 @@
 // and the bar only says why it is not there.
 
 import { isTouchScreen } from "./keyboard_shortcuts.js";
+import { createTopLayer } from "./top_layer.js";
 
 /**
  * Toolbar toggle: "Player input" on/off. Its color and its hint show whether the game has the keys.
@@ -83,7 +84,6 @@ export function watchCapture(controller, update, doc = document) {
 export function attachPlayerInputBar({ controller, doc = document, getDeviceName }) {
   const bar = doc.createElement("div");
   bar.className = "player-input-bar";
-  bar.popover = "manual"; // popovers are drawn above modal dialogs
   bar.setAttribute("role", "status");
   bar.innerHTML = `
     <div><strong></strong><span></span></div>
@@ -91,6 +91,7 @@ export function attachPlayerInputBar({ controller, doc = document, getDeviceName
     <button type="button">Stop</button>
   `;
   doc.body.appendChild(bar);
+  const layer = createTopLayer(bar);
   const [infoEl, leaveEl, button] = bar.children;
   const [titleEl, textEl] = infoEl.children;
   const keyEl = leaveEl.querySelector("kbd");
@@ -101,8 +102,8 @@ export function attachPlayerInputBar({ controller, doc = document, getDeviceName
   const render = () => {
     const capture = describeCapture(controller, getDeviceName);
     const state = capture?.paused || !isTouchScreen() ? capture : null;
-    if (bar.matches(":popover-open") !== Boolean(state)) bar.togglePopover();
-    if (!state) return;
+    if (!state) return layer.hide();
+    layer.show();
     bar.classList.toggle("is-paused", state.paused);
     setText(titleEl, state.title);
     setText(textEl, state.text);
@@ -121,7 +122,7 @@ export function attachPlayerInputBar({ controller, doc = document, getDeviceName
   // Whatever was shown last is on top, so the bar has to be shown again after a dialog
   doc.addEventListener("toggle", (e) => {
     if (e.target.tagName !== "DIALOG") return;
-    if (bar.matches(":popover-open")) bar.hidePopover();
+    layer.hide();
   }, true);
   return watchCapture(controller, render, doc);
 }

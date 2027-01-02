@@ -209,7 +209,8 @@ How the canvas and its cards work. Plugs, cables and boards are in [boards_and_c
   capture; no window covers the keyboard of a touch screen. `view.showPictureIn()` lets the entity paint there instead of on its card,
   which says so meanwhile (`is-in-window`). `view.mirrorCard()` makes a second card with the same values (`CardMirrors`): the one on the
   canvas stays, its ports are the ends of wires. A long one is cut at 1.6 of its width and scrolled, but its picture is always whole
-  (`getCardShape()`). An entity that paints by itself (`mount` of its preview) knows only one place, so that is
+  (`getCardShape()`). A mirror has the view of its card, but "Used" instead of "Minimal", which would be only a title. A HUD that the player has
+  (`hasBarePicture`) is only its picture in "Minimal", there too. An entity that paints by itself (`mount` of its preview) knows only one place, so that is
   the newest one, and the one before gets it back. A button that is pressed twice opens nothing, only the title of its card does. As in
   the game each click on an EGP is one of its own, there are no double clicks for scripts. So that two fast ones on a button do not open
   anything, the picture of an EGP keeps them if a chip reads its cursor or its output User has a wire (`isClickable()`): then only the

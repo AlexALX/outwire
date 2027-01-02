@@ -18,6 +18,10 @@ const LICENSES = ["LICENSE", "licenses"];
 const VERSION = ["ver.txt", "CHANGELOG.md"];
 // The picture that messengers show for a link to the site: they need its whole address, so it has to keep its name
 const PREVIEW = "preview.png";
+// Vite leaves these as they are: the script also has to run in browsers that do not understand the others, and the styles have to stay the last ones
+const OLD_BROWSERS = ["js/platform/old_browsers.js", "css/old_browsers.css"];
+// The oldest browsers that the site is for, see "Browsers" in docs/build_and_tests.md
+const TARGET = ["safari15.4", "ios15.4", "chrome109", "edge109", "firefox115"];
 // All codes of such a folder are in one file too: a chip of ALX PC needs a hundred of them, one after another, Starfall sixty
 const PACKED = PACKED_FOLDERS.filter((folder) => existsSync(join(ROOT, folder)));
 // Examples that are only for the development
@@ -54,7 +58,7 @@ function copyContent() {
       // After the manifests, which would list them
       for (const folder of PACKED) await writeFile(join(dir, folder, "codes.json"), JSON.stringify(await packCodes(join(dir, folder))));
 
-      for (const item of [...LICENSES, ...VERSION, PREVIEW]) await cp(join(ROOT, item), join(dir, item), { recursive: true });
+      for (const item of [...LICENSES, ...VERSION, PREVIEW, ...OLD_BROWSERS]) await cp(join(ROOT, item), join(dir, item), { recursive: true });
 
       // Without this file GitHub Pages processes the site with Jekyll, which leaves files out
       await writeFile(join(dir, ".nojekyll"), "");
@@ -70,6 +74,7 @@ export default defineConfig({
   plugins: [copyContent()],
   worker: { format: "es" },
   build: {
+    target: TARGET,
     rolldownOptions: {
       input: ["index.html", "editor.html", "nodes.html", "tests.html"],
       output: { keepNames: true } // the editor page shows names of classes

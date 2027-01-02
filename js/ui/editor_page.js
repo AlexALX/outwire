@@ -9,6 +9,7 @@ import { attachAbout } from "./common/about_modal.js";
 import { ConsoleLog } from "./common/console_log.js";
 import { attachConVarConsole } from "./common/convar_console.js";
 import { attachHints } from "./common/hints.js";
+import { removeLoadNote } from "./common/load_note.js";
 import { CHIP_MODE, E2Mode } from "./common/e2_mode.js";
 import { escapeHtml } from "./common/escape_html.js";
 import { CodeFiles, getFileTitle, getShortName, isSameFile, sanitizeChipName, suggestPath } from "./editor/files/code_files.js";
@@ -52,8 +53,7 @@ import { createSwitchedRunner } from "./editor/page/switched_runner.js";
 // For tests: editor.html?nowasm is a browser without WebAssembly
 if (new URLSearchParams(location.search).has("nowasm")) globalThis.WebAssembly = undefined;
 
-document.getElementById("load-note").remove();
-document.querySelector(".page").classList.remove("is-loading"); // the browser draws it after this script
+removeLoadNote();
 const isStarfall = readEditorPage(location.search) === "starfall";
 if (isStarfall) showStarfallPage();
 attachHints();

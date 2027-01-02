@@ -2,6 +2,8 @@
 // Hints of the page, instead of those that the browser makes of `title`: the text is in data-hint of an element, and data-hint-key
 // is the key that does the same. One element shows them all, above everything, also above an open window.
 
+import { createTopLayer } from "./top_layer.js";
+
 const DELAY_MS = 450; // the cursor has to rest first
 const NEXT_MS = 300; // the hint of a neighbor comes at once if the last one has gone only so long ago
 const GAP = 8; // pixels to what the hint is about
@@ -33,10 +35,10 @@ export function attachHints() {
   const el = document.createElement("div");
   el.className = "hint";
   el.role = "tooltip";
-  el.popover = "manual"; // popovers are drawn above modal dialogs
   const textEl = document.createElement("span"), keyEl = document.createElement("kbd");
   el.append(textEl, keyEl);
   document.body.append(el);
+  const layer = createTopLayer(el);
 
   let target = null; // the element with a hint under the cursor
   let mouse = null;
@@ -45,8 +47,8 @@ export function attachHints() {
 
   const hide = () => {
     clearTimeout(timer);
-    if (!el.matches(":popover-open")) return;
-    el.hidePopover();
+    if (!layer.isOpen) return;
+    layer.hide();
     hiddenAt = performance.now();
   };
 
@@ -56,7 +58,7 @@ export function attachHints() {
     textEl.textContent = hint;
     keyEl.textContent = hintKey;
     keyEl.hidden = !hintKey;
-    el.showPopover();
+    layer.show();
     const { offsetWidth: width, offsetHeight: height } = el;
     const { left, top } = placeHint(mouse, target.getBoundingClientRect(), { width, height }, { width: innerWidth, height: innerHeight });
     el.style.left = `${left}px`;

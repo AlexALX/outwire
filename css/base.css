@@ -48,6 +48,11 @@
   box-sizing: border-box;
 }
 
+/* Older versions of Safari have 2px around them */
+:where(button, select, textarea) {
+  margin: 0;
+}
+
 /* See js/ui/common/icons.js */
 .icon {
   flex: none;

@@ -176,10 +176,10 @@ body[data-library="false"] .nodes-workspace > .library {
 .device-window .is-mirror:not(.entity-card--part) {
   border: 0;
   border-radius: 0;
+}
 
-  & > .entity-card-header {
-    display: none;
-  }
+.device-window .is-mirror:not(.entity-card--part) > .entity-card-header {
+  display: none;
 }
 
 /* They have the size of the window there, not that of a card */
@@ -251,39 +251,39 @@ body[data-library="false"] .nodes-workspace > .library {
   padding: 0 var(--header);
   border-radius: 0;
   outline: 0;
+}
 
-  & > header {
-    position: absolute;
-    top: 0;
-    right: 0;
-    flex-direction: column-reverse;
-    height: auto;
-    padding: 0;
-    background: none;
-    cursor: default;
-  }
+.device-window.is-big > header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  flex-direction: column-reverse;
+  height: auto;
+  padding: 0;
+  background: none;
+  cursor: default;
+}
 
-  & > header > :is(.icon, strong),
-  & > .device-window-edge {
-    display: none;
-  }
+.device-window.is-big > header > :is(.icon, strong),
+.device-window.is-big > .device-window-edge {
+  display: none;
+}
 
-  & > .device-window-area {
-    height: 100%;
-  }
+.device-window.is-big > .device-window-area {
+  height: 100%;
 }
 
 @media (orientation: portrait) {
   .device-window.is-big {
     padding: var(--header) 0 0;
+  }
 
-    & > header {
-      flex-direction: row;
-    }
+  .device-window.is-big > header {
+    flex-direction: row;
   }
 }
 
-body:has(.player-input-bar:popover-open) .device-window.is-big {
+body:has(.player-input-bar.is-open) .device-window.is-big {
   padding-bottom: 84px;
 }
 
@@ -337,24 +337,22 @@ body[data-map="true"] .canvas-zoom.scene-zoom {
   display: none;
 }
 
-body[data-scene="true"] {
-  & :is(.rete-canvas, .library, .canvas-tools, .canvas-selection, .inspector, .inspector-bar, .pane-grip) {
-    visibility: hidden;
-  }
+body[data-scene="true"] :is(.rete-canvas, .library, .canvas-tools, .canvas-selection, .inspector, .inspector-bar, .pane-grip) {
+  visibility: hidden;
+}
 
-  & :is(.device-windows, .status-line-tip) {
-    display: none;
-  }
+body[data-scene="true"] :is(.device-windows, .status-line-tip) {
+  display: none;
+}
 
-  &:is([data-chat="docked"], [data-chat="folded"]) .nodes-chat-drawer {
-    grid-column: 1 / -1;
-    margin-left: 0;
-  }
+body[data-scene="true"]:is([data-chat="docked"], [data-chat="folded"]) .nodes-chat-drawer {
+  grid-column: 1 / -1;
+  margin-left: 0;
+}
 
-  /* The bar that says that the keys are captured covers nothing */
-  &:has(.player-input-bar:popover-open) .scene {
-    padding-bottom: 84px;
-  }
+/* The bar that says that the keys are captured covers nothing */
+body[data-scene="true"]:has(.player-input-bar.is-open) .scene {
+  padding-bottom: 84px;
 }
 
 .scene-room {
@@ -430,74 +428,72 @@ body[data-scene="true"] {
   cursor: move;
   touch-action: none;
   user-select: none;
+}
 
-  & > span {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    max-width: calc(100% - 44px);
-    height: 28px;
-    padding: 0 8px;
-    background: rgba(20, 20, 20, 0.85);
-    border-radius: 6px;
-    font-size: var(--text-small);
-  }
+.scene-cover > span {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 44px);
+  height: 28px;
+  padding: 0 8px;
+  background: rgba(20, 20, 20, 0.85);
+  border-radius: 6px;
+  font-size: var(--text-small);
+}
 
-  & .icon {
-    flex: none;
-    width: 16px;
-    height: 16px;
-  }
+.scene-cover .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
 
-  & > span > .icon {
-    color: var(--kind);
-  }
+.scene-cover > span > .icon {
+  color: var(--kind);
+}
 
-  & strong {
-    overflow: hidden;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.scene-cover strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  & > button {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    color: var(--soft);
-    background: rgba(20, 20, 20, 0.85);
-    border: 0;
-    border-radius: 6px;
-  }
+.scene-cover > button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--soft);
+  background: rgba(20, 20, 20, 0.85);
+  border: 0;
+  border-radius: 6px;
+}
 
-  & > button:hover {
-    color: #ffffff;
-    background: #a33a3a;
-  }
+.scene-cover > button:hover {
+  color: #ffffff;
+  background: #a33a3a;
+}
 
-  & > .device-window-edge:is([data-edge="e"], [data-edge="w"]) {
-    top: 0;
-  }
+.scene-cover > .device-window-edge:is([data-edge="e"], [data-edge="w"]) {
+  top: 0;
 }
 
 /* Fingers only select there, or move what is selected, see js/ui/nodes/canvas/selection_frame.js */
-.scene.is-selecting {
-  & .scene-item:not(.is-selected) {
-    outline-style: dashed;
-  }
+.scene.is-selecting .scene-item:not(.is-selected) {
+  outline-style: dashed;
+}
 
-  & .scene-cover > :is(button, .device-window-edge) {
-    display: none;
-  }
+.scene.is-selecting .scene-cover > :is(button, .device-window-edge) {
+  display: none;
 }
 
 .scene:not(.is-arranging) .scene-zoom [data-tool="select"] {
@@ -912,10 +908,10 @@ body[data-narrow="true"] :is(#inspectorGrip, #dockChatBtn, [data-switch="docked"
 /* While the keyboard on the screen is there, the canvas gets what is left of a small page */
 body[data-keyboard="true"][data-narrow="true"][data-chat="folded"] {
   --covered-bottom: 0px;
+}
 
-  & .nodes-chat-drawer {
-    display: none;
-  }
+body[data-keyboard="true"][data-narrow="true"][data-chat="folded"] .nodes-chat-drawer {
+  display: none;
 }
 
 @media (max-height: 520px) {
@@ -933,23 +929,23 @@ body[data-keyboard="true"][data-narrow="true"][data-chat="folded"] {
 
   body[data-narrow="true"][data-inspector="true"] {
     --covered-bottom: var(--sheet-height);
+  }
 
-    & .inspector,
-    & .inspector-bar {
-      grid-row: 3;
-      grid-column: 1;
-      width: auto;
-      border-top: 1px solid var(--border);
-      border-left: 0;
-    }
+  body[data-narrow="true"][data-inspector="true"] .inspector,
+  body[data-narrow="true"][data-inspector="true"] .inspector-bar {
+    grid-row: 3;
+    grid-column: 1;
+    width: auto;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
 
-    & .inspector {
-      height: calc(var(--sheet-height) - var(--inspector-bar-height));
-    }
+  body[data-narrow="true"][data-inspector="true"] .inspector {
+    height: calc(var(--sheet-height) - var(--inspector-bar-height));
+  }
 
-    & .nodes-chat-drawer {
-      display: none;
-    }
+  body[data-narrow="true"][data-inspector="true"] .nodes-chat-drawer {
+    display: none;
   }
 }
 
@@ -1093,36 +1089,34 @@ body[data-chat="folded"] #foldChatBtn .icon {
 }
 
 /* Far away: the names of nodes instead of ports that nobody can read. A name covers its whole card, so it can be dragged anywhere */
-body[data-names="true"] .is-far .entity-card:not(.entity-card--part, .entity-card--cable, .entity-card--screen, .entity-card--cd_drive, .entity-card--gmod_wire_indicator) {
-  & > .entity-card-body,
-  & > .entity-card-header > :not(.entity-title) {
-    visibility: hidden;
-  }
+body[data-names="true"] .is-far .entity-card:not(.entity-card--part, .entity-card--cable, .entity-card--screen, .shows-hud, .entity-card--cd_drive, .entity-card--gmod_wire_indicator) > .entity-card-body,
+body[data-names="true"] .is-far .entity-card:not(.entity-card--part, .entity-card--cable, .entity-card--screen, .shows-hud, .entity-card--cd_drive, .entity-card--gmod_wire_indicator) > .entity-card-header > :not(.entity-title) {
+  visibility: hidden;
+}
 
-  & > .entity-card-header {
-    border-color: transparent;
-  }
+body[data-names="true"] .is-far .entity-card:not(.entity-card--part, .entity-card--cable, .entity-card--screen, .shows-hud, .entity-card--cd_drive, .entity-card--gmod_wire_indicator) > .entity-card-header {
+  border-color: transparent;
+}
 
-  /* The header keeps its height without the name in it */
-  & > .entity-card-header::after {
-    content: "";
-    height: 16px;
-  }
+/* The header keeps its height without the name in it */
+body[data-names="true"] .is-far .entity-card:not(.entity-card--part, .entity-card--cable, .entity-card--screen, .shows-hud, .entity-card--cd_drive, .entity-card--gmod_wire_indicator) > .entity-card-header::after {
+  content: "";
+  height: 16px;
+}
 
-  & > .entity-card-header > .entity-title {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px;
-    color: #efefef;
-    background: color-mix(in srgb, var(--kind) 26%, #222222);
-    border-radius: 7px;
-    font-size: min(var(--far-name-size, 22px), 34px);
-    line-height: 1.12;
-    overflow-wrap: anywhere;
-    text-align: center;
-    white-space: normal;
-  }
+body[data-names="true"] .is-far .entity-card:not(.entity-card--part, .entity-card--cable, .entity-card--screen, .shows-hud, .entity-card--cd_drive, .entity-card--gmod_wire_indicator) > .entity-card-header > .entity-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  color: #efefef;
+  background: color-mix(in srgb, var(--kind) 26%, #222222);
+  border-radius: 7px;
+  font-size: min(var(--far-name-size, 22px), 34px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: normal;
 }

@@ -115,10 +115,12 @@ test("whoever uses a HUD gets what its chip draws", { skip }, async (t) => {
   const hud = await world.spawnEntity("starfall_hud");
   hud.linkTo(chip);
   tick(3);
-  assert.deepEqual([hud.updateHud(), hud.hasPicture], [false, false]);
-  game.players.useEntity(ply, hud);
+  assert.deepEqual([hud.updateHud(), hud.hasPicture, hud.hasBarePicture], [false, false, false]);
+  const { events, children } = hud.renderCardPreview();
+  assert.match(children.map(({ text }) => text).join(), /^Linked to .*,Click to put it on your HUD$/);
+  events.pointerdown({ button: 0, pointerType: "mouse", stopPropagation() {} }, { entity: hud, world });
   tick(3);
-  assert.deepEqual([hud.updateHud(), hud.hasPicture], [true, true]);
+  assert.deepEqual([hud.updateHud(), hud.hasPicture, hud.hasBarePicture], [true, true, true]);
 
   hud.starfall.drawHud(null);
   tick();

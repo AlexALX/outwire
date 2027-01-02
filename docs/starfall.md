@@ -124,7 +124,8 @@ The libraries `prop`, `hologram` and `constraint` are the original ones, with th
 - **A frame** (`StarfallView`, `js/ui/nodes/starfall_view.js`): `startFrame()` runs "renderoffscreen", `drawScreen()` what `ENT:DrawTranslucent()` of a screen does, `drawHud()` the hooks of the HUD.
   Only canvases that somebody can see get a picture, and only when the time of the world goes on. `host.begin_picture()` starts each with a clean state.
 - **The pointer** on a screen sets the eyes of the player right in front of that place (`pointAt()`), so the original code finds its cursor by itself. A click holds the key E and uses the screen.
-- **A HUD** shows up on its card for whoever has used it, as a picture of 1280 x 720. All HUDs show the same.
+- **A HUD** shows up on its card for whoever has used it, as a picture of 1280 x 720. All HUDs show the same. Until then a click on the card of a linked one uses it (`linkedPress`),
+  after that "Use (E)" in the inspector takes it away, as with an EGP HUD. Both have cards as wide as those of screens (`isHud`).
 - **Materials of the game** are not there: `materials.js` has those that scripts usually take (plain colors, gradients), others are white. Models are never drawn.
 - **Pictures from the Internet** (`setTextureURL()`) and `http.get()` ask the user first. The browser only lets through what the other site allows (CORS), the game has no such rule;
   errors say so, see `js/platform/http.js` in [e2_runtime.md](e2_runtime.md). "data:" works too.

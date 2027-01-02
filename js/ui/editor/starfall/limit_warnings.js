@@ -4,11 +4,11 @@
 
 import { readNames } from "./completion.js";
 import { getCandidates, readDirectives } from "./include_files.js";
-import { findSelf, findUserFunctions, findValueType, maskTexts, readLastValue, replaceSelf } from "./lua_context.js";
+import { findSelf, findUserFunctions, findValueType, isNameStart, maskTexts, matchAfter, readLastValue, replaceSelf } from "./lua_context.js";
 import { formatOwner, loadStarfallReference } from "./starfall_reference.js";
 
-const USE = /(?<![\w.:])(?:([A-Za-z_]\w*)\s*\.\s*)?([A-Za-z_]\w*)|(?<!:):\s*([A-Za-z_]\w*)(?=\s*[("'{])/g;
-const HOOK = /(?<![\w.:])hook\s*\.\s*add\s*\(\s*(["'])( *)\1/g;
+const USE = /(?:([A-Za-z_]\w*)\s*\.\s*)?([A-Za-z_]\w*)|:\s*([A-Za-z_]\w*)(?=\s*[("'{])/g;
+const HOOK = /hook\s*\.\s*add\s*\(\s*(["'])( *)\1/g;
 const ONLY_GAME = { function: "Only the game has it, a chip gets an error for it here.", event: "Never comes here: only the game has it." };
 
 const getProblem = ({ limit, isHere, kind }) => limit || (isHere ? "" : ONLY_GAME[kind] ?? "Only the game has it.");
@@ -44,7 +44,7 @@ function findUses(code, reference, includes, userNames) {
     return fitting.length && fitting.every(getProblem) ? fitting[0] : null;
   };
 
-  for (const { index, 1: library = "", 2: name, 3: method } of text.matchAll(USE)) {
+  for (const { index, 1: library = "", 2: name, 3: method } of matchAfter(text, USE, (before, { 3: method }) => (method ? before !== ":" : isNameStart(before)))) {
     if (method) {
       const entry = findMethod(method, index);
       if (entry) found.push({ entry, at: index + 1 });
@@ -53,7 +53,7 @@ function findUses(code, reference, includes, userNames) {
     const entry = reference.findMember(library, name);
     if (entry && getProblem(entry) && !isReplaced(library || name) && (library || !/^\s*=(?!=)/.test(text.slice(index + name.length)))) found.push({ entry, at: index });
   }
-  for (const { 0: call, 2: spaces, index } of text.matchAll(HOOK)) {
+  for (const { 0: call, 2: spaces, index } of matchAfter(text, HOOK, isNameStart)) {
     const at = index + call.length - 1 - spaces.length, name = code.slice(at, at + spaces.length);
     const entry = reference.hooks.find((item) => item.name.toLowerCase() === name.toLowerCase()); // the original does not look at the case
     if (entry) found.push({ entry, at });
