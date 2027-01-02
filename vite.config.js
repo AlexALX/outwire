@@ -18,8 +18,8 @@ const LICENSES = ["LICENSE", "licenses"];
 const VERSION = ["ver.txt", "CHANGELOG.md"];
 // The picture that messengers show for a link to the site: they need its whole address, so it has to keep its name
 const PREVIEW = "preview.png";
-// Vite leaves these as they are: the script also has to run in browsers that do not understand the others, and the styles have to stay the last ones
-const OLD_BROWSERS = ["js/platform/old_browsers.js", "css/old_browsers.css"];
+// Vite leaves these as they are: the scripts also have to run in browsers that do not understand the others and before them, and the styles have to stay the last ones
+const OLD_BROWSERS = ["js/platform/script_policy.js", "js/platform/old_browsers.js", "css/old_browsers.css"];
 // The oldest browsers that the site is for, see "Browsers" in docs/build_and_tests.md
 const TARGET = ["safari15.4", "ios15.4", "chrome109", "edge109", "firefox115"];
 // All codes of such a folder are in one file too: a chip of ALX PC needs a hundred of them, one after another, Starfall sixty

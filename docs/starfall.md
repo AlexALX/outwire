@@ -59,7 +59,8 @@ realm.startEntity(ent, "starfall_processor"); // an entity of the world gets the
     `Function()`. Functions for Lua are only handed over in `globals.set()` and as arguments of `run()` and `call()`.
   - A function of `host` that looks something up by a name has a list of the names (`FIELDS` in `entity_api.js`), a `Map` or an object without a prototype. It never
     returns whatever an object has under this name.
-  - The Content Security Policy of the pages has no `'unsafe-eval'` and no `'unsafe-inline'` for scripts. Never add them. Texts of chips get into HTML with `escapeHtml()`.
+  - The Content Security Policy of the pages has no `'unsafe-eval'` and no `'unsafe-inline'` for scripts. Never add them. The only exception is
+    `'unsafe-eval'` in Safari before 16, see `script_policy.js` below. Texts of chips get into HTML with `escapeHtml()`.
 
   `tests/unit/lua_sandbox.test.mjs` tries to get out, also with everything that only our own files have. Requests need the permission of the user, only go to `http:` and
   `https:` and have no cookies. Commands of the console that do something with the page are registered with `isForUser`, scripts cannot run them.
@@ -180,7 +181,9 @@ together in [editor.md](editor.md).
 - **`StarfallScripts`** (`js/ui/lua/starfall_scripts.js`) has the original files: their list is `external/starfallex/manifest.json`, which is empty and not missing if a site
   has none. The files and the Lua module are only loaded for the first chip. `npm run build` takes the folder along if it is there,
   and packs its files into one `codes.json`, see `packed_files.js` in [build_and_tests.md](build_and_tests.md).
-- **WebAssembly needs `'wasm-unsafe-eval'`** in the Content Security Policy of a page, which `nodes.html` and `editor.html` have. It does not allow `eval()`.
+- **WebAssembly needs `'wasm-unsafe-eval'`** in the Content Security Policy of a page. It does not allow `eval()`. `nodes.html` and `editor.html` get it from
+  `js/platform/script_policy.js`, their first script: Safari before 16 does not know this word and refuses WebAssembly, so it alone gets `'unsafe-eval'`.
+  A page does not start without a policy (`removeLoadNote()`). `tests.html` runs no Lua and has a stricter one in its HTML.
 - **Browsers without WebAssembly or its exceptions** (`canRunLua()` of `lua_addon.js`): `start()` fails before anything is loaded, chips keep this as their error and can still be
   edited, and the page says it once in a window (`warnOfStarfall()`). Nothing of E2 needs WebAssembly.
   `nodes.html?nowasm` shows the page as such a browser does. The switch to the original Wiremod says it in its window.

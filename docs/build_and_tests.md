@@ -73,8 +73,9 @@ The oldest browsers that the pages have to work in, the target for now is an iPh
   Elements above everything are made with `createTopLayer()`, they have the class `is-open`.
 - **Older browsers** get the note of the page with these versions. The same script finds them by what they do not have. To see the note, open a page with
   `?oldbrowser`, such as `nodes.html?oldbrowser`. The versions are also in the HTML of the three pages and in `TARGET` of `vite.config.js`.
-- **What is missing in Safari 15:** it cannot unpack compressed .zip files, and a disc has no reflections. The Content-Security-Policy of the pages
-  allows WebAssembly by a word that it may not know yet (`'wasm-unsafe-eval'`), then Starfall and the original E2 do not run and say so.
+- **What is missing in Safari 15:** it cannot unpack compressed .zip files, and a disc has no reflections.
+- **WebAssembly in Safari 15** needs `'unsafe-eval'` in the Content-Security-Policy, which only this browser gets, see `script_policy.js` in
+  [starfall.md](starfall.md). `canRunLua()` has to make an instance to notice that it is refused, modules are not. Not seen running on a device yet.
 - **To test without such a device:** Playwright has old versions for Windows, 1.22 comes with WebKit 15.4, 1.29 with Chromium 109 and 1.37 with Firefox 115.
   This WebKit has no WebAssembly, but container queries, which Safari only has since 16.
 

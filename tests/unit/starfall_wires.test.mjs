@@ -223,7 +223,9 @@ test("a browser without WebAssembly or its exceptions only keeps the codes", asy
   const starfall = new Starfall({ world: registry.world, loadLua: noLoad, loadScripts: noLoad });
   const world = new CircuitWorld(ENTITY_CLASSES, { e2: { registry }, starfall });
   assert.equal(canRunLua(), true);
-  for (const old of [undefined, { instantiate() {} }]) {
+  // Safari 15 only refuses instances, because of the Content-Security-Policy
+  const { Module, Exception } = WebAssembly, refusing = { instantiate() {}, Module, Exception, Instance: class { constructor() { throw new WebAssembly.CompileError("Refused"); } } };
+  for (const old of [undefined, { instantiate() {} }, refusing]) {
     globalThis.WebAssembly = old;
     assert.equal(canRunLua(), false);
     const chip = await world.spawnEntity("starfall_processor");

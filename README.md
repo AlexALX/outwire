@@ -61,7 +61,7 @@ with WebAssembly and its exceptions, E2 and circuits work without them.
 ### Browsers
 
 The oldest ones that work are Safari 15.4 (iPhone and iPad with iOS 15.4), Chrome and Edge 109, and Firefox 115. That is Windows 7 and Android 7 or
-newer. Starfall and the original Wiremod may need a newer one, on an iPhone probably iOS 16.
+newer. On an iPhone or iPad, Starfall and the original Wiremod need iOS 16.
 
 ### The original Lua code of Wiremod
 

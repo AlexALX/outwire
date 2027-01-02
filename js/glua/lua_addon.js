@@ -6,12 +6,12 @@ const EMPTY_MODULE = new Uint8Array([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]);
 
 /**
  * Can this browser run Lua? Its errors need exceptions of WebAssembly, which are newer than WebAssembly itself, and some browsers can switch all of it off.
- * Safari before 16 does not know the word of the Content-Security-Policy that allows it, so it has all of that and refuses every module.
+ * Safari before 16 does not know the word of the Content-Security-Policy that allows it: it has all of that and makes modules, but refuses every instance.
  */
 export function canRunLua() {
   if (typeof globalThis.WebAssembly?.instantiate !== "function" || typeof WebAssembly.Exception !== "function") return false;
   try {
-    return Boolean(new WebAssembly.Module(EMPTY_MODULE));
+    return Boolean(new WebAssembly.Instance(new WebAssembly.Module(EMPTY_MODULE)));
   } catch {
     return false;
   }

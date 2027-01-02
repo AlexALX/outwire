@@ -248,6 +248,7 @@ e2_js/
 │   │   ├── code_store.js, cd_store.js, blueprint_store.js, dupe_store.js   # Saved E2 files, drives and discs, circuits and parts, the last AdvDupe2 file, each in a
 │   │   │                                 # database of its own
 │   │   ├── old_browsers.js               # A usual script of each page: newer functions for the oldest supported browsers, and the note for those before them
+│   │   ├── script_policy.js              # The first script of the pages with Lua: which scripts they may run, with an exception for old Safari
 │   │   └── keyboard.js                   # Keys of the player ("Player Input", Wire Keyboard)
 │   └── vendor/           # Third-party libraries (do not modify unless required)
 ├── external/             # Content of other repositories as it is, from npm run fetch (git-ignored)

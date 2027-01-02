@@ -55,15 +55,22 @@ test("a browser that is too old says so, and ?oldbrowser shows it", () => {
   assert.equal(parts[".load-note-old"].style.display, "none");
 });
 
-test("a page does not start in a browser that is too old", () => {
+test("a page does not start in a browser that is too old, or without a policy for its scripts", () => {
   let removed = 0;
   const dataset = {};
+  let hasPolicy = true;
+  const note = { textContent: "", classList: { add: (name) => { note.className = name; } }, remove: () => { removed += 1; } };
   globalThis.document = {
-    documentElement: { dataset }, getElementById: () => ({ remove: () => { removed += 1; } }), querySelector: () => ({ classList: { remove() {} } })
+    documentElement: { dataset }, getElementById: () => note, querySelector: (name) => (name.includes("meta") && !hasPolicy ? null : { classList: { remove() {} } })
   };
   try {
     removeLoadNote();
     assert.equal(removed, 1);
+    hasPolicy = false;
+    assert.throws(removeLoadNote, /no policy/);
+    assert.match(note.textContent, /security policy has not loaded/);
+    assert.deepEqual([note.className, removed], ["is-shown", 1]);
+    hasPolicy = true;
     dataset.oldBrowser = "";
     assert.throws(removeLoadNote, /too old/);
     assert.equal(removed, 1);
@@ -79,6 +86,35 @@ test("the script of older browsers runs before the modules of each page", () => 
     assert.ok(html.indexOf('id="load-note"') < html.indexOf("old_browsers.js\""), name);
     assert.match(html, /<script src="\.\/js\/platform\/old_browsers\.js"/, name);
     assert.equal([...html.matchAll(/rel="stylesheet" href="([^"]+)"/g)].at(-1)[1], "./css/old_browsers.css", name);
+  }
+});
+
+test("only Safari before 16 may use eval(), or it would have no WebAssembly", () => {
+  const code = read("js/platform/script_policy.js"), apple = "Apple Computer, Inc.";
+  const getPolicy = (vendor, { isOld = false, lua = { Exception() {} } } = {}) => {
+    const added = [], context = createContext({
+      navigator: { vendor }, WebAssembly: lua, document: { createElement: () => ({}), head: { appendChild: (el) => added.push(el) } }
+    });
+    if (isOld) runInContext("delete Array.prototype.toSorted", context);
+    runInContext(code, context);
+    assert.deepEqual(added.map(({ httpEquiv }) => httpEquiv), ["Content-Security-Policy"]);
+    return added[0].content;
+  };
+  const strict = "script-src 'self' 'wasm-unsafe-eval'";
+  assert.equal(getPolicy(apple, { isOld: true }), "script-src 'self' 'unsafe-eval'");
+  assert.equal(getPolicy(apple), strict);
+  assert.equal(getPolicy("Google Inc.", { isOld: true }), strict); // Chrome 109
+  assert.equal(getPolicy(""), strict); // Firefox
+  for (const lua of ["none", {}]) assert.equal(getPolicy(apple, { isOld: true, lua }), strict);
+});
+
+test("each page has a policy for its scripts before the first of them", () => {
+  for (const name of PAGES) {
+    const html = read(name), first = /<script[^>]*>/.exec(html);
+    const isInHtml = html.slice(0, first.index).includes("script-src 'self';");
+    assert.ok(isInHtml || first[0].includes("./js/platform/script_policy.js"), name);
+    assert.ok(first.index < html.indexOf("<link") || isInHtml, name);
+    assert.doesNotMatch(html, /unsafe-|<script(?![^>]*src=)/, name);
   }
 });
 

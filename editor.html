@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'" />
+  <!-- Adds "script-src" to it. Nothing that runs may be before this -->
+  <script src="./js/platform/script_policy.js" vite-ignore></script>
   <title>E2 Editor - Outwire</title>
   <meta name="description" content="Write and run Expression 2, the language of Wiremod chips in Garry's Mod, right in the browser." />
   <meta property="og:title" content="E2 Editor - Outwire" />
