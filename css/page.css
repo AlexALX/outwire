@@ -918,6 +918,7 @@ html {
 .popup {
   position: fixed;
   z-index: 70;
+  max-width: calc(100vw - 16px); /* a long line of a menu would push its switches off a phone */
   background: var(--popup);
   border: 1px solid var(--border-strong);
   border-radius: 10px;
