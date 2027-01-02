@@ -8,7 +8,6 @@ import { pickSaveTarget, saveBlob } from "../../common/save_file.js";
 import { getTextSize } from "../../../libs/text_hash.js";
 import { sanitizeChipName } from "./code_files.js";
 import { collectFiles, getExtension, listFilledTabs, listSaved, makeExport, suggestExportName } from "./export_files.js";
-import { getIncludes } from "../expression2/include_files.js";
 
 const TITLES = {
   dupe: "AdvDupe2 file", // only there after an import of one
@@ -20,7 +19,7 @@ const TITLES = {
 };
 
 const TYPES = {
-  ".txt": { description: "E2 code", accept: { "text/plain": [".txt"] } },
+  ".txt": { description: "Code", accept: { "text/plain": [".txt"] } },
   ".zip": { description: "Zip file", accept: { "application/zip": [".zip"] } }
 };
 
@@ -31,7 +30,7 @@ const drawChoice = ([kind, title]) => `
     <output></output>
   </label>`;
 
-const TEMPLATE = `
+const createTemplate = ({ folder }) => `
   ${drawHeader({ icon: "save", title: "Export" })}
   <form class="window-form" id="exportFilesForm" novalidate>
     <fieldset>
@@ -41,7 +40,7 @@ const TEMPLATE = `
     <label class="window-field">File name
       <span class="export-files-name"><input name="fileName" type="text" autocomplete="off" spellcheck="false" /><span></span></span>
     </label>
-    <p class="window-note">The zip file keeps the folders: it can be unpacked into data/expression2 of the game.</p>
+    <p class="window-note">The zip file keeps the folders: it can be unpacked into data/${folder} of the game.</p>
   </form>
   <footer class="window-footer">
     <button type="button" data-close="">Cancel</button>
@@ -76,13 +75,13 @@ export function createExportFilesModal({ files, tabs, showNote, showError, keptD
       dialog.querySelector(".window-note").hidden = true;
       return;
     }
-    if (!isNameEdited) getNameEl().value = suggestExportName(kind, tabs.active);
+    if (!isNameEdited) getNameEl().value = suggestExportName(kind, tabs.active, files.language);
     dialog.querySelector(".export-files-name > span").textContent = getExtension(kind);
     dialog.querySelector(".window-note").hidden = kind === "file";
   }
 
   function build() {
-    dialog = createDialog("window export-files-modal", "Export", TEMPLATE);
+    dialog = createDialog("window export-files-modal", "Export", createTemplate(files.language));
     closeOnBackdrop(dialog);
     form = dialog.querySelector("form");
     form.addEventListener("change", updateName);
@@ -118,7 +117,7 @@ export function createExportFilesModal({ files, tabs, showNote, showError, keptD
 
   function showChoices(token) {
     const { active } = tabs, filled = listFilledTabs(tabs), unsaved = filled.filter(({ isDirty }) => isDirty).length;
-    const saved = listSaved(files), all = files.list(), hasIncludes = getIncludes(active.code).length > 0;
+    const saved = listSaved(files), all = files.list(), hasIncludes = files.language.getIncludes(active.code).length > 0;
     showChoice("file", { note: "Only the code of the current tab" });
     showChoice("includes", { note: hasIncludes ? "Everything that the chip needs to run" : "It includes no other files", isOff: !hasIncludes });
     showChoice("tabs", {
@@ -168,7 +167,7 @@ export function createExportFilesModal({ files, tabs, showNote, showError, keptD
     if (getKind() === "dupe") return exportDupe();
     const kind = getKind(), name = getNameEl().value.replace(/\.(txt|zip)$/i, "").trim();
     try {
-      await save(kind, sanitizeChipName(name || suggestExportName(kind, tabs.active)));
+      await save(kind, sanitizeChipName(name || suggestExportName(kind, tabs.active, files.language)));
     } catch (err) {
       showError(`Nothing is exported: ${err?.message || err}`);
     }

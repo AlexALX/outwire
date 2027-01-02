@@ -3,7 +3,7 @@
 
 import { listEntries } from "../../libs/advdupe2.js";
 import { encodeByteText } from "../../libs/lua/byte_text.js";
-import { readStarfallFiles } from "../../libs/starfall_dupe.js";
+import { readStarfallFiles, STARFALL_CHIP } from "../../libs/starfall_dupe.js";
 
 const MAX_FIELDS = 200;
 const MAX_TEXTS = 1024 * 1024; // letters of all fields of an entity: they are saved with the circuit
@@ -12,7 +12,7 @@ const NO_TEXT = /[\0-\x08\x0b\x0c\x0e-\x1f\x7f]|[\udc80-\udcff]/gu; // see decod
 const TRIPLE = /^[[{](\S+) (\S+) (\S+)[\]}]$/; // of decodeDupe(): a vector is "[x y z]", an angle is "{pitch yaw roll}"
 
 /** What the card shows already: its class, its model, its wires, and where it stands. */
-const KNOWN = new Set(["Class", "Model", "PhysicsObjects", "EntityMods.WireDupeInfo.Wires", "arglist"]); // the last one only repeats the others
+const KNOWN = new Set(["Class", "Model", "PhysicsObjects", "EntityMods.WireDupeInfo.Wires", "EntityMods.SFDupeInfo.Wires", "arglist"]); // the last one only repeats the others
 const STARFALL = "EntityMods.SFDupeInfo.starfall";
 /** Tables of the entity that only say what kind of settings are in them. */
 const PREFIX = /^EntityMods\.(?:WireDupeInfo\.|SFDupeInfo\.)?/;
@@ -24,6 +24,15 @@ function readTriple(text) {
   const numbers = TRIPLE.exec(text)?.slice(1).map(Number);
   return numbers?.every(Number.isFinite) ? numbers.map(round) : null;
 }
+
+/** Where an entity has its wires: Starfall chips have a table of their own. @param {{ Class: string }} entity @returns {string} with dots between the tables */
+export const getInfoPath = ({ Class: className }) => `EntityMods.${className === STARFALL_CHIP ? "SFDupeInfo" : "WireDupeInfo"}`;
+
+/** What WireLib.BuildDupeInfo() has written. @returns {object|undefined} */
+export const getWireInfo = (entity) => entity?.EntityMods?.[getInfoPath(entity).split(".")[1]];
+
+/** @returns {[string, object][]} names of the inputs of an entity and their wires */
+export const listDupedWires = (entity) => listEntries(getWireInfo(entity)?.Wires);
 
 /**
  * Where an entity stands, from the one that the player has aimed at when the dupe was made.

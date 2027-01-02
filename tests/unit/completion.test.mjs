@@ -4,11 +4,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createCoreRegistry } from "../../js/expression2/core/init.js";
 import { findContext, findUserFunctions, findVariables, hideTexts, returnsValue } from "../../js/ui/editor/expression2/code_context.js";
-import { findSuggestions, getInsertion, rateName, ratePath } from "../../js/ui/editor/expression2/completion.js";
+import { rateName, ratePath } from "../../js/ui/common/rate_names.js";
+import { findSuggestions, getInsertion } from "../../js/ui/editor/expression2/completion.js";
 import { placeHint } from "../../js/ui/editor/assist/argument_hint.js";
 import { placeList } from "../../js/ui/editor/assist/completion_list.js";
 import { formatEntry, loadE2Reference } from "../../js/ui/editor/expression2/e2_reference.js";
 import { GROUP_NAMES, getGroup, searchReference } from "../../js/ui/editor/expression2/helper_search.js";
+import { e2Assist } from "../../js/ui/editor/expression2/e2_assist.js";
 import { endsPair } from "../../js/ui/editor/assist/inserted_ends.js";
 import { findCall, findSignatures, readParams } from "../../js/ui/editor/expression2/signatures.js";
 
@@ -34,6 +36,21 @@ test("the descriptions have all functions, events and constants of this project"
       assert.ok(!type || type === "..." || reference.types.includes(type), `${name}: type ${type}`);
     }
   }
+});
+
+test("functions that cannot do here what they do in the game say so", () => {
+  const getLimit = (name, self, types = null) =>
+    reference.byName.get(name).find((entry) => entry.self === self && (!types || entry.args.map(({ type }) => type).join() === types)).limit;
+  for (const self of ["", "entity", "bone"]) assert.match(getLimit("applyForce", self), /no physics/);
+  assert.match(getLimit("pos", "collision"), /nothing collides/, "all methods of a type");
+  assert.equal(getLimit("pos", "entity"), "");
+  assert.match(getLimit("soundLevel", "", "number,number"), /does not change the sound/);
+  assert.equal(getLimit("soundLevel", "", "number"), "", "only the one that sets it");
+  assert.match(getLimit("findExcludePlayerProps", "", "string"), /in the game too/);
+  assert.equal(getLimit("findExcludePlayerProps", "", "entity"), "");
+  assert.match(reference.events.find(({ name }) => name === "entityCollision").limit, /Never happens here/);
+  assert.equal(reference.events.find(({ name }) => name === "tick").limit, "");
+  for (const { isHere, limit } of [...reference.functions, ...reference.events]) assert.ok(isHere || !limit, "the rest is only in the game");
 });
 
 test("a function is written with its arguments", () => {
@@ -92,8 +109,8 @@ test("functions of the user, also of included files", () => {
 });
 
 test("only what works here, unless the game is asked for", () => {
-  assert.equal(getNames("holoCre|"), null);
-  assert.ok(getNames("holoCre|", { isForGame: true }).includes("holoCreate"));
+  assert.equal(getNames("customPropSpaw|"), null);
+  assert.ok(getNames("customPropSpaw|", { isForGame: true }).includes("customPropSpawn"));
 });
 
 test("names that have the word inside are found from three letters on, after the others", () => {
@@ -141,8 +158,8 @@ test("the helper finds names, descriptions and types", () => {
   assert.ok(search({ query: "velocity" }).some(({ name }) => !/velocity/i.test(name)), "in descriptions");
   assert.ok(search({ type: "wirelink", ret: "string" }).every(({ entries }) => entries.every(({ ret }) => ret === "string")));
   assert.ok(search({ ret: "void" }).every(({ entries }) => entries.every(({ kind, ret }) => kind === "function" && !ret)));
-  assert.deepEqual(search({ query: "holoCreate" }), []);
-  assert.equal(search({ query: "holoCreate", isForGame: true })[0].name, "holoCreate");
+  assert.deepEqual(search({ query: "npcStop" }), []);
+  assert.equal(search({ query: "npcStop", isForGame: true })[0].name, "npcStop");
   assert.deepEqual(search({ query: "nothing like this" }), []);
 });
 
@@ -248,11 +265,11 @@ test("the hint is above the line and never over the list", () => {
 });
 
 test("a bracket that was written with the function does not come twice", () => {
-  assert.ok(endsPair(")", "A, foo(1)"));
-  assert.ok(endsPair(")", '"("'));
-  assert.ok(!endsPair(")", "A, foo(1"), "it ends another call");
-  assert.ok(!endsPair(")", '"a'), "in a string");
-  assert.ok(endsPair('"', "my/lib") && !endsPair('"', 'a"'));
+  assert.ok(endsPair(")", "A, foo(1)", e2Assist));
+  assert.ok(endsPair(")", '"("', e2Assist));
+  assert.ok(!endsPair(")", "A, foo(1", e2Assist), "it ends another call");
+  assert.ok(!endsPair(")", '"a', e2Assist), "in a string");
+  assert.ok(endsPair('"', "my/lib", e2Assist) && !endsPair('"', 'a"', e2Assist));
 });
 
 test("files for an #include, by any part of their paths", () => {

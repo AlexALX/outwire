@@ -1,4 +1,5 @@
 import { BaseEntity } from "./base_entity.js";
+import { withOriginalClass } from "./original_class.js";
 
 export const PLUG_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
 export const PLUG_LETTER_INDEX = Object.fromEntries(
@@ -9,14 +10,18 @@ export const PLUG_LETTER_INDEX = Object.fromEntries(
 export function adjustPlugPorts(entity) {
   const letters = PLUG_LETTERS.map((name) => ({ name, type: "n" }));
   const { arrayInput } = entity.config;
-  entity.adjustPorts("inputs", arrayInput ? [{ name: "In", type: "r" }] : letters);
-  entity.adjustPorts("outputs", arrayInput ? [{ name: "Out", type: "r" }] : letters);
+  entity.changePorts("inputs", arrayInput ? [{ name: "In", type: "r" }] : letters);
+  entity.changePorts("outputs", arrayInput ? [{ name: "Out", type: "r" }] : letters);
 }
 
 /** What the card of a plug or a socket says about its settings. */
 export const describePlug = ({ arrayInput, socketKey }) => [arrayInput ? "ARRAY" : "A-H", `key:${socketKey}`];
 
-export class WirePlugEntity extends BaseEntity {
+/**
+ * Wire Plug (lua/entities/gmod_wire_plug.lua). While the original code of Wiremod runs, it passes on the values and the cells, and the page still says what is
+ * plugged in, see gmod_wire_socket.js.
+ */
+export class WirePlugEntity extends withOriginalClass(BaseEntity) {
   static className = "gmod_wire_plug";
   static title = "Wire Plug";
   static printName = "Wire Plug";
@@ -41,8 +46,21 @@ export class WirePlugEntity extends BaseEntity {
     adjustPlugPorts(this);
   }
 
-  onInputChange(_name, _value, _prev, world) {
-    world?.sendToPartner(this);
+  onInputChange(name, _value, _prev, world) {
+    if (this.original) this.original.triggerInput(name);
+    else world?.sendToPartner(this);
+  }
+
+  onOriginal(part) {
+    this.memory = Object.create(null);
+    if (!part) return;
+    part.setUp(this.config.arrayInput);
+    this._world.entities.get(this.linkedSocketId)?.takePlug(this);
+  }
+
+  /** A socket that is connected with this plug in another way than by being its socket: it gets the same cells. For subclasses. */
+  getFarSocket() {
+    return null;
   }
 
   shouldRebuildNodeForConfig(key) {
@@ -57,7 +75,8 @@ export class WirePlugEntity extends BaseEntity {
       this.config.socketKey = String(patch.socketKey ?? "default").trim() || "default";
     }
     adjustPlugPorts(this);
-    if (this.linkedSocketId && world) {
+    this.original?.setUp(this.config.arrayInput);
+    if (!this.original && this.linkedSocketId && world) {
       const socket = world.entities.get(this.linkedSocketId);
       if (socket) world.syncPlugPair(socket, this);
     }
@@ -80,6 +99,10 @@ export class WirePlugEntity extends BaseEntity {
   }
 
   resetValues() {
+    if (this.original) {
+      this.original.call("reset_values");
+      return;
+    }
     if (this.config.arrayInput) {
       this.setOutput("Out", []);
     } else {
@@ -91,12 +114,14 @@ export class WirePlugEntity extends BaseEntity {
   }
 
   readCell(address) {
+    if (this.original) return this.original.readCell(address);
     const addr = Math.floor(Number(address) || 0);
     return this.memory[addr] ?? 0;
   }
 
   /** What is written into a plug can be read from its socket, and the other way round. */
   writeCell(address, value) {
+    if (this.original) return this.original.writeCell(address, value);
     const socket = this._world?.entities.get(this.linkedSocketId);
     if (!socket) return false;
     socket.memory[Math.floor(Number(address) || 0)] = Number(value) || 0;

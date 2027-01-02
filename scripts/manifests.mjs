@@ -12,32 +12,46 @@ const HEADER_RE = /^##\s+SHOULD_(PASS|FAIL):(COMPILE|EXECUTE)/m;
 // "/" goes before any other character, so that a folder stays together: "a/b" is before "a-b"
 const sortKey = (file) => file.toLowerCase().replaceAll("/", "\0");
 
-/** All .txt files in the folder and its subfolders: their paths relative to it and their text. */
-async function readTexts(folder) {
+/** All .txt files, or those that isText takes, in the folder and its subfolders: their paths relative to it and their text. */
+async function readTexts(folder, isText = /\.txt$/i) {
   const files = (await readdir(folder, { recursive: true }))
     .map((file) => file.replaceAll(sep, "/"))
-    .filter((file) => /\.txt$/i.test(file))
+    .filter((file) => isText.test(file))
     .sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1));
   return Promise.all(files.map(async (file) => ({ file, text: await readFile(join(folder, file), "utf8") })));
 }
 
-/** Examples with their @name, what they include, their size, and a hash that tells a page whether a file is still the one that it knows. */
-async function listExamples(folder) {
-  // Not at the top: a mistake in the code of the pages must not stop the dev server
-  const [{ getTextSize, hashText, normalizeText }, { getIncludes }] = await Promise.all([import("../js/libs/text_hash.js"), import("../js/ui/editor/expression2/include_files.js")]);
+/** Codes with their names, what they include, their size, and a hash that tells a page whether a file is still the one that it knows. */
+async function listCodes(folder, { getName, getIncludes }) {
+  const { getTextSize, hashText, normalizeText } = await import("../js/libs/text_hash.js");
   return (await readTexts(folder)).map(({ file, text }) => {
-    const includes = getIncludes(text);
-    const label = text.match(NAME_RE)?.[1].trim() || file, size = getTextSize(normalizeText(text));
+    const includes = getIncludes(text, file);
+    const label = getName(text) || file, size = getTextSize(normalizeText(text));
     return { file, label, hash: hashText(text), size, ...(includes.length ? { includes } : {}) };
   });
 }
 
+// What knows the languages is not loaded at the top: a mistake in the code of the pages must not stop the dev server
+
+async function listExamples(folder) {
+  const { getIncludes } = await import("../js/ui/editor/expression2/include_files.js");
+  return listCodes(folder, { getName: (text) => text.match(NAME_RE)?.[1].trim(), getIncludes });
+}
+
+async function listStarfallCodes(folder) {
+  const { getIncludes, getStarfallName } = await import("../js/ui/editor/starfall/include_files.js");
+  return listCodes(folder, { getName: getStarfallName, getIncludes });
+}
+
+/** Folders with many small codes that a page needs together. A built site has them in one file codes.json too, see packed_files.js. */
+export const PACKED_FOLDERS = ["samples/expression2/", "samples/starfall/", "external/starfallex/", "external/wiremod/", "tests/expression2/", "external/tests/"];
+
 /**
- * All codes of the examples by their paths, for a site where many small files take too long: see site_files.js.
+ * All codes of a folder by their paths in it.
  * @returns {Promise<Record<string, string>>} the texts as a page gets them, without the mark of UTF-8
  */
-export async function packCodes(root) {
-  const texts = await readTexts(join(root, "samples/expression2"));
+export async function packCodes(folder) {
+  const texts = await readTexts(folder, /\.(txt|lua)$/i);
   return Object.fromEntries(texts.map(({ file, text }) => [file, text.replace(/^\uFEFF/, "")]));
 }
 
@@ -78,19 +92,25 @@ async function listDiscs(folder) {
 /** Where the codes are that the chips of samples/parts/<name>/ link to. "npm run fetch" brings those of ALX PC. */
 export const getCodesFolder = (root, name) => join(root, "samples/expression2", name);
 
+/** What Starfall chips need, "npm run fetch-sf" brings it. */
+const hasStarfall = (root) => ["external/starfallex", "external/lua51"].every((folder) => existsSync(join(root, folder)));
+
 /**
  * Ready-made parts for circuits: blueprints with their names. Only one of a whole circuit knows what to show of it. Without the folder with
- * their codes none of a folder is in the list: the chips would be empty, and cables or a case are of no use alone.
+ * their codes none of a folder is in the list: the chips would be empty, and cables or a case are of no use alone. Those with a Starfall chip
+ * are only there together with Starfall.
  */
 async function listParts(folder) {
   // Not at the top: a mistake in the code of the pages must not stop the dev server
   const { getHostedIds } = await import("../js/circuit/blueprint.js");
-  const hasCodes = (file) => existsSync(getCodesFolder(join(folder, "../.."), file.split("/")[0]));
+  const root = join(folder, "../.."), canRunStarfall = hasStarfall(root);
+  const hasCodes = (file) => existsSync(getCodesFolder(root, file.split("/")[0]));
   const files = (await listFiles(folder)).filter((file) => file.endsWith(".json") && hasCodes(file));
-  return Promise.all(files.map(async (file) => {
-    const { info, entities, camera } = JSON.parse(await readFile(join(folder, file), "utf8"));
-    return { file, name: info?.name || basename(file, ".json"), nodes: entities.length - getHostedIds(entities).size, isCircuit: Boolean(camera) };
-  }));
+  const parts = await Promise.all(files.map(async (file) => ({ file, ...JSON.parse(await readFile(join(folder, file), "utf8")) })));
+  const canRun = ({ entities }) => canRunStarfall || !entities.some(({ className }) => className.startsWith("starfall_"));
+  return parts.filter(canRun).map(({ file, info, entities, camera }) => (
+    { file, name: info?.name || basename(file, ".json"), nodes: entities.length - getHostedIds(entities).size, isCircuit: Boolean(camera) }
+  ));
 }
 
 /** All files in the folder and its subfolders, as fileList() of E2 finds them. Links are left out, they could lead out of the folder. */
@@ -105,12 +125,18 @@ async function listFiles(folder) {
 
 const LISTS = {
   "samples/expression2/manifest.json": listExamples,
+  "samples/starfall/manifest.json": listStarfallCodes,
   "samples/discs/manifest.json": listDiscs,
   "samples/parts/manifest.json": listParts,
   "tests/expression2/manifest.json": listTests,
   "external/tests/manifest.json": listTests,
-  "e2files/manifest.json": listFiles
+  "e2files/manifest.json": listFiles,
+  "external/starfallex/manifest.json": listFiles,
+  "external/wiremod/manifest.json": listFiles
 };
+
+// Without these folders the pages get an empty list: that is no mistake
+const OPTIONAL = ["external/starfallex/manifest.json", "external/wiremod/manifest.json", "samples/starfall/manifest.json"];
 
 /** Paths of the manifests, relative to the root of the project or site. */
 export const MANIFESTS = Object.keys(LISTS);
@@ -118,5 +144,6 @@ export const MANIFESTS = Object.keys(LISTS);
 /** Content of a manifest for the files that are there now, or null if there is no such folder. */
 export async function makeManifest(root, path) {
   const folder = join(root, dirname(path));
-  return existsSync(folder) ? LISTS[path](folder, dirname(path)) : null;
+  if (!existsSync(folder)) return OPTIONAL.includes(path) ? [] : null;
+  return LISTS[path](folder, dirname(path));
 }

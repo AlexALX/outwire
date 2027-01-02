@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'self'" />
   <title>E2 Editor - Outwire</title>
   <meta name="description" content="Write and run Expression 2, the language of Wiremod chips in Garry's Mod, right in the browser." />
   <meta property="og:title" content="E2 Editor - Outwire" />
@@ -13,6 +13,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./css/expression2/e2_editor.css" />
+  <link rel="stylesheet" href="./css/starfall/starfall_editor.css" />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/editor.css" />
   <link rel="stylesheet" href="./css/window.css" />
@@ -54,12 +55,13 @@
       <button id="importBtn" type="button" data-overflow="4" data-hint="Open a .txt file, or codes from a .zip or an AdvDupe2 file. 100% local: your files are not uploaded to any server" aria-label="Import"><i data-icon="open"></i><span class="toolbar-label">Import</span></button>
       <button id="exportBtn" type="button" data-overflow="3" data-hint="Save this file, the opened tabs or all files on your disk" aria-label="Export"><i data-icon="save"></i><span class="toolbar-label">Export</span></button>
       <button id="keptDupeBtn" class="toolbar-dupe" type="button" data-hint="This AdvDupe2 file is kept, to export it with the codes that you change" hidden><i data-icon="package"></i><span class="toolbar-label"></span></button>
-      <input type="file" id="importFile" accept=".txt,.e2,.zip" hidden />
+      <input type="file" id="importFile" accept=".txt,.e2,.lua,.zip" hidden />
     </div>
     <div class="toolbar-group">
       <button id="userFilesBtn" type="button" data-overflow="0" data-hint="Files and sounds for chips, kept in this browser" aria-label="Files and sounds for chips"><i data-icon="folder"></i><span class="toolbar-label">Data</span></button>
       <button id="helperBtn" type="button" data-overflow="8" data-hint="All functions of E2, with descriptions" data-hint-key="F1" aria-label="E2 Helper"><i data-icon="book"></i><span class="toolbar-label">Helper</span></button>
       <button id="viewMenuBtn" type="button" data-hint="What the page shows" aria-label="View"><i data-icon="view"></i><span class="toolbar-label">View</span></button>
+      <a id="languageLink" href="./editor.html?language=starfall" data-overflow="1" data-hint="Starfall code editor" aria-label="Starfall code editor" hidden><i data-icon="code"></i><span class="toolbar-label">Starfall</span></a>
       <a href="./nodes.html" target="_blank" data-overflow="1" data-hint="Circuits with chips and other components" aria-label="Nodes"><i data-icon="logo"></i><span class="toolbar-label">Nodes</span></a>
     </div>
   </header>

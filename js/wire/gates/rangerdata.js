@@ -1,5 +1,5 @@
 // js/wire/gates/rangerdata.js
-// Port of wire/gates/rangerdata.lua. There is no "Hit World": our world has no map that a ranger could hit.
+// Port of wire/gates/rangerdata.lua. "Hit World" is never true: our world has no map that a ranger could hit.
 import { add, angleMatrix, length, scale, sub, toTriple } from "../../libs/transform.js";
 import { entityToWorld, isValidEntity } from "../../world/entities.js";
 import { toWorldAngles } from "../../world/entity_methods.js";
@@ -15,14 +15,15 @@ function traceHull(gate, start, end, size, filter, parent) {
 }
 
 /** A gate that takes something of a ranger, without a ranger it has nothing. */
-const makeFieldGate = (name, description, functionName, out, get) => ({
+const makeFieldGate = (name, description, functionName, out, get, parts) => ({
   name,
   description,
   inputs: { A: "xrd" },
   out,
   timed: true,
   output: (_gate, ranger) => (ranger ? get(ranger) : null),
-  label: (result, ranger) => `${functionName}(${ranger}) = ${result}`
+  label: (result, ranger) => `${functionName}(${ranger}) = ${result}`,
+  ...parts
 });
 
 export const RANGER_GATES = {
@@ -44,6 +45,8 @@ export const RANGER_GATES = {
     (r) => r.Entity),
   rd_hit: makeFieldGate("Hit", "Outputs 1 if the ranger hit anything.", "hit", "n",
     (r) => Number(r.Hit)),
+  rd_hitworld: makeFieldGate("Hit World", "Outputs 1 if the ranger hit the world.", "hitworld", "n",
+    (r) => Number(r.HitWorld), { limit: "Always 0 here: there is no map that a ranger could hit." }),
   rd_distance: makeFieldGate("Distance", "Outputs the distance of the ranger hit.", "distance", "n",
     (r) => length(sub(r.HitPos, r.StartPos))),
   rd_hull_pos: {

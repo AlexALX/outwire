@@ -8,7 +8,7 @@ test("forces are taken from vectors and angles", async () => {
   const registry = createCoreRegistry();
   const code = "applyForce(vec(20, 40, 60)) applyAngForce(ang(20, 40, 60))";
   const { entity } = await createChip(code, registry);
-  assert.deepEqual(entity.vel, [1, 2, 3]);
+  assert.deepEqual(entity.vel, [20, 40, 60]);
   assert.deepEqual(entity.angVel, [1, 2, 3]);
 });
 

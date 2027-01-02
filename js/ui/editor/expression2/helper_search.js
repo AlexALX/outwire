@@ -1,7 +1,7 @@
 // js/ui/editor/expression2/helper_search.js
 // What the E2 Helper finds: functions, events and constants of E2 by their names, descriptions and types.
 
-import { rateName } from "./completion.js";
+import { rateEntry } from "../../common/rate_names.js";
 
 /** Groups of the list: [title, files of Wiremod that are in it]. What is in none of them is in "Other". */
 const GROUPS = [
@@ -37,19 +37,6 @@ export const getGroup = ({ kind, extension }) => (
 
 /** Names of all groups, as they are in the list. */
 export const GROUP_NAMES = [...GROUPS.map(([title]) => title), OTHER, EVENTS, CONSTANTS];
-
-/** How good an entry goes with the words, less is better, -1: not at all. All of them have to be somewhere. */
-function rateEntry(entry, words) {
-  let sum = 0;
-  for (const word of words) {
-    const rate = rateName(entry.name, word);
-    if (rate >= 0) sum += entry.name.toLowerCase() === word.toLowerCase() ? 0 : rate + 1;
-    else if (entry.name.toLowerCase().includes(word.toLowerCase())) sum += 5;
-    else if (entry.text.toLowerCase().includes(word.toLowerCase())) sum += 10;
-    else return -1;
-  }
-  return sum;
-}
 
 /**
  * @param {import("./e2_reference.js").E2Reference} reference

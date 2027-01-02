@@ -16,6 +16,7 @@ import { getDeviceShape } from "../../js/ui/nodes/windows/device_content.js";
 import { COMPONENT_GROUPS, describeSitePart, getComponentKind } from "../../js/ui/nodes/component_kinds.js";
 import { makeManifest } from "../../scripts/manifests.mjs";
 import { createTestCircuit } from "./test_circuit.mjs";
+import { NO_STARFALL } from "./test_starfall.mjs";
 
 const ROOT = new URL("../../", import.meta.url);
 const classes = new Map([...ENTITY_CLASSES, ...CONTRAPTION_CLASSES]);
@@ -38,7 +39,7 @@ test("the list has the names, the sizes and a folder of all parts", () => {
   assert.equal(list.find(({ file }) => file.endsWith("cd_drives/mini_bd_rom.json")).nodes, 3, "without what is inside of the drive");
   for (const part of list) {
     const { id, path } = describeSitePart(part);
-    assert.match(path, /^(Full PC|(Parts|Devices(\/(CD Drives|Network|USB))?|Cables|Standalone|Examples)\/[^/]+)$/);
+    assert.match(path, /^(Full PC|(Parts|Devices(\/(CD Drives|Network|USB))?|Cables|(Standalone|Examples)(\/Starfall)?)\/[^/]+)$/);
     const { group, color } = getComponentKind(id);
     assert.ok(COMPONENT_GROUPS[group], part.file);
     assert.equal(color, "site");
@@ -50,7 +51,7 @@ test("the window of blueprints lists what works on its own as circuits and every
   site.list = list;
   const circuits = site.get("circuits");
   assert.deepEqual(circuits.map(({ file }) => file).sort(), [
-    "alx_pc/full_pc.json", ...["bmp_reader", "chip8_emulator", "gif_reader", "jpg_reader", "midi_player", "png_reader"].map((id) => `alx_pc/standalone/${id}.json`),
+    "alx_pc/full_pc.json", ...["bmp_reader", "chip8_emulator", "gif_reader", "jpg_reader", "midi_player", "png_reader", ...(NO_STARFALL ? [] : ["starfall/bmp_reader"])].map((id) => `alx_pc/standalone/${id}.json`),
     ...list.filter(isExample).map(({ file }) => file)
   ].sort());
   assert.deepEqual(site.getComponents(), list.filter((part) => !isExample(part)), "the library has no examples");
@@ -94,7 +95,7 @@ test("everything that works on its own opens in a scene and says how to use it, 
 
 test("examples load their file when the message is closed, and the message has the same address", () => {
   const examples = parts.filter(isExample);
-  assert.equal(examples.length, 8);
+  assert.equal(examples.length, NO_STARFALL ? 8 : 9);
   for (const { file, entities, wires } of examples) {
     const find = (name) => entities.filter(({ className }) => className === name);
     const [value] = find("gmod_wire_value"), [gate] = find("gmod_wire_gate"), [motd] = find("motd");
@@ -137,6 +138,22 @@ test("chips of the parts are links to files", () => {
   }
 });
 
+for (const name of ["standalone/starfall/bmp_reader", "examples/starfall/bmp"]) test(`the Starfall chip of ${name} has all its codes, and the screen is linked to it`, { skip: NO_STARFALL }, async () => {
+  const { file, ...blueprint } = getPart(name);
+  const { world } = createTestCircuit(readCode, classes);
+  await importBlueprint(world, readBlueprint(blueprint));
+  const find = (name) => [...world.entities.values()].find(({ className }) => className === name);
+  const chip = find("starfall_processor");
+  assert.equal(find("starfall_screen").link, chip, file);
+  const needed = Object.values(chip.files).flatMap((code) => [...code.matchAll(/^--@include[ \t]+(\S+)(?:[ \t]+as[ \t]+(\S+))?/gm)].map(([, path, name]) => name ?? path));
+  assert.ok(needed.length > 5);
+  for (const path of [chip.mainFile, ...needed]) assert.ok(chip.files[path], path);
+  for (const [path, code] of Object.entries(chip.files)) {
+    const url = new URL(`samples/starfall/${path}`, ROOT); // SafeNet is not there, it comes from its own address
+    if (existsSync(url)) assert.equal(code, (await readFile(url, "utf8")).replaceAll("\r\n", "\n"), `${path}: the blueprint has an old code`);
+  }
+});
+
 test("only the flash drive has something in its memory, and no disc comes along", () => {
   const full = parts.filter(({ entities }) => entities.some(({ dupeInfo }) => Object.keys(dupeInfo?.DHDD?.Memory ?? {}).length));
   assert.deepEqual(full.map(({ info }) => info.name), ["USB Flash Drive"]);
@@ -148,7 +165,8 @@ test("every part gets into a circuit with all its wires, ropes and boards", asyn
     const { world } = createTestCircuit(readCode, classes);
     const { blueprint: whole, missing } = await loadLinkedCodes(readBlueprint(blueprint), readCode);
     const { errors, idMap } = await importBlueprint(world, whole);
-    assert.deepEqual(errors, [], file);
+    // The circuits of these tests have no Starfall, its chips only keep their codes there
+    assert.deepEqual(errors.filter(({ error }) => error !== "Starfall is not installed"), [], file);
     const isEmpty = (id) => missing.includes(whole.entities.find((record) => record.id === id)?.config.codeFile?.path); // it has no ports
     const wires = whole.wires.filter(({ fromId, toId }) => !isEmpty(fromId) && !isEmpty(toId));
     const made = new Set([...world.wires.values()].map(({ fromId, fromPort, toId, toPort }) => [fromId, fromPort, toId, toPort].join()));

@@ -1,4 +1,4 @@
-import { BaseEntity } from "./base_entity.js";
+import { ScreenEntity } from "./screen_entity.js";
 
 const COLOR_MODE_ADDRESS = 1048569;
 const CLEAR_ROW_ADDRESS = 1048570;
@@ -58,7 +58,7 @@ function colorForPixel(memory, pixel, colorMode) {
   ];
 }
 
-export class WireDigitalScreenEntity extends BaseEntity {
+export class WireDigitalScreenEntity extends ScreenEntity {
   static className = "gmod_wire_digitalscreen";
   static title = "Digital Screen";
   static printName = "Wire Digital Screen";
@@ -107,6 +107,40 @@ export class WireDigitalScreenEntity extends BaseEntity {
     this.config.screenHeight = this.screenHeight;
   }
 
+  /** Pixels that wires have written before any chip ran go to Lua. What chips have written is gone when they start again in another way. */
+  onLuaScreen(screen) {
+    if (!screen) return;
+    screen.setUp(this.screenWidth, this.screenHeight, 0);
+    for (const name of ["PixelX", "PixelY", "PixelG"]) if (this.inputs.get(name)?.value) screen.triggerInput(name);
+    // With the size a second time the client would draw all rows again
+    const inLua = new Set([SCREEN_HEIGHT_ADDRESS, SCREEN_WIDTH_ADDRESS, CLOCK_ADDRESS]);
+    for (const [address, value] of this.memory) if (!inLua.has(address) && value !== 0) screen.writeCell(address, value);
+    if (this.memory.get(CLOCK_ADDRESS) === 0) screen.writeCell(CLOCK_ADDRESS, 0);
+  }
+
+  /** See CircuitWorld.setWiremod(). */
+  clearScreen() {
+    this.writeCell(COLOR_MODE_ADDRESS, 0);
+    this.writeCell(CLEAR_SCREEN_ADDRESS, 0);
+    this.writeCell(CLOCK_ADDRESS, 1);
+  }
+
+  /** Chips change the size in Lua without a word. */
+  #readLuaSize() {
+    if (!this.luaScreen) return;
+    [this.screenWidth, this.screenHeight] = this.luaScreen.size;
+    for (const [address, value] of [[SCREEN_WIDTH_ADDRESS, this.screenWidth], [SCREEN_HEIGHT_ADDRESS, this.screenHeight]]) {
+      this.memory.set(address, value);
+      this.visibleMemory.set(address, value);
+    }
+    this._syncConfigFields();
+  }
+
+  getDupeSpawnData(options) {
+    this.#readLuaSize();
+    return super.getDupeSpawnData(options);
+  }
+
   _markPreviewDirty() {
     this.previewRevision += 1;
     this.previewPixels = null;
@@ -125,16 +159,19 @@ export class WireDigitalScreenEntity extends BaseEntity {
     if ("screenHeight" in patch) {
       this.writeCell(SCREEN_HEIGHT_ADDRESS, patch.screenHeight);
     }
+    this.#readLuaSize();
     this._syncConfigFields();
   }
 
   readCell(address) {
+    if (this.luaScreen) return this.luaScreen.readCell(address);
     const cell = Math.floor(Number(address));
     if (!Number.isFinite(cell) || cell < 0 || cell >= MAX_CELL_ADDRESS) return null;
     return this.memory.get(cell) ?? 0;
   }
 
   writeCell(address, value) {
+    if (this.luaScreen) return this.luaScreen.writeCell(address, value);
     const cell = Math.floor(Number(address));
     const number = Math.floor(Number(value ?? 0));
     if (
@@ -243,6 +280,10 @@ export class WireDigitalScreenEntity extends BaseEntity {
   }
 
   onInputChange(name, value) {
+    if (this.luaScreen) {
+      this.luaScreen.triggerInput(name);
+      return;
+    }
     const number = Number(value);
     if (name === "PixelX") {
       this.pixelX = Math.floor(number);
@@ -266,6 +307,10 @@ export class WireDigitalScreenEntity extends BaseEntity {
   }
 
   renderCardPreview() {
+    if (this.luaScreen) {
+      this.#readLuaSize();
+      return this.renderLuaPicture("wire-digitalscreen-box");
+    }
     const width = this.screenWidth;
     const height = this.screenHeight;
     const previewKey = `${width}x${height}:${this.previewRevision}`;

@@ -11,7 +11,7 @@ class Timer {
     this.#clock = clock;
     this.callback = callback;
     this.delayMs = delayMs;
-    this.repsLeft = reps; // with the run that it waits for, Infinity: until it is removed
+    this.repsLeft = reps; // how often it still runs, Infinity: until it is removed
     this.restart();
   }
 
@@ -48,15 +48,12 @@ class Timer {
     this.#clock.timers.delete(this);
   }
 
-  /** Called by the clock when it is due. The callback still sees the run that it is called for in repsLeft. */
+  /** Called by the clock when it is due. In the callback repsLeft is without this run, as in the game: 0 in the last one. */
   run() {
-    this.callback();
-    if (this.repsLeft <= 1) {
-      this.remove();
-      return;
-    }
     this.repsLeft -= 1;
-    if (!this.isPaused) this.restart();
+    this.callback();
+    if (this.repsLeft <= 0) this.remove();
+    else if (!this.isPaused) this.restart();
   }
 }
 

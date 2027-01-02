@@ -137,7 +137,8 @@ test("CD Lock grabs a free disc and carries it", async () => {
   world.step(50);
   assert.deepEqual(disk.angles, [0, 30, 0]);
 
-  const [weld] = registry.world.constraints.getConstraintsFor(lock);
+  const [noCollide, weld] = registry.world.constraints.getConstraintsFor(lock);
+  assert.equal(noCollide.type, "NoCollide");
   assert.equal(weld.type, "Weld");
   assert.deepEqual([weld.ent1, weld.ent2], [lock, disk]);
 

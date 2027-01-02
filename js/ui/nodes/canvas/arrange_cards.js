@@ -16,9 +16,9 @@ export function arrangeCards(world, entities, getCardBox, getPlace = () => ({ x:
   const ids = new Set(entities.map(({ id }) => id));
   const getCardId = (id) => world.entities.get(id)?.hostNodeId ?? id; // parts of a CD Drive have no cards of their own
   const links = [...world.wires.values()].map(({ fromId, toId }) => [getCardId(fromId), getCardId(toId)]), docks = [];
-  for (const { id, linkedPlugId, transmitter, other } of entities) {
+  for (const { id, linkedPlugId, transmitter, other, link } of entities) {
     if (linkedPlugId) docks.push([id, linkedPlugId]);
-    for (const partner of [transmitter, other]) if (partner) links.push([partner.id, id]);
+    for (const partner of [transmitter, other, link]) if (partner) links.push([partner.id, id]);
   }
   const areHere = (pair) => pair.every((id) => ids.has(id));
   const boxes = entities.map(({ id }) => ({ id, width: getCardBox(id).width, height: getCardBox(id).height }));
@@ -30,5 +30,6 @@ export function arrangeCards(world, entities, getCardBox, getPlace = () => ({ x:
   const box = getCommonBox(boxes.map((card) => ({ ...card, ...places.get(card.id) })));
   const { x, y } = getPlace(box);
   for (const [id, place] of places) world.updateNode(id, { position: { x: Math.round(place.x + x - box.x), y: Math.round(place.y + y - box.y) } });
+  world.turnLinks(entities);
   return { ...box, x, y };
 }

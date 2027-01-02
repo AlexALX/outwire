@@ -82,7 +82,7 @@ export function luaPatternToRegExp(pattern, flags = "") {
       if (map[next]) out += map[next];
       else out += next.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     } else {
-      out += ch;
+      out += "{}|\\".includes(ch) ? `\\${ch}` : ch; // they mean nothing in Lua
     }
   }
   return new RegExp(out, flags);

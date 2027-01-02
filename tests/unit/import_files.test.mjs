@@ -8,6 +8,7 @@ import { CodeFiles } from "../../js/ui/editor/files/code_files.js";
 import { saveForeignFiles } from "../../js/ui/editor/files/file_questions.js";
 import { compareWithFiles } from "../../js/ui/editor/files/foreign_files.js";
 import { listDupedCodes } from "../../js/ui/editor/files/dupe_codes.js";
+import { E2_LANGUAGE } from "../../js/ui/editor/languages/e2_language.js";
 import { readZippedCodes } from "../../js/ui/editor/files/import_files.js";
 
 const zipOf = (codes) => createZip(Object.entries(codes).map(([path, content]) => ({ path, content })));
@@ -67,18 +68,18 @@ test("a dupe gives the codes of its chips and what they include, the same ones o
     2: createChip(code, { _name: "A", filepath: "expression2/pc/a.txt", inc_files: { "lib/x": 'print("x")\r\n' } }),
     3: createChip("B = 1", { _name: "B", inc_files: { "lib/x": 'print("x")\n', "../y": 5 } }),
     4: { Class: "gmod_wire_expression2", _name: "with errors" }, 5: { Class: "prop_physics" }
-  } });
+  } }, E2_LANGUAGE);
   const x = list.filter(({ path }) => path === "lib/x.txt");
   assert.deepEqual(list.filter((file) => !x.includes(file)), [
     { path: "pc/a.txt", code, isMain: true, chips: ["A"], label: "pc/a.txt" }, { path: "", code: "B = 1", isMain: true, chips: ["B"], label: "B" }
   ]);
   assert.deepEqual(x.map(({ isMain }) => isMain), x.map(() => false));
-  assert.deepEqual(listDupedCodes({}), []);
+  assert.deepEqual(listDupedCodes({}, E2_LANGUAGE), []);
 });
 
 test("a dupe of the game can have several versions of one file", async () => {
   const dupe = decodeDupe(new Uint8Array(readFileSync(new URL("../../samples/dupes/alx_pc/flash_drive.txt", import.meta.url))));
-  const list = listDupedCodes(dupe);
+  const list = listDupedCodes(dupe, E2_LANGUAGE);
   assert.deepEqual(list.filter(({ isMain }) => isMain).map(({ path }) => path).sort(), ["alx_pc/HDD.txt", "alx_pc/HDD_Controller.txt", "alx_pc/USB_Device.txt"]);
   assert.match(list.find(({ path }) => path === "alx_pc/HDD.txt").code, /^@name HDD\n@inputs /);
   const versions = list.filter(({ path }) => path === "alx_pc/shared/_main_.txt");

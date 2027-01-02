@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { exportBlueprint, importBlueprint } from "../../js/circuit/blueprint.js";
 import { BeamKnob, chooseDirection, drawBeams, getBeamTexts } from "../../js/ui/nodes/canvas/beam_knob.js";
 import { CircuitHistory } from "../../js/ui/nodes/circuit_history.js";
-import { DishDocks } from "../../js/ui/nodes/canvas/dish_docks.js";
+import { LinkDocks } from "../../js/ui/nodes/canvas/link_docks.js";
 import { createTestCircuit, loadExample } from "./test_circuit.mjs";
 
 const LASER = "gmod_wire_data_transferer";
@@ -143,7 +143,7 @@ test("a beam goes through the dishes of its own Transferer", async () => {
 test("a dish clicks onto a Transferer, and several ones stand below each other", async () => {
   const { world, spawn } = createLasers();
   const getCardBox = (id) => ({ ...world.nodes.get(id).position, width: 300, height: 100 });
-  const docks = new DishDocks({ world, getCardBox });
+  const docks = new LinkDocks({ world, getCardBox });
   const [laser] = [await spawn(100, 50), await spawn(2000, 50)];
   const dishes = [];
   for (const y of [50, 174, 298]) {

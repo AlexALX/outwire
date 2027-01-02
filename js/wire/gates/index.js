@@ -3,6 +3,7 @@
 //
 // The parts of a gate:
 //   name, description
+//   limit          a warning for the user: what the gate cannot do here, although it does it in the game
 //   inputs         name -> id of the type
 //   compactInputs  inputs without a wire do not count, but the gate gets at least this number of values
 //   out            type of the only output, which is "Out", a number if there is no type

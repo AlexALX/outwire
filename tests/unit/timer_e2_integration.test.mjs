@@ -40,3 +40,12 @@ event fileErrored(FilePath:string, Status:number) {
   );
   assert.deepEqual(errors, []);
 });
+
+test("a lambda timer does not count the run that it is in", async () => {
+  const registry = createCoreRegistry();
+  const outputs = [];
+  registry.world.chat.subscribeOutput((output) => outputs.push(output.text));
+  await createChip(`timer("a", 0.01, 3, function() { print(timerRepsLeft("a") + " of " + timerGetReps("a")) })`, registry);
+  for (let i = 0; i < 6; i++) registry.world.clock.step(15);
+  assert.deepEqual(outputs, ["2 of 3", "1 of 3", "0 of 3"]);
+});

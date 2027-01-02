@@ -6,8 +6,18 @@
 //   document.querySelector("pre.e2-code").innerHTML = highlightE2(`print("Hello")`);
 //   const editor = new CodeEditor(document.getElementById("editor"), { code: `print("Hello")` });
 
+import { E2_FIELD } from "./ui/editor/expression2/e2_field.js";
+import { CodeEditor as CodeField } from "./ui/editor/field/code_editor.js";
+
 export { highlightE2 } from "./ui/editor/expression2/syntax_e2.js";
-export { CodeEditor } from "./ui/editor/field/code_editor.js";
+
+/** See ui/editor/field/code_editor.js for its options. */
+export class CodeEditor extends CodeField {
+  /** @param {HTMLElement} element @param {object} [options] */
+  constructor(element, options) {
+    super(element, { language: E2_FIELD, ...options });
+  }
+}
 
 // What is not red, each one is { types, functions, constants }: E2_NAMES is all of Wiremod and used by default,
 // E2JS_NAMES is only what this project can run. Others are made of them or are lists from a server:

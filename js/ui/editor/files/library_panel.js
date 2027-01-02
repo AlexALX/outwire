@@ -72,7 +72,7 @@ export function createLibraryPanel({ el, settings, files, openFile, removeFile, 
   };
 
   const showDupe = () => {
-    const { current: dupe } = keptDupe, nameEl = dupeEl.querySelector("span");
+    const dupe = keptDupe.current, nameEl = dupeEl.querySelector("span");
     dupeEl.hidden = !dupe;
     if (!dupe) return;
     nameEl.innerHTML = `<b>${escapeHtml(dupe.name)}</b><small>AdvDupe2 file, ${dupe.chips} chip${dupe.chips === 1 ? "" : "s"}</small>`;

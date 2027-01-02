@@ -10,7 +10,8 @@ test("every page has its name in the title, and in the toolbar as a button for t
   for (const [id, file] of Object.entries(FILES)) {
     const html = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
     const { title, icon } = PAGES[id];
-    assert.ok(html.includes(`<title>${title} - ${PROJECT.name}</title>`), file);
+    const pageTitle = title.startsWith(PROJECT.name) ? title : `${title} - ${PROJECT.name}`; // the name is there once
+    assert.ok(html.includes(`<title>${pageTitle}</title>`), file);
     assert.match(html, new RegExp(`<button [^>]*data-about[^>]*><i data-icon="${icon}"></i><b>${title}</b></button>`), file);
   }
 });
@@ -21,8 +22,8 @@ test("the window has the page, the disclaimer and the originals, and no links wi
     assert.ok(html.includes(PAGES[id].text) && html.includes(PROJECT.disclaimer) && html.includes(PROJECT.limits));
     assert.ok(!html.includes("undefined"));
     const links = [...html.matchAll(/<a href="([^"]*)"/g)].map((match) => match[1]);
-    assert.deepEqual(links, [...PROJECT.links, PROJECT.author, PROJECT.purpose, ...PROJECT.originals].map(({ href }) => href).filter(Boolean));
-    assert.ok(links.includes("https://github.com/wiremod/wire") && links.includes("https://github.com/wiremod/advdupe2"));
+    assert.deepEqual(links, [...PROJECT.links, PROJECT.author, PROJECT.purpose, ...PROJECT.originals, PROJECT.duplicator].map(({ href }) => href).filter(Boolean));
+    for (const name of ["wiremod/wire", "thegrb93/StarfallEx", "wiremod/advdupe2"]) assert.ok(links.includes(`https://github.com/${name}`), name);
   }
 });
 

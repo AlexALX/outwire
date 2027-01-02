@@ -36,10 +36,11 @@ What all pages have in common. The rules that most tasks need are in [AGENTS.md]
 - **Texts with formatting that somebody else may have written** go through `showMarkup()` (`markup_view.js`) or `parseMarkup()`
   (`js/libs/text_markup.js`), never through `innerHTML`. They need the class `markup`, by which `guardLinks()` finds their links too.
 - **Files and sounds for chips** are in the window "Files and Sounds" (button "Data", `user_files_modal.js`) of both pages, IndexedDB keeps them
-  (`UserFiles` in `js/platform/user_files.js`). Their paths start with `e2files/` for `fileLoad()` or `sound/` for `soundPlay()`, big and
+  (`UserFiles` in `js/platform/user_files.js`). Their paths start with `e2files/` for `fileLoad()`, `sf_filedata/` for `file.read()` of Starfall (the nodes page shows this list if Starfall is there, and the editor page for Starfall instead of that of E2) or `sound/` for `soundPlay()`, big and
   small letters are the same there. They are used before the files of the site with the same paths (`e2files/` of the local server,
-  `external/sound/`). What a chip writes can be read at once and is saved after a pause. Blueprints never contain them, which this window and
-  the one that saves a circuit say.
+  `external/sound/`). The right mouse button or a long press on a file copies its name, or its path as a chip needs it.
+  E2 and Starfall chips do not see the files of each other, as in the game (decision of the user), but this menu copies or moves a file or a folder to the
+  same place in the other list, if the site has Starfall. The editor page only shows one of these lists, so the message says where the files are. What a chip writes can be read at once and is saved after a pause. Blueprints never contain them, which this window and the one that saves a circuit say.
 - **Only types of the list in `js/libs/files.js`** can be added, read and written: that of the game (`file_extensions` of `e2lib.lua`) and more that is only
   data, also the files of ALX OS. Nothing that a computer can run, or a page with scripts (.html, .svg), may get into it. The window "Save File" (`written_file_modal.js`) refuses all other files of chips as unsafe (only .sys of ALX OS becomes .sys.txt), and a .zip if something else is in it.
   Other than in the game `fileList()` shows

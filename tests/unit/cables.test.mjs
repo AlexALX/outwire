@@ -277,8 +277,8 @@ test("both ends of a cord have the same settings", async () => {
   socket.updateConfig({ arrayInput: true, socketKey: "keyboard" }, world);
   assert.deepEqual([plug.config.arrayInput, plug.config.socketKey], [true, "keyboard"]);
   assert.deepEqual([[...plug.outputs.keys()], [...socket.outputs.keys()]], [["Out"], ["Out"]]);
-  assert.equal(socket.outputs.get("Out").value[1], 2);
-  socket.triggerInput("In", [4, 5]);
+  assert.equal(socket.outputs.get("Out").value[2], 2);
+  socket.triggerInput("In", [undefined, 4, 5]);
   assert.deepEqual(getValues(farSocket.outputs, "AB"), [4, 5]);
   plug.updateConfig({ arrayInput: false }, world);
   assert.equal(socket.config.arrayInput, false);

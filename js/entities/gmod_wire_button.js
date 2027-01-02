@@ -1,4 +1,5 @@
 import { BaseEntity } from "./base_entity.js";
+import { withOriginalClass } from "./original_class.js";
 
 export const USUAL_BUTTON_COLOR = "#d64545"; // it is red in the game when it is on
 
@@ -8,7 +9,13 @@ function getInk(color) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.24 ? "#1b1b1b" : "#ffffff";
 }
 
-export class WireButtonEntity extends BaseEntity {
+/**
+ * Wire Button (lua/entities/gmod_wire_button.lua). While the original code of Wiremod runs, a player uses it there, and it holds the button as long as the
+ * mouse does here: see lua_part.js.
+ */
+export class WireButtonEntity extends withOriginalClass(BaseEntity) {
+  #isOnInLua = false;
+
   static className = "gmod_wire_button";
   static title = "Button";
   static printName = "Wire Button";
@@ -40,13 +47,37 @@ export class WireButtonEntity extends BaseEntity {
   }
 
   _isOn() {
+    if (this.original) return this.#isOnInLua;
     return this.config.toggle ? this.config.toggledOn : this._held;
+  }
+
+  /** Is the mouse on it? Lua asks for it. */
+  get isHeld() {
+    return this._held;
+  }
+
+  /** ENT:Switch() of Lua */
+  onSwitched(isOn) {
+    this.#isOnInLua = isOn;
+    if (this.config.toggle) this.config.toggledOn = isOn;
+  }
+
+  #setUpLua() {
+    const { toggle, entityout, offValue, onValue } = this.config;
+    this.original.setUp(toggle, offValue, onValue, "", entityout);
+  }
+
+  onOriginal(part) {
+    if (part) {
+      part.call("set_on", this.config.toggle ? this.config.toggledOn : this._held);
+      this.#setUpLua();
+    } else this._applyState(this._isOn(), null);
   }
 
   _syncPorts() {
     const { entityout, offValue, toggle } = this.config;
-    this.adjustPorts("inputs", toggle ? [{ name: "Set", type: "n" }] : []);
-    this.adjustPorts("outputs", [
+    this.changePorts("inputs", toggle ? [{ name: "Set", type: "n" }] : []);
+    this.changePorts("outputs", [
       { name: "Out", type: "n", value: offValue },
       ...(entityout ? [{ name: "EntID", type: "n" }, { name: "Entity", type: "e" }] : [])
     ]);
@@ -66,6 +97,10 @@ export class WireButtonEntity extends BaseEntity {
   }
 
   onInputChange(name, value) {
+    if (this.original) {
+      this.original.triggerInput(name);
+      return;
+    }
     if (name === "Set" && this.config.toggle) {
       this.config.toggledOn = Number(value) !== 0;
       this._applyState(this.config.toggledOn, null);
@@ -73,6 +108,12 @@ export class WireButtonEntity extends BaseEntity {
   }
 
   pressDown(world, activator = world?.localPlayer ?? null) {
+    if (this.original) {
+      this._held = true;
+      world.playerWorld.useEntity(activator, this);
+      world.propagateWires();
+      return;
+    }
     if (this.config.toggle) {
       this.config.toggledOn = !this.config.toggledOn;
       this._applyState(this.config.toggledOn, world, activator);
@@ -83,6 +124,10 @@ export class WireButtonEntity extends BaseEntity {
   }
 
   pressUp(world) {
+    if (this.original) {
+      this._held = false; // Lua lets it go in its next Think()
+      return;
+    }
     if (this.config.toggle) return;
     if (!this._held) return;
     this._held = false;
@@ -90,7 +135,7 @@ export class WireButtonEntity extends BaseEntity {
   }
 
   trigger(world) {
-    if (this.config.toggle) {
+    if (this.config.toggle && !this.original) {
       this.pressDown(world);
     } else {
       this.pressDown(world);
@@ -136,11 +181,12 @@ export class WireButtonEntity extends BaseEntity {
     if ("onValue" in patch) this.config.onValue = Number(patch.onValue) || 0;
 
     this._syncPorts();
-    this._applyState(this._isOn(), world);
+    if (this.original) this.#setUpLua();
+    else this._applyState(this._isOn(), world);
   }
 
   think(_dt, world) {
-    if (!this.config.toggle && this._pulseTicksLeft > 0) {
+    if (this._pulseTicksLeft > 0) {
       this._pulseTicksLeft -= 1;
       if (this._pulseTicksLeft === 0) {
         this.pressUp(world);

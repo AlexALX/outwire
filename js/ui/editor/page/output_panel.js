@@ -14,13 +14,15 @@ import { attachSidePane } from "../../common/side_pane.js";
 export function createOutputPanel({ el, button, settings, onShow }) {
   const tabs = [...el.querySelectorAll("[data-output-tab]")];
   const views = new Map([...el.querySelectorAll("[data-output-view]")].map((view) => [view.dataset.outputView, view]));
-  const isShown = (tab) => settings.get("output") && settings.get("outputTab") === tab;
+  /** The pages for both languages have the same settings, but not the same tabs. */
+  const getTab = () => (views.has(settings.get("outputTab")) ? settings.get("outputTab") : "console");
+  const isShown = (tab) => settings.get("output") && getTab() === tab;
   const news = new NewsMarks({ tabs, button, isShown, isOpen: () => settings.get("output") });
 
   attachSidePane({ el, settings, width: "outputWidth", height: "outputHeight" });
   settings.watch((changes) => {
     if (!("outputTab" in changes || "output" in changes)) return;
-    const tab = settings.get("outputTab");
+    const tab = getTab();
     for (const btn of tabs) btn.setAttribute("aria-selected", String(btn.dataset.outputTab === tab));
     for (const [id, view] of views) view.hidden = id !== tab;
     el.dataset.tab = tab;

@@ -13,6 +13,9 @@ const LAMP = "models/props_wasteland/prison_lamp001c.mdl";
 
 const MODELS = Object.freeze({
   gmod_wire_expression2: "models/beer/wiremod/gate_e2.mdl",
+  starfall_processor: "models/spacecode/sfchip.mdl",
+  starfall_screen: "models/hunter/plates/plate2x2.mdl",
+  starfall_hud: "models/bull/dynamicbuttonsf.mdl",
   gmod_wire_gate: "models/jaanus/wiretool/wiretool_gate.mdl",
   gmod_wire_value: "models/kobilica/value.mdl",
   gmod_wire_button: "models/cheeze/buttons2/go.mdl",
@@ -22,6 +25,7 @@ const MODELS = Object.freeze({
   gmod_wire_digitalscreen: SCREEN,
   gmod_wire_consolescreen: SCREEN,
   gmod_wire_egp: SCREEN,
+  gmod_wire_egp_hud: "models/bull/dynamicbutton.mdl",
   gmod_wire_keyboard: "models/beer/wiremod/keyboard.mdl",
   gmod_wire_dhdd: "models/bull/gates/microcontroller2.mdl",
   gmod_wire_data_transferer: "models/jaanus/wiretool/wiretool_range.mdl",
@@ -49,6 +53,7 @@ const BOXES = Object.freeze({
   [MODELS.gmod_wire_hydraulic]: [-2.13, -2.13, -0.25, 2.13, 2.13, 3.38],
   [MODELS.prop_physics]: [-5.93, -5.93, -5.93, 5.93, 5.93, 5.93],
   [DISH]: [-20, -20, -20.4, 20, 20, 20], // about, only the height above the ground is known from builds
+  [MODELS.starfall_screen]: [-47.45, -47.45, -1.55, 47.45, 47.45, 1.55],
   [SCREEN]: [-23.73, -23.73, -1.55, 23.73, 23.73, 1.55],
   "models/props_lab/tpplugholder_single.mdl": [0, 0, 0, 6, 26, 20],
   "models/props_lab/tpplug.mdl": [-6, -8, -8, 14, 8, 8],

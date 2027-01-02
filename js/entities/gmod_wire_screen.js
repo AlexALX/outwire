@@ -1,4 +1,4 @@
-import { BaseEntity } from "./base_entity.js";
+import { ScreenEntity } from "./screen_entity.js";
 import { drawTextAt, fontMetrics, textSize } from "../wire/fonts.js";
 
 // GPU:RenderToWorld(nil, 188) on a model with a square screen, such as "Panel 1x1" in wiremonitors.lua (RatioX = 1):
@@ -44,7 +44,7 @@ function formatNiceNumber(n, compact = false) {
   return Number(n.toFixed(2)).toString();
 }
 
-export class WireNumScreenEntity extends BaseEntity {
+export class WireNumScreenEntity extends ScreenEntity {
   static className = "gmod_wire_screen";
   static title = "Wire Screen";
   static printName = "Wire Screen";
@@ -85,7 +85,7 @@ export class WireNumScreenEntity extends BaseEntity {
 
   _syncInputPorts() {
     const names = this.config.singleValue ? ["A"] : ["A", "B"];
-    this.adjustPorts("inputs", names.map((name) => ({ name, type: "n" })));
+    this.changePorts("inputs", names.map((name) => ({ name, type: "n" })));
   }
 
   onInputChange(name, value) {
@@ -94,6 +94,19 @@ export class WireNumScreenEntity extends BaseEntity {
     } else if (name === "B") {
       this.displayB = String(value ?? "");
     }
+    this.luaScreen?.triggerInput(name);
+  }
+
+  onLuaScreen(screen) {
+    if (!screen) return;
+    this.#setUpLua();
+    for (const name of this.inputs.keys()) screen.triggerInput(name);
+  }
+
+  /** ENT:Setup() */
+  #setUpLua() {
+    const { singleValue, singleBigFont, textA, textB, leftAlign, floor, formatNumber, formatTime } = this.config;
+    this.luaScreen?.setUp(singleValue, singleBigFont, textA, textB, leftAlign, floor, formatNumber, formatTime);
   }
 
   shouldRebuildNodeForConfig(key) {
@@ -111,6 +124,7 @@ export class WireNumScreenEntity extends BaseEntity {
     if ("textB" in patch) this.config.textB = String(patch.textB ?? "");
 
     this._syncInputPorts();
+    this.#setUpLua();
     world?.propagateWires?.();
   }
 
@@ -189,6 +203,7 @@ export class WireNumScreenEntity extends BaseEntity {
   }
 
   renderCardPreview() {
+    if (this.luaScreen) return this.renderLuaPicture("wire-screen-box");
     this._paintPreview();
     return {
       tag: "canvas",

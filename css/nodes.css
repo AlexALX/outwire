@@ -616,18 +616,21 @@
   z-index: 20;
 }
 
-/* A plug reaches into its socket, so its card has to be above that one, and that of a dish above its Transferer */
+/* A plug reaches into its socket, so its card has to be above that one, and that of a dish above its Transferer, a Starfall screen above its chip */
 .entity-card--gmod_wire_data_satellitedish,
+:is(.entity-card--starfall_screen, .entity-card--starfall_hud).has-link-connector,
 .entity-card--gmod_wire_plug {
   z-index: 3;
 }
 
 .entity-card--gmod_wire_data_satellitedish.is-dragging,
+:is(.entity-card--starfall_screen, .entity-card--starfall_hud).has-link-connector.is-dragging,
 .entity-card--gmod_wire_plug.is-dragging {
   z-index: 21;
 }
 
 .entity-card--gmod_wire_data_transferer.is-selected:not(.is-dragging),
+.entity-card--starfall_processor.has-link-connector.is-selected:not(.is-dragging),
 .entity-card--gmod_wire_socket.is-selected:not(.is-dragging) {
   z-index: 2;
 }
@@ -1333,9 +1336,21 @@
   image-rendering: pixelated;
 }
 
-.wire-egp-screen {
+:is(.wire-egp-screen, .starfall-screen) {
   cursor: crosshair;
   touch-action: none;
+}
+
+/* Its height is that of its model */
+:is(.entity-card--screen > .entity-card-body, .device-picture) canvas.starfall-screen {
+  height: auto;
+}
+
+/* Of a HUD, whose card is as small as others */
+:is(.starfall-screen, .egp-hud) {
+  display: block;
+  width: 100%;
+  background: var(--bg-deep);
 }
 
 :is(.entity-card--screen > .entity-card-body, .device-picture) .wire-egp-screen.is-translucent {
@@ -1539,6 +1554,14 @@
 .entity-card--gmod_wire_data_transferer,
 .entity-card--gmod_wire_data_satellitedish.connector-right {
   width: 300px;
+}
+
+.entity-card.has-link-connector.connector-right:not(.entity-card--screen) {
+  width: 300px;
+}
+
+.entity-card.has-link-connector.connector-right.entity-card--minimal:not(.entity-card--screen) {
+  width: 220px;
 }
 
 .entity-card--gmod_wire_plug.connector-right {
@@ -1791,6 +1814,14 @@
   line-height: 13px;
 }
 
+.egp-hud-switch {
+  cursor: pointer;
+}
+
+.egp-hud-switch:hover {
+  border-color: var(--accent);
+}
+
 .wire-puzzle-badge.is-linked {
   border-color: rgba(115, 218, 202, 0.55);
 }
@@ -1821,7 +1852,7 @@
     0 0 10px var(--indicator-color);
 }
 
-/* E2 quota/CPU usage readout (Wiremod E2 world tip) */
+/* E2 quota/CPU usage readout (Wiremod E2 world tip), and the CPU time of Starfall chips */
 .e2-perf-badge {
   display: flex;
   flex-direction: column;
@@ -1885,6 +1916,10 @@
 
 .plug-link-path--dish {
   stroke: var(--e2-typename);
+}
+
+.plug-link-path--starfall {
+  stroke: var(--kind-starfall);
 }
 
 /* The connectors themselves show it, but a double click there still pulls the plug out */

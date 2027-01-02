@@ -19,12 +19,24 @@ export const PAGES = {
       "Take codes out of AdvDupe2 files, and put changed ones back"
     ]
   },
+  starfall: { // the page of the editor too, for another language
+    title: "Starfall Editor",
+    icon: "chip",
+    tone: "starfall",
+    note: "Write and run Starfall code",
+    text: "An editor for Starfall, the Lua of the StarfallEx addon for Garry's Mod. The original code of StarfallEx runs the chips right here in the browser, without the game.",
+    points: [
+      "Run one chip and see its console, chat and errors",
+      "Look up functions in the Starfall Helper, with suggestions while you type",
+      "Link chips to screens and HUDs on the page \"Outwire Nodes\", which shows what they draw"
+    ]
+  },
   nodes: {
-    title: "E2 Nodes",
+    title: "Outwire Nodes",
     icon: "logo",
     tone: "logic",
     note: "Build circuits of chips and components",
-    text: "A canvas for Wiremod circuits: put E2 chips, gates, screens, buttons, drives and other components on it, wire them together and see them work.",
+    text: "A canvas for circuits of Wiremod and StarfallEx: put E2 and Starfall chips, gates, screens, buttons, drives and other components on it, wire them together and see them work.",
     points: [
       "Watch the values on ports and wires while the circuit runs",
       "Save circuits and parts of them as blueprints",
@@ -48,8 +60,8 @@ export const PAGES = {
 /** What the project says about itself. A link without href is not there yet and cannot be clicked. */
 export const PROJECT = {
   name: "Outwire",
-  text: "Expression 2 (E2JS) and other parts of Wiremod, rewritten in JavaScript for the browser.",
-  limits: "Not all functions of E2 are available: only the chips and their components are here, not the game around them. There is no physics or damage, and there are no vehicles, NPCs, bots or other players.",
+  text: "Expression 2 (E2JS) and other parts of Wiremod, rewritten in JavaScript for the browser. Starfall chips run the original Lua code of StarfallEx.",
+  limits: "Not all functions of E2 and Starfall are available: only the chips and their components are here, not the game around them. There is no physics or damage, and there are no vehicles, NPCs, bots or other players.",
   links: [
     { icon: "code", title: "Project", note: "Source code", href: "https://github.com/AlexALX/outwire" },
     { icon: "chat", title: "Report an Issue", note: "Bugs and proposals", href: "https://github.com/AlexALX/outwire/issues" }
@@ -57,9 +69,10 @@ export const PROJECT = {
   author: { icon: "user", title: "Made by AlexALX", note: "© 2026", href: "https://github.com/AlexALX" },
   purpose: { icon: "board", title: "ALX PC and ALX OS", note: "A computer made of E2 chips, and its system", href: "https://github.com/AlexALX/wiremod_e2_os" },
   originals: [
-    { icon: "chip", title: "Wiremod", note: "The original addon", href: "https://github.com/wiremod/wire" },
-    { icon: "package", title: "AdvDupe2", note: "Advanced Duplicator 2", href: "https://github.com/wiremod/advdupe2" }
+    { icon: "chip", title: "Wiremod", note: "Expression 2 and parts", href: "https://github.com/wiremod/wire" },
+    { icon: "code", title: "StarfallEx", note: "Starfall chips", href: "https://github.com/thegrb93/StarfallEx" }
   ],
+  duplicator: { icon: "package", title: "AdvDupe2", note: "Advanced Duplicator 2", href: "https://github.com/wiremod/advdupe2" },
   disclaimer: "This is an unofficial fan project. It is not affiliated with or endorsed by Facepunch Studios or Garry's Mod."
 };
 
@@ -89,6 +102,7 @@ export function drawAbout(id) {
         <div class="about-links">${drawLink(PROJECT.purpose)}</div>
         <h4>Based on</h4>
         <div class="about-links">${PROJECT.originals.map(drawLink).join("")}</div>
+        <div class="about-links">${drawLink(PROJECT.duplicator)}</div>
         <p class="window-note">${PROJECT.disclaimer}</p>
       </section>
     </div>

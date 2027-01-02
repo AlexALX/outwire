@@ -68,6 +68,15 @@ export class WireEntity extends Entity {
     if (kind === "outputs") this.#placeSpecialOutputs(this.#specialOutputs);
   }
 
+  /** For subclasses: the name of an output here by its name in the game, and the other way round. */
+  getOwnOutputName(gameName) {
+    return gameName;
+  }
+
+  getGameOutputName(name) {
+    return name;
+  }
+
   /** Does it have this one of SPECIAL_OUTPUTS? An output of its own can have the same name. */
   hasSpecialOutput(name) {
     return this.#specialOutputs.has(name);

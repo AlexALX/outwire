@@ -5,7 +5,7 @@
 /* Toolbar */
 
 .toolbar-brand .icon {
-  color: var(--kind-e2);
+  color: var(--main-file); /* that of the language */
 }
 
 /* The code */

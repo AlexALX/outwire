@@ -44,6 +44,7 @@ export const describeSitePart = ({ file, name, nodes }) =>
 /** Class name or id in the library -> group, icon, what the lists say about it, and its color if that is not the one of the group. */
 const KINDS = {
   gmod_wire_expression2: ["logic", "chip", "Runs E2 code", "e2"],
+  starfall_processor: ["logic", "chip", "Runs Starfall code: Lua", "starfall"],
   gmod_wire_gate: ["logic", "gate", "Logic, math and more"],
   gmod_wire_value: ["logic", "value", "Fixed values of any type"],
   gmod_wire_button: ["input", "button", "Toggle or hold"],
@@ -51,6 +52,9 @@ const KINDS = {
   gmod_wire_digitalscreen: ["screen", "screen", "Pixels, up to 512x512"],
   gmod_wire_consolescreen: ["screen", "console", "30x18 characters"],
   gmod_wire_egp: ["screen", "shapes", "Vector graphics"],
+  gmod_wire_egp_hud: ["screen", "shapes", "EGP over the view of the player"],
+  starfall_screen: ["screen", "screen", "For a Starfall chip", "starfall"],
+  starfall_hud: ["screen", "screen", "A Starfall chip draws over the view", "starfall"],
   gmod_wire_textscreen: ["screen", "text", "Lines of text"],
   gmod_wire_screen: ["screen", "number", "One or two numbers"],
   gmod_wire_indicator: ["screen", "lamp", "Changes its color"],

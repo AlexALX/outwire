@@ -1,4 +1,5 @@
 import { BaseEntity } from "./base_entity.js";
+import { withOriginalClass } from "./original_class.js";
 import { add, angleMatrix, dot, length, normalizeAngle, scale, sub } from "../libs/transform.js";
 
 const PORTS = ["A", "B", "C", "D", "E", "F", "G", "H"];
@@ -31,8 +32,9 @@ export const BEAM_TARGET = Object.freeze({
  *
  * Differences from Wiremod: the beam lies flat, config.direction is its yaw (0 is right on the canvas, 90 is up),
  * and it goes through everything that cannot receive it, also through its own dishes. There is no Data Store here, so "Send" does nothing.
+ * While the original code of Wiremod runs, the beam still is that of this class: js/wiremod/lua_part.js asks getBeam() what it hits.
  */
-export class WireDataTransfererEntity extends BaseEntity {
+export class WireDataTransfererEntity extends withOriginalClass(BaseEntity) {
   static className = "gmod_wire_data_transferer";
   static title = "Data Transferer";
   static printName = "Wire Data Transferer";
@@ -53,6 +55,7 @@ export class WireDataTransfererEntity extends BaseEntity {
   #time = 0;
   #nextThink = 0;
   #activeUntil = null; // time, null: nothing has come for a while
+  #isActive = false; // the same of Lua
 
   constructor(opts = {}) {
     super(opts);
@@ -68,9 +71,38 @@ export class WireDataTransfererEntity extends BaseEntity {
     for (const key of ["defaultZero", "ignoreZero"]) this.config[key] = Boolean(this.config[key]);
     if ("range" in patch) this.beamLength = this.config.range = clampRange(Number(patch.range) || 0);
     if ("direction" in patch) this.turnTo(Number(patch.direction) || 0);
+    if (this.original) this.#setUpLua("range" in patch);
+  }
+
+  #setUpLua(hasRange) {
+    const { range, defaultZero, ignoreZero } = this.config;
+    this.original.setUp(hasRange ? range : undefined, defaultZero, ignoreZero);
+  }
+
+  onOriginal(part) {
+    this.#activeUntil = null;
+    this.#isActive = false;
+    if (!part) return;
+    this.#setUpLua(false);
+    part.call("set_beam_length", this.beamLength); // the input can have changed it
+    for (const name of PORTS) if (this.inputs.has(name)) part.triggerInput(name);
+  }
+
+  /** ENT.Activated of Lua */
+  onActive(isActive) {
+    this.#isActive = isActive;
+  }
+
+  get #isReceiving() {
+    return this.original ? this.#isActive : this.#activeUntil !== null;
   }
 
   onInputChange(name, value) {
+    if (this.original) {
+      this.original.triggerInput(name);
+      this.beamLength = this.original.call("get_beam_length");
+      return;
+    }
     if (name === "Range") this.beamLength = clampRange(value);
   }
 
@@ -115,6 +147,7 @@ export class WireDataTransfererEntity extends BaseEntity {
   // --- Values --------------------------------------------------------------------
 
   think(dtMs) {
+    if (this.original) return;
     this.#time += dtMs / 1000;
     if (this.#time < this.#nextThink) return;
     this.#nextThink = this.#time + THINK_INTERVAL;
@@ -164,7 +197,7 @@ export class WireDataTransfererEntity extends BaseEntity {
 
   renderCardPreview() {
     const [status, way] = this.describeBeam();
-    const isReceiving = this.#activeUntil !== null;
+    const isReceiving = this.#isReceiving;
     return {
       previewKey: JSON.stringify([status, way, isReceiving]),
       tag: "div",

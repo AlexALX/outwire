@@ -5,16 +5,18 @@ import { closeOnBackdrop, createDialog, drawHeader } from "../../common/dialog.j
 
 /**
  * @param {string} title
- * @param {string} buttons HTML of the footer before "Close"
+ * @param {object} [options]
+ * @param {string} [options.buttons] HTML of the footer before "Close"
+ * @param {string} [options.theme] of the language of the codes, see CodeLanguage
  */
-export function createCompareDialog(title, buttons = "") {
+export function createCompareDialog(title, { buttons = "", theme = "" } = {}) {
   const dialog = createDialog("window compare-modal", title, `
     ${drawHeader({ icon: "compare", title })}
     <div class="compare-bar">
       <span class="compare-count"></span>
       <span class="window-note"></span>
     </div>
-    <div class="e2-code compare-view" tabindex="0"></div>
+    <div class="e2-code compare-view ${theme}" tabindex="0"></div>
     <footer class="window-footer">
       <span class="window-message" role="alert"></span>
       ${buttons}

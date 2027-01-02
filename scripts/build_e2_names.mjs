@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createCoreRegistry } from "../js/expression2/core/init.js";
 
-const CORE = new URL("../original_sources/lua_wire/entities/gmod_wire_expression2/core/", import.meta.url);
+const CORE = new URL("../original_sources/wire/lua/entities/gmod_wire_expression2/core/", import.meta.url);
 const TARGET = new URL("../js/ui/editor/expression2/e2_names.js", import.meta.url);
 const LINE_LENGTH = 110;
 

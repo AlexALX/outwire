@@ -37,9 +37,9 @@ export function createView(world) {
     }
   });
   view._plugDocks = new PlugDocks({ world, getCardBox: (id) => view.getCardBox(id) });
-  view._dishDocks = { getHost: () => null, getDocked: () => [] };
+  view._linkDocks = { getHost: () => null, getDocked: () => [], isDockable: () => false };
   view._boardDocks = new BoardDocks({
-    world, plugDocks: view._plugDocks, dishDocks: view._dishDocks,
+    world, plugDocks: view._plugDocks, linkDocks: view._linkDocks,
     getCardBox: (id) => view.getCardBox(id), getEntities: () => view.getCanvasEntities()
   });
   return view;

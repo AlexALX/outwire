@@ -158,18 +158,18 @@ export function registerCoreLuaPort(e2) {
 
   registerCallback("postinit", () => {
     const seenIds = new Set(["n"]);
-    const typeEntries = [["n", null]];
+    const typeIds = ["n"];
 
     const typesMap = e2.registry?.types;
     if (typesMap instanceof Map) {
       for (const entry of typesMap.values()) {
         if (!entry?.id || entry.id === "" || seenIds.has(entry.id)) continue;
         seenIds.add(entry.id);
-        typeEntries.push([entry.id, entry.zero ?? null]);
+        typeIds.push(entry.id);
       }
     }
 
-    for (const [id, zero] of typeEntries) {
+    for (const id of typeIds) {
       defineFunction(
         {
           signature: `select(n${id}...)`,
@@ -181,12 +181,12 @@ export function registerCoreLuaPort(e2) {
         (_self, args = [], argTypes = []) => {
           const index = Number(args[0] ?? 1);
           const values = args.slice(1);
-          if (!values.length) return zero;
+          if (!values.length) return e2.createDefault(id);
 
           const clamped = Math.max(1, Math.min(values.length, Math.floor(index) || 1));
           const valueTypes = argTypes.slice(1);
           if (clamped !== 1 && valueTypes.length === values.length && valueTypes[clamped - 1] !== id) {
-            return zero;
+            return e2.createDefault(id);
           }
           return values[clamped - 1];
         }

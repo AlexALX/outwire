@@ -150,7 +150,7 @@ export function registerHttpExtension(e2, options = {}) {
       .then((allowed) => {
         if (!allowed) throw new Error("Not allowed by the user");
         preq.tStart = clock.nowSec();
-        timerId = setTimeout(() => controller.abort(), timeoutSec * 1000);
+        timerId = setTimeout(() => controller.abort(new Error("The site did not answer in time")), timeoutSec * 1000);
         return sendRequest(url, { signal: controller.signal });
       })
       .finally(() => clearTimeout(timerId))

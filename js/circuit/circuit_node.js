@@ -80,6 +80,9 @@ const NODE_PROPS = Object.freeze({
   cardView: normalizeCardView,
   /** The edge with the connector of a plug, a socket..., "left" or "right". "": the usual one of its entity. */
   side: (value) => (value === "left" || value === "right" ? value : ""),
+  /** Shows the connector of an entity with `static hasOptionalConnector`: Starfall chips, screens and HUDs.
+   *  CircuitWorld sets it for whatever is linked. */
+  linkConnector: (value) => value === true,
   /** "right": the laser or the dish of an entity with beams stands at the right corner of its card, and so does the entity. */
   beamSide: (value) => (value === "right" ? value : ""),
   /** The id of the board that the card stands on, see boards.js. "": none, or nobody has looked yet. */
@@ -130,9 +133,10 @@ export class CircuitNode {
     return toWorldPlace({ x: this.position.x + this.anchor.x, y: this.position.y + this.anchor.y });
   }
 
-  /** The edge of the card that has the connector: "left" or "right", null: it has none. */
+  /** The edge of the card that has the connector: "left" or "right", null: it has none, or nobody has added it. */
   get connectorSide() {
-    const usual = this.entity?.constructor.connectorSide ?? null;
+    const { connectorSide: usual = null, hasOptionalConnector = false } = this.entity?.constructor ?? {};
+    if (hasOptionalConnector && !this.linkConnector) return null;
     return usual && (this.side || usual);
   }
 

@@ -15,6 +15,7 @@ import { decodeDupe, encodeDupe, encodeDupeCode } from "../../js/libs/advdupe2.j
 import { ALX_DRIVES } from "../../js/libs/alx_pc/drives.js";
 import { decodeByteText } from "../../js/libs/lua/byte_text.js";
 import { compressLzma } from "../../js/libs/lzma.js";
+import { writeStarfallChip } from "../../js/libs/starfall_dupe.js";
 import { angleMatrix, dot, localToWorld, matrixAngles } from "../../js/libs/transform.js";
 import { getSocketKey } from "../../js/wire/plug_models.js";
 import { listBlueprints, readBlueprintFile } from "../../js/ui/nodes/blueprints/blueprint_archive.js";
@@ -94,19 +95,19 @@ test("entities get their settings", async () => {
   assert.deepEqual([get(6).screenWidth, get(6).screenHeight], [64, 48]);
   assert.deepEqual([0, 1, 2].map((cell) => get(7).readCell(cell)), [0, 10, 20], "a table of Lua begins with 1");
   assert.deepEqual([get(7).rom, get(7).allowWrite], [true, false]);
-  assert.deepEqual([8, 9, 10].map((index) => get(index).className), ["gmod_wire_gate", "gmod_wire_egp", "gmod_wire_button"]);
+  assert.deepEqual([8, 9, 10].map((index) => get(index).className), ["gmod_wire_gate", "gmod_wire_egp_hud", "gmod_wire_button"]);
 });
 
 test("what cannot work here becomes a card: gates without a world, chips without a code", async () => {
   const { summary, get } = await paste({
-    1: { Class: "gmod_wire_gate", action: "entity_applyf", ...wired({ Vec: [2, "1"] }) },
+    1: { Class: "gmod_wire_gate", action: "entity_nothing", ...wired({ Vec: [2, "1"] }) },
     2: { Class: "gmod_wire_value", value: [{ DataType: "VECTOR", Value: "1,2,3" }] },
     3: { Class: "gmod_wire_expression2", _name: "broken" },
     4: { Class: "bad class <b>", Model: "x" }
   });
   assert.deepEqual(summary.foreign.map(({ title }) => title).sort(), ["bad class <b>", "gmod_wire_expression2", "gmod_wire_gate"]);
   assert.equal(get(1).inputs.get("Vec").type, "v");
-  assert.equal(get(1).config.note, 'Gate "entity_applyf"');
+  assert.equal(get(1).config.note, 'Gate "entity_nothing"');
   assert.equal(get(4).className, "foreign_entity", "no other text can be a class");
 });
 
@@ -185,6 +186,30 @@ test("codes of Starfall can be read, other data that is no text only says its si
   assert.deepEqual([damaged, bytes], ["Binary data, 90 bytes", "a\\x00\\xa3"]);
   const huge = listFields({ a: "x".repeat(900000), b: "y".repeat(900000), c: "z" });
   assert.deepEqual(huge.map(([, text]) => text.length < 100), [false, true, true], "it is saved with the circuit");
+});
+
+test("chips of Starfall come with their codes, ports and wires, and with what is linked to them", () => {
+  const info = { Wires: { A: { Src: 1, SrcId: "Out" } }, starfall: writeStarfallChip({ mainFile: "my/main.lua", files: { "my/main.lua": "--@name Я\n", "b.txt": "" }, userdata: "x\0\udcff" }) };
+  const ports = { _inputs: [["A"], ["NORMAL"]], _outputs: [["B", "wirelink"], ["STRING", "WIRELINK"]] };
+  const entities = {
+    1: { Class: "gmod_wire_button" },
+    2: { Class: "starfall_processor", Model: "models/a.mdl", ...ports, EntityMods: { SFDupeInfo: info, CreateWirelinkOutput: [true] } },
+    3: { Class: "starfall_screen", Model: "models/b.mdl", EntityMods: { SFLink: { link: 2 } } },
+    4: { Class: "starfall_hud", EntityMods: { SFLink: { link: 99 } } },
+    5: { Class: "starfall_processor", EntityMods: { SFDupeInfo: { starfall: { mainfile: "old", source: { old: "a(\x04b\x04)\x05c()" } }, starfalluserdata: "saved" } } },
+    6: { Class: "starfall_processor", ...ports }
+  };
+  const { blueprint, summary } = readDupeCircuit(decodeDupe(encodeDupe({ Entities: entities })), CLASSES), get = (index) => blueprint.entities.find(({ id }) => id === `dupe_${index}`);
+  const { config, ports: chipPorts, dupeInfo } = get(2);
+  assert.deepEqual([config.files, config.mainFile, config.model, config.codeFile, config.wirelinkOutput], [
+    { "my/main.lua": "--@name Я\n", "b.txt": "" }, "my/main.lua", "models/a.mdl", { path: "my/main.lua", isEdited: true }, true
+  ]);
+  assert.deepEqual([chipPorts, dupeInfo], [{ inputs: [["A", "n"]], outputs: [["B", "s"]] }, { userdata: "x\0\udcff" }]);
+  assert.deepEqual([get(3).dupeInfo, get(3).config.model, get(4).dupeInfo], [{ SFLink: { link: "dupe_2" } }, "models/b.mdl", undefined]);
+  assert.deepEqual([get(5).config.files, get(5).dupeInfo], [{ old: 'a("b")\nc()' }, { userdata: "saved" }]);
+  assert.deepEqual([get(6).className, get(6).config.note], ["foreign_entity", "Without a code"]);
+  assert.deepEqual(blueprint.wires.map(({ fromId, fromPort, toId, toPort }) => [fromId, fromPort, toId, toPort]), [["dupe_1", "Out", "dupe_2", "A"]]);
+  assert.deepEqual(summary.known.map(({ title }) => title), ["Starfall", "Button", "Starfall HUD", "Starfall Screen"]);
 });
 
 test("chips without a code keep all ports that the dupe knows", async () => {

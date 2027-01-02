@@ -14,12 +14,16 @@ import { createCdStore } from "../platform/cd_store.js";
 import { createCodeStore } from "../platform/code_store.js";
 import { createDupeStore } from "../platform/dupe_store.js";
 import { createBrowserFiles, openUserFiles } from "../platform/files.js";
-import { sendHttpRequest } from "../platform/http.js";
+import { sendHttpRequest, withFailureReport } from "../platform/http.js";
 import { PlayerInputController } from "../platform/keyboard.js";
 import { createBrowserSound } from "../platform/sound.js";
 import { CodeFiles } from "./editor/files/code_files.js";
 import { KeptDupe } from "./editor/files/kept_dupe.js";
+import { STARFALL_LANGUAGE } from "./editor/languages/starfall_language.js";
 import { ENTITY_CLASSES } from "../entities/index.js";
+import { LuaEntity } from "../entities/lua_entity.js";
+import { canRunLua } from "../glua/lua_addon.js";
+import { Wiremod } from "../wiremod/wiremod.js";
 import { CONTRAPTION_CLASSES } from "../contraptions/index.js";
 import { findDhddUse, findUsbChip } from "../libs/alx_pc/hdd.js";
 import { isCord } from "../libs/alx_pc/cables.js";
@@ -28,7 +32,16 @@ import { BOARD_SIZE, findFreePlace } from "../circuit/boards.js";
 import { CircuitWorld } from "../circuit/circuit_world.js";
 import { ReteWorldView } from "./nodes/rete_adapter.js";
 import { getShortcutKey, isConsoleKey, isNodeCanvasTarget, shouldHandleNodeShortcuts } from "./common/keyboard_shortcuts.js";
-import { createE2CodeModal } from "./nodes/windows/e2_modal.js";
+import { createCodeModal } from "./nodes/windows/code_modal.js";
+import { createE2Chips } from "./nodes/windows/e2_chips.js";
+import { createStarfallChips } from "./nodes/windows/starfall_chips.js";
+import { createPageStarfall } from "./lua/page_starfall.js";
+import { StarfallScripts } from "./lua/starfall_scripts.js";
+import { CIRCUIT_MODE, E2Mode } from "./common/e2_mode.js";
+import { LuaFiles, loadLua } from "./lua/lua_files.js";
+import { createRenderer, readPicture } from "./lua/lua_renderer.js";
+import { drawWiremodScreens } from "./nodes/shown_canvases.js";
+import { StarfallView } from "./nodes/starfall_view.js";
 import { importBlueprint } from "../circuit/blueprint.js";
 import { createBlueprintWindows } from "./nodes/blueprints/blueprint_windows.js";
 import { SiteParts } from "./nodes/blueprints/site_parts.js";
@@ -73,6 +86,9 @@ import { createChatPanel, registerChatConsoleCommands } from "./common/chat_pane
 import { escapeHtml } from "./common/escape_html.js";
 import { SPECIAL_OUTPUTS } from "../wire/wirelib.js";
 
+// For tests: nodes.html?nowasm is a browser without WebAssembly
+if (new URLSearchParams(location.search).has("nowasm")) globalThis.WebAssembly = undefined;
+
 document.getElementById("load-note").remove();
 document.querySelector(".page").classList.remove("is-loading"); // the browser draws it after this script
 attachHints();
@@ -80,7 +96,10 @@ attachAbout("nodes");
 const greeting = greetVisitor();
 fillIcons(document.body);
 
-const getChipName = (chipId) => getDisplayName(world.entities.get(chipId)) || "A chip";
+const STARFALL_REQUEST = "starfall"; // Starfall does not say which of its chips sends a request
+const E2_REQUEST = "e2"; // and neither does the original E2
+const CHIP_NAMES = new Map([[STARFALL_REQUEST, "A Starfall chip"], [E2_REQUEST, "An E2 chip"]]);
+const getChipName = (chipId) => (CHIP_NAMES.has(chipId) ? CHIP_NAMES.get(chipId) : getDisplayName(world.entities.get(chipId)) || "A chip");
 const webRequestModal = createWebRequestModal({ getChipName });
 const writtenFileModal = createWrittenFileModal({
   getChipName,
@@ -92,16 +111,22 @@ const writtenFiles = createWrittenFiles({
   isPaused: () => document.hidden
 });
 const userFiles = openUserFiles();
+const browserSound = createBrowserSound({ userFiles });
+const logError = (text) => consoleLog.add({ className: "nodes-console-line", html: `<span class="log-err">${escapeHtml(text)}</span>` });
+const sendChipRequest = withFailureReport(sendHttpRequest, logError);
+const e2Files = createBrowserFiles(userFiles);
+const offerWrittenFile = (file) => writtenFiles.add({
+  ...file,
+  read: () => userFiles.readBytes(`e2files/${file.path}`),
+  remove: () => userFiles.remove([`e2files/${file.path}`])
+});
+const getScreenSize = () => [window.innerWidth, window.innerHeight];
 const registry = createCoreRegistry({
-  sound: createBrowserSound({ userFiles }),
-  files: createBrowserFiles(userFiles),
-  http: sendHttpRequest,
-  getScreenSize: () => [window.innerWidth, window.innerHeight],
-  onFileWritten: (file) => writtenFiles.add({
-    ...file,
-    read: () => userFiles.readBytes(`e2files/${file.path}`),
-    remove: () => userFiles.remove([`e2files/${file.path}`])
-  }),
+  sound: browserSound,
+  files: e2Files,
+  http: sendChipRequest,
+  getScreenSize,
+  onFileWritten: offerWrittenFile,
   confirmHttpRequest: webRequestModal.confirm
 });
 const { clock } = registry.world;
@@ -223,10 +248,49 @@ const codeFiles = new CodeFiles({ store: createCodeStore() });
 const { includeCache } = codeFiles;
 const loadInclude = (path) => codeFiles.readInclude(path);
 
+// Without the files of StarfallEx a circuit keeps its Starfall chips, but they do not run, and the page does not offer new ones
+const starfallScripts = new StarfallScripts();
+const starfallFiles = new CodeFiles({ store: createCodeStore("e2js.starfall"), language: STARFALL_LANGUAGE, site: starfallScripts.site });
+/** Requests of Lua chips, the user allows them first. @param {string} chipId see CHIP_NAMES */
+const createLuaRequest = (chipId) => async (url, options) => {
+  if (!await webRequestModal.confirm({ url, chipId })) throw new Error("Not allowed by the user");
+  return sendChipRequest(url, options);
+};
+const writeToConsole = (line) => consoleLog.add({ className: "nodes-console-line", html: escapeHtml(line) });
+const starfall = createPageStarfall({
+  world: registry.world,
+  scripts: starfallScripts,
+  userFiles,
+  sound: browserSound,
+  http: createLuaRequest(STARFALL_REQUEST),
+  onPrint: writeToConsole,
+  onError: logError
+});
+// The original E2 is only there after "npm run fetch-wire", and only used if the user wants it
+const wiremodFiles = new LuaFiles("external/wiremod/", "Wiremod");
+const wiremod = new Wiremod({
+  world: registry.world,
+  loadLua,
+  loadScripts: () => wiremodFiles.loadScripts(),
+  e2Files,
+  onFileWritten: (path) => offerWrittenFile({ name: path, path, chipId: E2_REQUEST }),
+  createRenderer: () => createRenderer({ getScreenSize }),
+  readPicture,
+  sound: browserSound,
+  http: createLuaRequest(E2_REQUEST),
+  onPrint: writeToConsole,
+  onError: logError
+});
+const e2Mode = new E2Mode({ kind: CIRCUIT_MODE, canRun: canRunLua(), setOriginal: restartCircuit });
+
 const nodeClasses = new Map([...ENTITY_CLASSES, ...CONTRAPTION_CLASSES]);
 const playerInput = new PlayerInputController();
-const world = new CircuitWorld(nodeClasses, { e2: { registry, loadInclude, includeCache }, playerInput });
+const world = new CircuitWorld(nodeClasses, {
+  e2: { registry, loadInclude, includeCache }, starfall, wiremod: e2Mode.isOriginal ? wiremod : null, playerInput
+});
 const view = new ReteWorldView(document.getElementById("rete"), world);
+new StarfallView({ starfall, world, clock, view }).start();
+drawWiremodScreens(world);
 const busy = new BusyWindow();
 const onProgress = (done, total) => busy.setProgress(done, total);
 const MANY_NODES = 30; // take so long that the page has to say it
@@ -462,31 +526,65 @@ const dhddModal = createDhddModal({
   getDisplayName
 });
 
-const e2Modal = createE2CodeModal({
-  keptDupe: new KeptDupe(createDupeStore()),
-  registry,
-  files: codeFiles,
-  getIncludeSources: (entity) => entity?.includeSources ?? null,
-  getDisplayName,
-  onApply: async (entity, newCode, codeFile) => {
-    unsaved.mark();
-    includeCache.clear();
-    // A new upload reads the include files again and is not a dupe, like in GMod.
-    entity.markFreshUpload?.();
-    entity.code = newCode;
-    entity.config = entity.config || {};
-    entity.config.code = newCode;
-    if (codeFile) entity.config.codeFile = codeFile; // blueprints keep it, as "filepath" in the game
-    else Reflect.deleteProperty(entity.config, "codeFile");
-    await entity.compile(world);
-    await view.rebuildEntityNode(entity);
-    world.propagateWires();
+/** A chip has got another code: its file is kept by blueprints, as "filepath" in the game. @returns {Promise<string>} what is wrong with the code */
+async function finishUpload(entity, codeFile, start) {
+  unsaved.mark();
+  entity.config ??= {};
+  if (codeFile) entity.config.codeFile = codeFile;
+  else Reflect.deleteProperty(entity.config, "codeFile");
+  await start();
+  await view.rebuildEntityNode(entity);
+  world.propagateWires();
+  await view.syncConnectionsFromWorld?.();
+  view.refreshReadouts();
+  if (selectedEntity === entity) renderInspector(entity);
+  return entity.lastError || "";
+}
+
+const codeModals = {
+  gmod_wire_expression2: createCodeModal({
+    getDisplayName,
+    kind: createE2Chips({
+      registry,
+      files: codeFiles,
+      getWiremod: () => world.wiremod,
+      keptDupe: new KeptDupe(createDupeStore()),
+      upload: (entity, code, codeFile) => finishUpload(entity, codeFile, async () => {
+        includeCache.clear();
+        // A new upload reads the include files again and is not a dupe, like in GMod.
+        entity.markFreshUpload?.();
+        entity.code = code;
+        entity.config.code = code;
+        await entity.compile(world);
+      })
+    })
+  }),
+  starfall_processor: createCodeModal({
+    getDisplayName,
+    kind: createStarfallChips({
+      starfall,
+      files: starfallFiles,
+      keptDupe: new KeptDupe(createDupeStore("starfall")),
+      loadCode: async (url, { id }) => {
+        if (!await webRequestModal.confirm({ url, chipId: id })) throw new Error("Not allowed by the user");
+        return new TextDecoder().decode(await sendHttpRequest(url));
+      },
+      upload: (entity, files, mainFile, codeFile) => finishUpload(entity, codeFile, () => entity.upload(world, files, mainFile).catch(() => {})) // see lastError
+    })
+  })
+};
+
+/** The user has changed what runs the E2 chips, the screens and the CD parts. */
+function restartCircuit(isOriginal) {
+  return busy.run({ title: "Restarting the Circuit...", icon: "chip" }, async () => {
+    if (isOriginal) await busy.show(); // to start Lua takes more than a second
+    await world.setWiremod(isOriginal ? wiremod : null, onProgress);
     await view.syncConnectionsFromWorld?.();
     view.refreshReadouts();
-    if (selectedEntity === entity) renderInspector(entity);
-    return entity.lastError || "";
-  }
-});
+    if (selectedEntity) renderInspector(selectedEntity);
+  });
+}
+const openCode = (entity) => codeModals[entity.className].open(entity);
 
 function escapeAttr(v) {
   return String(v ?? "")
@@ -667,7 +765,7 @@ function getActionContext() {
     world,
     view,
     renderInspector,
-    openCodeModal: (target) => e2Modal.open(target),
+    openCodeModal: openCode,
     openDriveModal: cdWindows.openDriveModal,
     openDiscModal: cdWindows.openDiscModal,
     openDiscPicker: cdWindows.openDiscPicker,
@@ -889,6 +987,12 @@ function showConnectorSide({ connectorSide }) {
   }
 }
 
+/** Undo can take the connector of a Starfall card away too, and then the inspector has other fields. */
+function showLinkConnector({ entity, linkConnector }) {
+  const btn = inspectorEl.querySelector("[data-link-connector]");
+  if (btn && btn.getAttribute("aria-pressed") !== String(linkConnector)) renderInspector(entity);
+}
+
 /** Shows the settings of an entity, or else of the selected board. As long as several of them are selected it is about these. */
 function renderInspector(entity) {
   const selected = view.getSelected();
@@ -963,12 +1067,15 @@ function renderInspector(entity) {
   const specialOutputs = SPECIAL_OUTPUTS
     .map(({ name }) => ({ name, isOn: entity.hasSpecialOutput(name) }))
     .filter(({ name, isOn }) => canLink && (isOn || !entity.outputs.has(name)));
-  const specialOutputsHtml = !specialOutputs.length ? "" : `
+  const { hasOptionalConnector } = entity.constructor;
+  const linkConnectorHtml = !hasOptionalConnector ? "" : `
+          <button type="button" data-link-connector aria-pressed="${node.linkConnector}" data-hint="A connector for screens and HUDs at their chip. Both cards need it, and a chip takes as many as you want. Without it they lose their link.">Starfall Link</button>`;
+  const specialOutputsHtml = !specialOutputs.length && !linkConnectorHtml ? "" : `
     <div class="inspector-field" data-hint="Outputs with the entity itself, they can be added to every entity">
-      <span>Extra outputs</span>
+      <span>${hasOptionalConnector ? "Extra ports" : "Extra outputs"}</span>
       <div class="inspector-chips">
         ${specialOutputs.map(({ name, isOn }) => `
-          <button type="button" data-special-output="${name}" aria-pressed="${isOn}">${name}</button>`).join("")}
+          <button type="button" data-special-output="${name}" aria-pressed="${isOn}">${name}</button>`).join("")}${linkConnectorHtml}
       </div>
     </div>`;
 
@@ -1063,6 +1170,11 @@ function renderInspector(entity) {
     deleteBtn.onclick = () => removeNodes([entity]);
   }
 
+  const linkConnectorBtn = inspectorEl.querySelector("[data-link-connector]");
+  if (linkConnectorBtn) {
+    linkConnectorBtn.onclick = () => history.track(() => world.setLinkConnector(node.id, !node.linkConnector));
+  }
+
   for (const { name, isOn } of specialOutputs) {
     inspectorEl.querySelector(`[data-special-output="${name}"]`).onclick = async () => {
       world.setSpecialOutput(entity.id, name, !isOn);
@@ -1098,6 +1210,7 @@ world.subscribe(({ type, node, props, entityId }) => {
   if (isRenaming) showInspectorNames();
   if (type === "node:changed" && "color" in props) showNodeColors();
   if (type === "node:changed" && "side" in props && node.entity === selectedEntity) showConnectorSide(node);
+  if (type === "node:changed" && "linkConnector" in props && node.entity === selectedEntity) showLinkConnector(node);
   if (type === "node:changed" && "beamSide" in props && node.entity === selectedEntity) beamPanel?.update();
   if (type === "entity:removed" && (shownSelection || selectedEntity?.id === entityId)) {
     renderInspector(view.getSelectedEntities()[0]);
@@ -1139,7 +1252,7 @@ const openWindow = (entity) => deviceWindows.open(getContraptionOf(entity) ?? en
 
 /** What a double click opens, null: nothing. */
 function getOpener(entity) {
-  if (entity.constructor.capabilities?.codeEditor) return { title: "Open code", icon: "code", open: () => e2Modal.open(entity) };
+  if (entity.constructor.capabilities?.codeEditor) return { title: "Open code", icon: "code", open: () => openCode(entity) };
   const target = getContraptionOf(entity) ?? entity;
   const action = getDeviceShape(entity) ? null
     : target.getInspectorActions?.().find(({ id }) => id === "configure" || id === "openMemory");
@@ -1151,12 +1264,26 @@ view.onEntityAction = async (entity, action) => {
   await history.track(() => entity.performAction?.(action.actionId, action.payload ?? null, getActionContext()));
 };
 
+let hasWarnedOfStarfall = false;
+
+/** Says once why new Starfall chips do nothing. Later their cards still have the error. */
+function warnOfStarfall(entities) {
+  if (hasWarnedOfStarfall || canRunLua() || !entities.some((entity) => entity instanceof LuaEntity)) return;
+  hasWarnedOfStarfall = true;
+  showMessage({
+    title: "Starfall Cannot Run Here",
+    text: "Your browser does not support WebAssembly with exceptions, or it is switched off, so the Starfall compiler cannot be started. " +
+      "You can look at the code of Starfall chips and change it, but they do not run. Everything else works, Expression 2 too."
+  });
+}
+
 /** After blueprints: their chips have run, and some may have other ports now. */
 async function finishBlueprint(entities) {
   world.propagateWires();
   await view.syncConnectionsFromWorld?.();
   view.refreshReadouts();
   for (const { lastError, id } of entities) if (lastError) console.warn("Blueprint:", id, lastError);
+  warnOfStarfall(entities);
 }
 
 /**
@@ -1307,7 +1434,7 @@ const blueprints = createBlueprintWindows({
 blueprints.library.subscribe(() => pageFrame?.updateComponents());
 siteParts.loadList().then(() => pageFrame?.updateComponents());
 document.getElementById("blueprintsBtn").onclick = blueprints.openList;
-document.getElementById("userFilesBtn").onclick = createUserFilesModal(userFiles).open;
+document.getElementById("userFilesBtn").onclick = createUserFilesModal(userFiles, () => ["files", ...(hasStarfall ? ["starfall"] : []), "sounds"]).open;
 document.getElementById("saveCircuitBtn").onclick = blueprints.saveCircuit;
 
 const DEVICE_FORMATS = {
@@ -1392,7 +1519,7 @@ async function uploadFiles(chips) {
     const { path } = chip.config.codeFile;
     let error = "";
     try {
-      error = await e2Modal.uploadMain(chip);
+      error = await codeModals[chip.className].uploadMain(chip);
     } catch (err) {
       error = err?.message || String(err);
     }
@@ -1545,12 +1672,20 @@ async function addComponent(id, place) {
   history.addCreated(added);
   await view.waitForCards();
   view.select(added);
+  warnOfStarfall(added);
 }
 
+let hasStarfall = false;
 const components = listComponents();
+const listNewComponents = () => components.filter(({ id }) => hasStarfall || !(nodeClasses.get(id)?.prototype instanceof LuaEntity));
+starfallScripts.isThere().then((isThere) => {
+  hasStarfall = isThere;
+  pageFrame?.updateComponents();
+});
+wiremodFiles.isThere().then((isThere) => e2Mode.setThere(isThere));
 pageFrame = createPageFrame({
-  view, viewport, clock, chat: chatWindow, edits, history, scene, isWindowOpen, blueprints,
-  getComponents: () => [...components, ...blueprints.library.get("parts").map(describePart), ...siteParts.getComponents().map(describeSitePart)]
+  e2Mode, view, viewport, clock, chat: chatWindow, edits, history, scene, isWindowOpen, blueprints,
+  getComponents: () => [...listNewComponents(), ...blueprints.library.get("parts").map(describePart), ...siteParts.getComponents().map(describeSitePart)]
 });
 
 /** The address can name a circuit of the site: nodes.html#blueprint=alx_pc/full_pc. It stays there, so that a reload opens it again. */

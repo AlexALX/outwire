@@ -5,6 +5,7 @@
 import { closeOnBackdrop, createDialog, drawHeader, openDialog } from "../../common/dialog.js";
 import { drawIcon } from "../../common/icons.js";
 import { getFileName, isSameFile } from "./code_files.js";
+import { isOther } from "./foreign_files.js";
 import { createCompareDialog } from "../compare/compare_dialog.js";
 import { CompareView } from "../compare/compare_view.js";
 import { escapeHtml } from "../../common/escape_html.js";
@@ -12,12 +13,13 @@ import { escapeHtml } from "../../common/escape_html.js";
 /** @typedef {import("./foreign_files.js").ForeignFile} ForeignFile */
 
 const SOURCE_TITLES = { chip: "Chip", "zip file": "Zip File", "AdvDupe2 file": "AdvDupe2 File" };
-const STATES = { same: "Same", different: "Different", missing: "Not here", unknown: "Cannot be compared" };
+const STATES = { same: "Same", different: "Different", missing: "Not here", unknown: "Cannot be compared", web: "From the Internet" };
 const HINTS = {
   same: "It has the same code as the file here",
   different: "It has another code than the file here",
   missing: "There is no file with this path here",
-  unknown: "The file here cannot be read now"
+  unknown: "The file here cannot be read now",
+  web: "The chip includes it by its address, it needs no file here"
 };
 
 const BUTTONS = {
@@ -48,7 +50,7 @@ const isDupedChip = ({ isMain, chips }) => Boolean(isMain && chips);
 
 /** Chips of an AdvDupe2 file and all that is not the same as here are chosen at first, but only one version of a file: the one that is here already. */
 function isChosenAtFirst(files, file) {
-  if (!file.path || file.state === "same") return !file.path || isDupedChip(file);
+  if (!file.path || !isOther(file)) return !file.path || isDupedChip(file);
   const versions = getVersions(files, file);
   return versions[0] === file && versions.every(({ state }) => state !== "same");
 }
@@ -71,16 +73,18 @@ function drawFile(files, file) {
 /**
  * @param {object} options
  * @param {object} options.names see highlightE2()
+ * @param {import("../languages/e2_language.js").CodeLanguage} options.language
  * @param {string} options.title @param {string} options.icon
  * @param {"chip"|"zip file"|"AdvDupe2 file"} options.source where the files are from
  * @param {"open"|"save"} options.mainAction the button at the end
  * @param {string} [options.saveNote] what "Save as Files" does too, for its hint
  */
-export function createPickFilesModal({ names, title, icon, source, mainAction, saveNote }) {
+export function createPickFilesModal({ names, language, title, icon, source, mainAction, saveNote }) {
   const dialog = createDialog("window pick-modal", title, createTemplate({ title, icon, mainAction, saveNote }));
+  dialog.dataset.language = language.folder;
   closeOnBackdrop(dialog);
   const listEl = dialog.querySelector(".pick-list"), allBtn = dialog.querySelector("[data-action=all]");
-  const compare = createCompareDialog(`Compare with the ${SOURCE_TITLES[source]}`);
+  const compare = createCompareDialog(`Compare with the ${SOURCE_TITLES[source]}`, { theme: language.theme });
   let files = [];
 
   const getBoxes = () => [...listEl.querySelectorAll("input")];
@@ -112,7 +116,7 @@ export function createPickFilesModal({ names, title, icon, source, mainAction, s
   listEl.addEventListener("click", (e) => {
     const file = files[e.target.closest("[data-compare]")?.dataset.compare];
     if (!file) return;
-    compare.show(new CompareView(file.local, file.code, names), file.path, `Red lines are in the file here, green ones are in the ${source}.`);
+    compare.show(new CompareView(file.local, file.code, names, null, language.highlight), file.path, `Red lines are in the file here, green ones are in the ${source}.`);
     openDialog(compare.dialog);
     compare.viewEl.focus();
     compare.viewEl.scrollTo(0, 0);
@@ -126,7 +130,7 @@ export function createPickFilesModal({ names, title, icon, source, mainAction, s
      */
     async open(name, list) {
       files = list;
-      const others = files.filter(({ state }) => state !== "same");
+      const others = files.filter(isOther);
       const shown = files.filter((file) => file.state !== "same" || isDupedChip(file)), same = files.filter((file) => !shown.includes(file));
       const draw = (group) => group.map((file) => drawFile(files, file)).join("");
       const hasVersions = files.some((file) => getVersions(files, file).length > 1);

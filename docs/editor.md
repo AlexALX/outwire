@@ -2,8 +2,16 @@
 
 Files, tabs, errors and warnings on both pages with an editor. The rules that most tasks need are in [AGENTS.md](../AGENTS.md).
 
-- **The editor page works in the same way:** `ViewSettings` of `js/ui/editor/page/view_settings.js`, `data-...` of the body and
-  `page_frame.js`, which also has the keys. Tokens, AST and variables are long texts, so `editor_page.js` only makes them while
+- **The editor page is for one language at a time:** `editor.html` for E2, `editor.html?language=starfall` for Starfall (`getEditorPage()` and `readEditorPage()` of `passed_code.js`).
+  Each has its own files, tabs, kept AdvDupe2 file and chip, so nothing in a tab has to say its language, and both can be open and run at once. They share the settings of the view.
+  `editor.html` is written for E2, `showStarfallPage()` changes its texts and takes away Variables, Tokens and AST. The button "Starfall" is only
+  there with the files of StarfallEx (`StarfallScripts.isThere()`). It opens the other page in the same tab of the browser: opened files come back
+  with their changes, the chip starts again.
+- **What runs a code is a `CodeRunner`:** `e2_runner.js` or `starfall_runner.js` in `js/ui/editor/page/`. `editor_page.js` does not ask for the language if it can ask the runner or `files.language`.
+  The one of Starfall comes with `import()`, so E2 loads nothing of it.
+- **E2 runs in two ways:** with the code of this project or the original one of Wiremod (`switched_runner.js`), see [original_e2.md](original_e2.md).
+- **The editor page works in the same way as the nodes page:** `ViewSettings` of `js/ui/editor/page/view_settings.js`, `data-...` of the body and
+  `page_frame.js`, which also has the keys. Tokens, AST and variables are long texts, so `e2_runner.js` only makes them while
   their tab can be seen. "Run" starts the tab that is shown, and the chip goes on while the user looks at others (`started`): to open something
   never runs it, as it can be a part of what runs. Only when the page opens it runs what it shows. Without any tabs from the last time it opens an example, but not after the user has
   closed them all (`isFirstTime`). A click on the error in the status line goes to its place, which `findErrorPlace()` reads from the text,
@@ -41,6 +49,11 @@ Files, tabs, errors and warnings on both pages with an editor. The rules that mo
 - **More tabs than there is room for** (`tab_scroll.js`): two arrows and a menu with all tabs come beside "New code" and go away again, and the wheel goes
   through them above the whole line. If there is room is measured as if these buttons were not there, or they would come and go. On touch screens a finger
   moves the tabs, so only the menu is there.
+- **Languages:** everything around a code (files, tabs, lists, the windows "Export", "Import" and "Compare") gets what it has to know of its language from `files.language`, a
+  `CodeLanguage` of `js/ui/editor/languages/`: how paths and includes are read, the colors and the theme, what a new file has, its chips in AdvDupe2 files. So nothing there may call functions of E2 by itself. `CodeEditor`
+  has the option `language`, without it the code is E2: other projects use it so.
+- **The window for the codes of chips** (`createCodeModal()` of `js/ui/nodes/windows/code_modal.js`) is made once for E2 and once for Starfall, each with its own files and tabs. What is
+  different is in a `ChipKind`: `e2_chips.js` and `starfall_chips.js`. What follows is about that of E2.
 - **The E2 window of the nodes page** is one editor for all chips, as in the game, with the same panel with all files
   (`createLibraryPanel()`). The chip is only where the code goes: "Open code" shows the main file of the chip, or the file of it that was
   shown the last time, and "Download from Chip" lists the files that the chip has (`includeFiles`), says which ones are not the same as here, and opens them as
@@ -60,11 +73,11 @@ Files, tabs, errors and warnings on both pages with an editor. The rules that mo
   tabs. `readZip()` unpacks 100 MB of one file at most: a small zip file can have gigabytes in it. Paths start after a folder `expression2/` if there is one. Nothing is saved before the user has chosen, and files of theirs are only
   replaced after a question. Tabs from there have an `origin`, as those from a chip.
 - **"Import" of an AdvDupe2 file** (`isDupeFile()`, they are called `.txt` too; the user never reads "dupe", but "AdvDupe2") takes the codes of all
-  chips in it and what they include (`listDupedCodes()` of `dupe_codes.js`, `js/libs/e2_dupe.js` knows the tables) and shows the same window, with the chips always at the top. "Save as Files" opens the main files of the chosen chips
+  chips in it and what they include (`listDupedCodes()` of `dupe_codes.js`, `language.dupes` knows the tables) and shows the same window, with the chips always at the top. "Save as Files" opens the main files of the chosen chips
   in tabs too, and so does an import without any differences, which shows no window. Codes that are the same as here are opened as the files that they are. Chips of one dupe can have different versions of a file, as they were
   uploaded on different days: the window says from which chip each one is, and only one version can be chosen. A chip without a file (`path` is "") is
   called by its name, and saving asks for its path.
-- **The AdvDupe2 file stays after the import** (`KeptDupe`, only the last one, in a database of its own, shared by all pages) until the user puts it
+- **The AdvDupe2 file stays after the import** (`KeptDupe`, only the last one of each language, in a database of its own, shared by all pages) until the user puts it
   away: it is above the list of files, in the toolbar (`dupe_button.js`, as the panel and the status line can be closed) and in the window "Export". `createExportDupeModal()` lists what is another code here now (`listChanges()`): a tab that
   was opened from the file counts first, it is found by its `note` (`getDupeNote()`), then the file that this tab was saved as, under whatever name (`follow()`, `onSaved` of `EditorTabs`), then the
   tab or the file with the path. A chip without a path is never looked for by its name: many are called "generic". Only what has changed since the import is
@@ -95,11 +108,18 @@ Files, tabs, errors and warnings on both pages with an editor. The rules that mo
   them. It has the switch that turns the suggestions off, for both pages (`e2editor.helper` in localStorage). The descriptions of both are in
   `e2_docs.js`, made by `scripts/build_e2_docs.mjs` from those of Wiremod. It has 300 KB, so it is only loaded with the first suggestion or
   the helper, by `loadE2Reference()`. Suggestions are only what this project has, the helper can show what only the game has too. A test compares the file with the registry.
+  What a function or an event cannot do here although it does it in the game (`limit` of its entry) is shown in the color of warnings by both. The texts are in
+  `scripts/e2_limits.mjs`, the script puts them into `e2_docs.js` and fails for a name that is not here. With `isForGame` they are not shown: the codes are for the game then.
+- **What they know of a language** comes from outside, as the option `assist` of `createCompletion()` (`CodeAssist` in `expression2/e2_assist.js`) and as the
+  `HelperLanguage` of `createCodeHelper()` (`code_helper.js`), which `createE2Helper()` and `createStarfallHelper()` only fill. `assist/` never asks E2 or Starfall for something
+  by itself. That of Starfall is described in [starfall.md](starfall.md).
 - **The main file belongs to the chip, not to the files** (`config.codeFile` with `path` and `isEdited`, `filepath` in dupes of the game): one
   file can be included by several others that chips run. While the opened file is a part of the program of the chip, the chip keeps its main file,
   any other opened file becomes the new one, and the user can choose (`ChipTarget`). `isEdited` says that the chip has a code of its own and not
   that of the file. What a chip has included comes from the chip itself, the other files that include one from `findMains()` of
   `CodeFiles`, for which the manifest has `includes`. The editor page has no main file: "Run" runs what is opened.
+- **The text field knows no language:** `CodeEditor` in `field/` gets a `FieldLanguage`, `E2_FIELD` or `STARFALL_FIELD` (`e2_field.js`, `starfall_field.js`), and the
+  `CodeLanguage` of our pages has all of it too. The files for other projects, `js/editor.js` and `js/starfall_editor.js`, give it their own one, so none of them loads the other language.
 - **The editor works without E2** (`js/editor.js`): `js/ui/editor/field/` and what it needs import nothing of the
   other layers, and `css/expression2/e2_editor.css` uses no other styles. What is not in its `names` is red, as functions of
   disabled extensions in the game. Our pages give it the registry that runs the chips. Without E2 there are two sets in
@@ -109,9 +129,9 @@ Files, tabs, errors and warnings on both pages with an editor. The rules that mo
   as all the rest of it. `createCompletion()` of `assist/auto_completion.js` puts the list, the arguments and `InsertedEnds` together, and the
   editor only calls `insert()`, `update()`, `close()` and `handleKey()` of it. Other projects have a file for each, `js/editor_completion.js` and
   `js/editor_helper.js`, with styles of their own. Our pages open the helper with keys of the whole page, so they do not give it to the editor.
-  A test checks what comes along with each of the three files.
+  Those of Starfall are `js/starfall_editor.js`, `starfall_editor_completion.js` and `starfall_editor_helper.js`. A test checks what comes along with each of these files.
 - **Styles of the helper for other projects:** its window needs `css/base.css` (colors, sizes, icons, search field) and `css/window.css` (frame, buttons and
-  fields of all windows) too. `npm run build:e2` puts them into one file with `@scope`, see `scripts/helper_styles.mjs`, so nothing of it
+  fields of all windows) too. `npm run build:e2` and `npm run build:starfall` put them into one file with `@scope`, see `scripts/helper_styles.mjs`, so nothing of it
   changes the page around. A variable or a class that the helper needs has to be in these three files, a test checks the variables.
 - **The page of the tests** has the frame of the editor page too: `TestRunner` (`js/ui/tests/test_runner.js`) knows nothing of the
   page and only says that something has changed, `tests_page.js` then draws at most once per frame. The list has a part for every

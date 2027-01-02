@@ -6,4 +6,8 @@
 //   import { createCompletion } from "./js/editor_completion.js";
 //   new CodeEditor(element, { completion: createCompletion({ isForGame: true }) }); // also functions that only the game has
 
-export { createCompletion } from "./ui/editor/assist/auto_completion.js";
+import { createCompletion as create } from "./ui/editor/assist/auto_completion.js";
+import { e2Assist } from "./ui/editor/expression2/e2_assist.js";
+
+/** See ui/editor/assist/auto_completion.js for its options. @param {object} [options] */
+export const createCompletion = (options) => create({ assist: e2Assist, ...options });

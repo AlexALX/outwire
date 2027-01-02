@@ -1,10 +1,11 @@
 import { BaseEntity } from "./base_entity.js";
 import { DEFAULT_CHIP_NAME } from "../expression2/core/selfaware.js";
 import { normalizeIncludeKey } from "../expression2/base/preprocessor.js";
-import { compileProgram, readHeader, readProgram } from "../expression2/base/program.js";
+import { compileProgram, readHeader, readProgram, readVariables } from "../expression2/base/program.js";
 import { Chip } from "../expression2/chip/chip.js";
 import { decodeDupeVars, encodeDupeVars, getDupeVars } from "../expression2/chip/dupe.js";
-import { describeLoad } from "../expression2/chip/quotas.js";
+import { describeLoad, getQuotas } from "../expression2/chip/quotas.js";
+import { collectIncludes } from "../wiremod/includes.js";
 import { SOLID_TYPES } from "../world/entities.js";
 
 /** Include files (Map or plain object) -> Map keyed by normalized include path. */
@@ -25,6 +26,7 @@ export class WireExpression2Entity extends BaseEntity {
   static title = "Expression 2";
   static printName = "Wire Expression 2";
   static category = "Wiremod";
+  static runtime = "e2";
   static capabilities = {
     codeEditor: true
   };
@@ -57,6 +59,25 @@ export class WireExpression2Entity extends BaseEntity {
     super.initialize(world);
   }
 
+  /** The circuit has changed what runs the code of chips, see CircuitWorld.setWiremod(): the chip starts again, with the include files that it has. */
+  async changeRuntime(world) {
+    if (!this.chip) return;
+    this.chip.stop();
+    this.chip = this._createChip(world);
+    this.useSavedIncludes = this.includeFiles.size > 0;
+    await this.compile(world);
+  }
+
+  /** Ports that Lua makes: a new input has the value of its wire at once, and the page hears of them. */
+  adjustPorts(kind, list) {
+    if (!this.chip?.isLua) return super.adjustPorts(kind, list);
+    if (this.chip.isStarting) return undefined; // those of the header stay, wires need them
+    super.adjustPorts(kind, kind === "outputs" ? list : list.map((port) => (
+      { ...port, value: port.value ?? this._world?.getWiredInputValue(this.id, port.name) }
+    )));
+    return undefined;
+  }
+
   /** A new upload renames the chip and shows its ports, also if the code turns out to have an error. */
   _readHeader() {
     const header = readHeader(this.code);
@@ -66,15 +87,21 @@ export class WireExpression2Entity extends BaseEntity {
 
   /** ENT:GetGateName(): the @name of the code, or what the chip has made of it with setName(). */
   getName() {
-    return this.gateName;
+    return this.shownName;
+  }
+
+  /** In Lua a chip keeps its name there. */
+  get shownName() {
+    return (this.chip?.isLua && this.chip.load?.name) || this.gateName;
   }
 
   getTipName() {
-    return this.gateName === DEFAULT_CHIP_NAME ? super.getTipName() : this.gateName;
+    const name = this.shownName;
+    return [DEFAULT_CHIP_NAME, "(generic)"].includes(name) ? super.getTipName() : name;
   }
 
   getDebugName() {
-    return this.gateName;
+    return this.shownName;
   }
 
   /** A new upload from the editor: no saved include files, no dupe state. */
@@ -133,7 +160,7 @@ export class WireExpression2Entity extends BaseEntity {
 
   /** Outputs and persist variables of the running chip (Wiremod: ENT._vars). */
   getDupeVars() {
-    const vars = this.chip?.context ? getDupeVars(this.chip) : {};
+    const vars = this.chip?.isLua ? this.chip.readVariables() : this.chip?.context ? getDupeVars(this.chip) : {};
     // Inputs are restored from the wires, not from the blueprint.
     for (const name of this.inputs.keys()) {
       Reflect.deleteProperty(vars, name);
@@ -234,6 +261,7 @@ export class WireExpression2Entity extends BaseEntity {
   }
 
   _createChip(world) {
+    if (world.wiremod) return this._createLuaChip(world);
     let shown = null; // the output that the page knows: { context, count }
     return new Chip(world.e2.registry, {
       id: this.id,
@@ -250,6 +278,61 @@ export class WireExpression2Entity extends BaseEntity {
         world.emit({ type: "entity:error", entity: this });
       }
     });
+  }
+
+  /** The same for the original code of Wiremod. */
+  _createLuaChip(world) {
+    getQuotas(world.e2.registry); // their convars with our descriptions, before Lua makes them
+    return world.wiremod.createChip(this, {
+      onError: (err) => {
+        this.lastError = err.message;
+        world.emit({ type: "entity:error", entity: this });
+      },
+      // Another chip has changed its code (remoteSetCode), or it has started again
+      onNewCode: () => {
+        const { code, files } = this.chip.readCode();
+        if (code !== this.code) {
+          this.code = code;
+          this.config.code = code;
+          Reflect.deleteProperty(this.config, "codeFile");
+          this.includeFiles = toIncludeFilesMap(files);
+          this.includeSources = Object.fromEntries(this.includeFiles);
+          this.useSavedIncludes = true;
+          this.loadsMissingIncludes = false;
+        }
+        if (!this.chip.lastError) this.lastError = "";
+        queueMicrotask(() => {
+          if (!this.valid) return;
+          world.dropDanglingWires(this.id);
+          world.emit({ type: "entity:ports-changed", entityId: this.id, entity: this });
+        });
+      }
+    });
+  }
+
+  /** compile() for the original code of Wiremod, which does not need the compiler of this project. */
+  async _compileInLua(world, dupe) {
+    const { chip } = this, { includeCache, loadInclude } = world.e2;
+    const saved = this.useSavedIncludes ? this.includeFiles : null;
+    const files = await collectIncludes(this.code, async (name) => {
+      const key = normalizeIncludeKey(name) || name;
+      if (saved?.has(key)) return saved.get(key);
+      if (!this.loadsMissingIncludes) return null;
+      if (!saved && includeCache?.has(key)) return includeCache.get(key);
+      const text = await Promise.resolve(loadInclude(key, this.config.codeFile?.path || `${this.id}.txt`, key)).catch(() => null);
+      if (!saved && typeof text === "string") includeCache?.set(key, text);
+      return text ?? null;
+    });
+    if (!this.valid || this.chip !== chip) return;
+    for (const text of Object.values(files)) this._addPorts(readHeader(text));
+    this.includeFiles = toIncludeFilesMap(files);
+    this.includeSources = Object.fromEntries(this.includeFiles);
+    const types = dupe && new Map([this.code, ...Object.values(files)].flatMap((text) => readVariables(text)).map(({ name, type }) => [name, type]));
+    const variables = dupe && Object.entries(dupe.vars ?? {})
+      .map(([name, value]) => ({ name, value, type: types.get(name.replace(/^\$/, "")) })).filter(({ type }) => type);
+    await chip.upload(this.code, files, { path: this.config.codeFile?.path ?? "", variables });
+    // In a blueprint the chips after this one do not have the ports of their include files yet
+    if (!dupe && this.valid && this.chip === chip) world.dropDanglingWires(this.id);
   }
 
   /** The code and its include files: those that it was saved with, others are loaded if they may be. */
@@ -276,6 +359,12 @@ export class WireExpression2Entity extends BaseEntity {
     this.lastError = "";
     const dupe = this.pendingDupe;
     try {
+      if (this.chip?.isLua) {
+        await this._compileInLua(world, dupe);
+        if (this.pendingDupe === dupe) this.pendingDupe = null;
+        if (dupe && this.valid) this._triggerWiredInputs(world);
+        return;
+      }
       const program = await this._readProgram(world.e2);
       if (!this.valid) return;
       this.includeSources = program.includeSources;
@@ -298,7 +387,8 @@ export class WireExpression2Entity extends BaseEntity {
    * darkened up to the current usage) and "cpu time: Nus".
    */
   renderCardPreview() {
-    const context = this.chip?.context;
+    const load = this.chip?.isLua ? this.chip.load : null;
+    const context = load ? { ...load, quotas: getQuotas(this._world.e2.registry) } : this.chip?.context;
     if (!context) return null;
 
     const { ops, cpu, used } = describeLoad(context);

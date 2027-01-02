@@ -199,3 +199,16 @@ export function parseMarkup(source) {
   endParagraph();
   return blocks;
 }
+
+/** @param {MarkupNode} node @returns {string} */
+function getNodeText({ tag, text, children = [], attrs }) {
+  if (tag === "br") return "\n";
+  if (tag === "hr") return "---";
+  if (tag === "ul" || tag === "ol") return children.map((item, i) => `${tag === "ul" ? "-" : `${i + 1}.`} ${getNodeText(item)}`).join("\n");
+  // An address that is written out is its own text
+  if (tag === "a" && !/^https?:/.test(text)) return `${text} (${attrs.href})`;
+  return text ?? children.map(getNodeText).join("");
+}
+
+/** The same text without its formatting, for where only letters can be shown. @param {string} source see parseMarkup() */
+export const toPlainText = (source) => parseMarkup(source).map(getNodeText).join("\n\n");

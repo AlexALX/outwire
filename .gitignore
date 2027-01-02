@@ -2,6 +2,7 @@
 /tests/expression2/manifest.json
 /samples/expression2/alx_pc
 /samples/discs
+/samples/starfall
 /samples/expression2/manifest.json
 /samples/parts/manifest.json
 /samples/expression2/test
@@ -11,4 +12,5 @@
 /node_modules
 /dist
 /dist_e2
+/dist_starfall
 /dist_home

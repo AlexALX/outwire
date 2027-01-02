@@ -978,14 +978,14 @@ const CompileVisitors = {
           state.ScopeID = 1;
 
           for (let i = 0; i < last; i++) scope[callNames[i]] = args[i];
-          const n = {};
-          const ntypes = {};
+          const table = createE2Table();
           const offset = metaType ? 1 : 0;
           for (let i = last; i < args.length; i++) {
-            n[i - last + 1] = args[i];
-            ntypes[i - last + 1] = argTypes[i - offset];
+            table.n[i - last + 1] = args[i];
+            table.ntypes[i - last + 1] = argTypes[i - offset];
           }
-          scope[callNames[last]] = { s: {}, stypes: {}, n, ntypes, size: args.length - last };
+          table.size = args.length - last;
+          scope[callNames[last]] = table;
           try {
             state.enter(spot);
             if (typeof blockFn === "function") blockFn(state);

@@ -112,6 +112,7 @@ export function createE2Lib() {
     return currentCost;
   }
 
+  /** @param {*} zero the value of something that was never set, or a function that makes a new one */
   function registerType(name, id, zero = null, isInvalid = (v) => v == null) {
     const entry = { name: String(name), id: String(id), zero, isInvalid };
     registry.types.set(id, entry);
@@ -130,6 +131,7 @@ export function createE2Lib() {
   /** fixDefault(): a new value of a type, for something that was never set. */
   function createDefault(id) {
     const zero = registry.types.get(id)?.zero ?? null;
+    if (typeof zero === "function") return zero();
     if (zero === null || typeof zero !== "object") return zero;
     return Array.isArray(zero) ? [...zero] : zero.clone?.() ?? structuredClone(zero);
   }

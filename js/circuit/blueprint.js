@@ -389,7 +389,7 @@ export async function importBlueprint(
   for (const { entity, record } of pasted) {
     let result = null;
     try {
-      result = entity.onDupeFinished?.({ world, record });
+      result = entity.onDupeFinished?.({ world, record, entities: pasted.map((item) => item.entity) });
     } catch (err) {
       result = { error: err?.message || String(err) };
     }

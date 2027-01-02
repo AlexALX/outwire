@@ -9,6 +9,7 @@ import { WireNumScreenEntity } from "./gmod_wire_screen.js";
 import { WireDigitalScreenEntity } from "./gmod_wire_digitalscreen.js";
 import { WireConsoleScreenEntity } from "./gmod_wire_consolescreen.js";
 import { WireEgpEntity } from "./gmod_wire_egp.js";
+import { WireEgpHudEntity } from "./gmod_wire_egp_hud.js";
 import { PropPhysicsEntity } from "./prop_physics.js";
 import { WirePlugEntity } from "./gmod_wire_plug.js";
 import { WireSocketEntity } from "./gmod_wire_socket.js";
@@ -23,10 +24,13 @@ import { WireDataSatelliteDishEntity } from "./gmod_wire_data_satellitedish.js";
 import { WireIndicatorEntity } from "./gmod_wire_indicator.js";
 import { WireTwoWayRadioEntity } from "./gmod_wire_twoway_radio.js";
 import { WireGateEntity } from "./gmod_wire_gate.js";
+import { StarfallProcessorEntity } from "./starfall_processor.js";
+import { StarfallHudEntity, StarfallScreenEntity } from "./starfall_component.js";
 import { ForeignEntity } from "./foreign_entity.js";
 
 export const ENTITY_CLASSES = new Map([
   [WireExpression2Entity.className, WireExpression2Entity],
+  [StarfallProcessorEntity.className, StarfallProcessorEntity],
   [WireTextScreenEntity.className, WireTextScreenEntity],
   [WireButtonEntity.className, extendButton(WireButtonEntity)],
   [WireValueEntity.className, WireValueEntity],
@@ -34,6 +38,9 @@ export const ENTITY_CLASSES = new Map([
   [WireDigitalScreenEntity.className, WireDigitalScreenEntity],
   [WireConsoleScreenEntity.className, WireConsoleScreenEntity],
   [WireEgpEntity.className, WireEgpEntity],
+  [WireEgpHudEntity.className, WireEgpHudEntity],
+  [StarfallScreenEntity.className, StarfallScreenEntity],
+  [StarfallHudEntity.className, StarfallHudEntity],
   [PropPhysicsEntity.className, PropPhysicsEntity],
   [WirePlugEntity.className, extendPlug(WirePlugEntity)],
   [WireSocketEntity.className, extendSocket(WireSocketEntity)],

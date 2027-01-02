@@ -4,10 +4,12 @@
 
 import { DATA_TYPES, MAX_LOAD_KB, SOUND_TYPES } from "../../libs/files.js";
 import { createZip } from "../../libs/zip.js";
+import { createActionMenu } from "./action_menu.js";
 import { askConfirm, askText } from "./ask_modal.js";
+import { attachContextMenu } from "./context_menu.js";
 import { closeOnBackdrop, createDialog, drawHeader, formatSize, openDialog, pickFiles } from "./dialog.js";
 import { escapeHtml } from "./escape_html.js";
-import { drawFolderTree, getPathEnd, watchFolders } from "./folder_tree.js";
+import { drawFolderTree, getFolders, getPathEnd, watchFolders } from "./folder_tree.js";
 import { drawIcon } from "./icons.js";
 import { addLocalNote } from "./local_note.js";
 import { pickSaveTarget, saveBlob } from "./save_file.js";
@@ -23,12 +25,20 @@ const TEXTS = {
     note: "What fileLoad() reads and chips write, like the folder data/e2files of the game.",
     empty: "No files yet. Drop files, folders or a .zip here."
   },
+  starfall: {
+    title: "Starfall files", types: DATA_TYPES, archive: "sf_filedata.zip",
+    note: "What file.read() reads in Starfall chips and what they write, like the folder data/sf_filedata of the game.",
+    empty: "No files yet. Drop files, folders or a .zip here."
+  },
   sounds: {
     title: "Sounds", types: SOUND_TYPES, archive: "sound.zip",
     note: "What soundPlay() plays, like the folder sound of the game: its music goes to music/. The sounds of Wiremod are built in.",
     empty: "No sounds yet. Drop .wav, .mp3 or .ogg files, folders or a .zip here."
   }
 };
+
+/** Where the files of a list can go too: chips of E2 and of Starfall do not see the files of each other, as in the game. */
+const OTHER_KIND = { files: "starfall", starfall: "files" };
 
 const TEMPLATE = `
   ${drawHeader({ icon: "folder", title: TITLE, note: "For the chips in this browser" })}
@@ -66,8 +76,12 @@ const countFiles = (count) => `${count} file${count === 1 ? "" : "s"}`;
 const listNames = (paths) => paths.slice(0, MAX_LISTED).map((path) => `"${getPathEnd(path)}"`).join(", ") + (paths.length > MAX_LISTED ? ` and ${paths.length - MAX_LISTED} more` : "");
 const describeError = (err) => (err?.name === "QuotaExceededError" ? "The browser has no more room for this site." : String(err?.message || err));
 
-/** @param {object} userFiles UserFiles of js/platform/user_files.js */
-export function createUserFilesModal(userFiles) {
+/**
+ * @param {object} userFiles UserFiles of js/platform/user_files.js
+ * @param {() => string[]} [getKinds] the lists that it shows
+ * @param {() => string[]} [getTargets] the lists that files can be copied to, also if it does not show them
+ */
+export function createUserFilesModal(userFiles, getKinds = () => ["files", "sounds"], getTargets = getKinds) {
   let ui = null;
   let kind = "files";
   let isBusy = false;
@@ -86,8 +100,11 @@ export function createUserFilesModal(userFiles) {
   }
 
   function draw() {
+    const kinds = getKinds();
+    if (!kinds.includes(kind)) [kind] = kinds; // the page for Starfall does not have the first one
     const files = listFiles(), { scrollTop } = ui.list, { root } = KINDS[kind];
     for (const tab of ui.tabs) {
+      tab.hidden = !kinds.includes(tab.dataset.kindTab);
       tab.setAttribute("aria-pressed", String(tab.dataset.kindTab === kind));
       tab.querySelector("small").textContent = listFiles(tab.dataset.kindTab).length || "";
     }
@@ -118,14 +135,19 @@ export function createUserFilesModal(userFiles) {
     draw();
   }
 
+  /** @param {string[]} paths of new files @returns {Promise<boolean>} whether they may replace those that are there */
+  async function askReplace(paths) {
+    const known = paths.filter((path) => userFiles.find(path));
+    return !known.length || askConfirm({
+      title: known.length === 1 ? "Replace the File?" : `Replace ${known.length} Files?`, text: `Here already: ${listNames(known)}.`, apply: "Replace", isDanger: true
+    });
+  }
+
   /** @param {import("./user_files_input.js").PickedFile[]} picked @param {string} [folder] of UserFiles */
   const add = (picked, folder = KINDS[kind].root) => run(async () => {
     showMessage("Reading...");
     const { files, refused } = await preparePicked(picked, { kind, folder: folder.slice(KINDS[kind].root.length) });
-    const known = files.filter(({ path }) => userFiles.find(path)).map(({ path }) => path);
-    if (known.length && !await askConfirm({
-      title: known.length === 1 ? "Replace the File?" : `Replace ${known.length} Files?`, text: `Here already: ${listNames(known)}.`, apply: "Replace", isDanger: true
-    })) {
+    if (!await askReplace(files.map(({ path }) => path))) {
       showMessage("");
       return;
     }
@@ -168,6 +190,49 @@ export function createUserFilesModal(userFiles) {
     if (!name || !isAllowed(name)) throw new Error(`"${answer}" cannot be used: it needs a type at its end that is allowed here, such as .${TEXTS[kind].types[0]}`);
     if (root + name !== path) await userFiles.rename(path, root + name);
   });
+
+  /**
+   * Copies or moves a file, or all files of a folder, to the same place in the other list.
+   * @param {string} path of UserFiles, that of a folder has "/" at its end
+   */
+  const transfer = (path, isMove) => run(async () => {
+    const { root } = KINDS[kind], other = OTHER_KIND[kind], toOther = (from) => KINDS[other].root + from.slice(root.length);
+    const files = path.endsWith("/") ? userFiles.list(path) : [userFiles.find(path)].filter(Boolean);
+    if (!files.length) throw new Error(`"${path}" is not there any more`);
+    if (!await askReplace(files.map((file) => toOther(file.path)))) return;
+    await userFiles.add(files.map((file) => ({ path: toOther(file.path), size: file.size, read: () => readFile(file.path) })),
+      (done) => showMessage(`${isMove ? "Moved" : "Copied"} ${done} of ${files.length}...`));
+    // A chip may have written more into one of them meanwhile, that is not in the copy
+    const changed = files.filter((file) => (userFiles.find(file.path)?.updatedAt ?? file.updatedAt) !== file.updatedAt).map((file) => file.path);
+    if (isMove) await userFiles.remove(files.map((file) => file.path).filter((from) => !changed.includes(from)));
+    for (const folder of getFolders(path.slice(root.length))) openFolders.add(KINDS[other].root + folder);
+    const what = files.length === 1 ? `"${getPathEnd(files[0].path)}"` : countFiles(files.length);
+    const where = getKinds().includes(other) ? "" : `, which the editor for ${other === "starfall" ? "Starfall" : "E2"} shows`;
+    const left = isMove && changed.length ? ` Still here too, as a chip has just written them: ${listNames(changed)}.` : "";
+    showMessage(`${isMove ? "Moved" : "Copied"} ${what} to "${TEXTS[other].title}"${where}.${left}`, left ? "warn" : "ok");
+  });
+
+  const copyText = (text) => run(async () => {
+    await navigator.clipboard.writeText(text).catch(() => { throw new Error("The browser does not allow to copy"); });
+    showMessage(`Copied "${text}".`, "ok");
+  });
+
+  /** The lines of the menu for a file or a folder. */
+  function getMenuItems({ path: fullPath, folder }) {
+    const items = [], other = OTHER_KIND[kind], from = fullPath ?? folder;
+    if (fullPath) {
+      const path = fullPath.slice(KINDS[kind].root.length), name = getPathEnd(path); // the path is what fileLoad() and soundPlay() get
+      items.push({ title: "Copy Name", icon: "copy", run: () => copyText(name) });
+      if (path !== name) items.push({ title: "Copy Path", icon: "copy", run: () => copyText(path) });
+    }
+    if (from && getTargets().includes(other)) {
+      const title = other === "starfall" ? "Starfall Files" : "E2 Files";
+      items.push(null,
+        { title: `Copy to ${title}`, icon: "file", run: () => transfer(from, false) },
+        { title: `Move to ${title}`, icon: "forward", run: () => transfer(from, true) });
+    }
+    return items;
+  }
 
   /** The window of the browser needs the click, so it comes before anything is read. */
   const download = (fileName, getBytes) => run(async () => {
@@ -223,6 +288,16 @@ export function createUserFilesModal(userFiles) {
       e.preventDefault(); // a button of a folder does not open it
       actions[action]({ path: e.target.closest("[data-path]")?.dataset.path, folder: e.target.closest("[data-folder]")?.dataset.folder });
     });
+
+    const menu = createActionMenu();
+    dialog.append(menu.el);
+    attachContextMenu(ui.list, (target, place) => {
+      const { path, folder } = target.closest("[data-path], summary")?.closest("[data-path], [data-folder]")?.dataset ?? {};
+      const items = isBusy ? [] : getMenuItems({ path, folder });
+      if (items.length) menu.open(items, place);
+      return items.length > 0;
+    });
+    dialog.addEventListener("close", () => menu.close());
 
     const isFiles = (e) => e.dataTransfer?.types.includes("Files");
     dialog.addEventListener("dragover", (e) => {

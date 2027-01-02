@@ -10,8 +10,13 @@
     "serve": "node serve.js",
     "test": "node scripts/run_unit_tests.mjs",
     "fetch": "node scripts/fetch_sources.mjs",
+    "fetch-sf": "node scripts/fetch_sources.mjs starfall",
+    "fetch-starfall": "node scripts/fetch_sources.mjs starfall",
+    "fetch-wire": "node scripts/fetch_sources.mjs wiremod",
+    "fetch-all": "node scripts/fetch_sources.mjs all",
     "build": "vite build",
     "build:e2": "vite build --config vite.config.e2.js",
+    "build:starfall": "vite build --config vite.config.starfall.js",
     "preview": "vite preview --open",
     "deploy": "vite build && node scripts/deploy_pages.mjs"
   },

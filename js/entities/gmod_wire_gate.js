@@ -150,7 +150,7 @@ export class WireGateEntity extends BaseEntity {
       previewKey: `gate:${this.config.action}:${label}`,
       tag: "div",
       className: "wire-puzzle-badge",
-      attrs: { "data-hint": gate?.description ?? "" },
+      attrs: { "data-hint": [gate?.description, gate?.limit].filter(Boolean).join(" ") },
       children: [
         { tag: "span", className: "wire-puzzle-status", text: gate?.name ?? "Invalid gate!" },
         { tag: "span", className: "wire-puzzle-meta wire-gate-label", text: label }

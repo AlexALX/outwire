@@ -3,7 +3,10 @@
 // Instead of polling the player's key state every Think, the player input layer
 // (world.playerInput, see platform/keyboard.js) feeds the physical keys (KeyboardEvent.code) of the
 // player using the keyboard into the entity.
+// While the original code of Wiremod runs, its class does look at the key state in every Think, and gets what it needs from here: see js/wiremod/lua_part.js.
 import { BaseEntity } from "./base_entity.js";
+import { withOriginalClass } from "./original_class.js";
+import { codeToKeyName } from "../world/keys.js";
 import {
   KEYBOARD_LAYOUTS,
   KEYBOARD_LAYOUT_OPTIONS,
@@ -78,7 +81,7 @@ export function formatKeyCodeLabel(code) {
   return raw.replace(/^(Key|Digit)/, "").toUpperCase();
 }
 
-export class WireKeyboardEntity extends BaseEntity {
+export class WireKeyboardEntity extends withOriginalClass(BaseEntity) {
   static className = "gmod_wire_keyboard";
   static title = "Keyboard";
   static printName = "Wire Keyboard";
@@ -127,6 +130,59 @@ export class WireKeyboardEntity extends BaseEntity {
     this.triggerOutputs();
   }
 
+  #setUpLua() {
+    const { autoBuffer, synchronous, enterKeyAscii } = this.config;
+    this.original.call("set_keyboard", this.getLayoutName(), codeToKeyName(this.getLeaveKey()));
+    this.original.setUp(autoBuffer, synchronous, enterKeyAscii);
+  }
+
+  onOriginal(part) {
+    this.activeKeys.clear();
+    this.buffer = [0];
+    this.bufferLookup.clear();
+    if (part) {
+      this.#setUpLua();
+      part.call("restore_keyboard", this.outputString, this.locked, this.ply && part.getRealm(0).getEntity(this.ply));
+    } else {
+      this.outputString = this.outputs.get("Output").value;
+      this.triggerOutputs();
+    }
+  }
+
+  /** ENT:PlayerAttach() and ENT:PlayerDetach() of Lua. ply: null if nobody uses it now */
+  onUser(ply, isLocked) {
+    const before = this.ply;
+    this.locked = isLocked;
+    this.ply = ply;
+    if (ply && ply !== before) this.#block(ply);
+    else if (before && !ply) this.#letGo(before);
+  }
+
+  /** wire_keyboard_blockinput: binds (movement, ...) stop reaching the game. */
+  #block(ply) {
+    if (this.config.synchronous) ply.bindsBlocked = true;
+    this.heldKeys.clear();
+  }
+
+  /** The player does not use it any more, whoever has decided it. */
+  #letGo(ply) {
+    this.heldKeys.clear();
+    ply.bindsBlocked = false;
+    this._world?.playerInput?.releaseDevice(this);
+  }
+
+  /** For Lua: what the keys type that are held, without Shift and the like. Undefined: the numbers of the keys are right as they are, in the American layout. */
+  getHeldValues() {
+    if (this.getLayoutName() === DEFAULT_KEYBOARD_LAYOUT) return undefined;
+    const { normal } = this.getLayout();
+    return [...this.heldKeys].map((code) => normal[code]).filter((value) => value !== undefined);
+  }
+
+  /** The keys that count for Shift and the like. Lua has its own list, which is a tick behind. */
+  get #pressedKeys() {
+    return this.original ? this.heldKeys : this.activeKeys;
+  }
+
   getLayoutName() {
     const name = this.config.layout;
     return KEYBOARD_LAYOUTS[name] ? name : DEFAULT_KEYBOARD_LAYOUT;
@@ -145,6 +201,10 @@ export class WireKeyboardEntity extends BaseEntity {
   // -------------------------------------------------------------------------
 
   onInputChange(name, value) {
+    if (this.original) {
+      this.original.triggerInput(name);
+      return;
+    }
     if (name === "Kick") {
       this.locked = Number(value) !== 0;
       this.playerDetach();
@@ -186,6 +246,7 @@ export class WireKeyboardEntity extends BaseEntity {
   // -------------------------------------------------------------------------
 
   readCell(address) {
+    if (this.original) return this.original.readCell(address);
     const addr = Math.floor(Number(address));
     if (!Number.isFinite(addr)) return 0;
     if (addr >= 0 && addr < BUFFER_CELLS) {
@@ -198,6 +259,7 @@ export class WireKeyboardEntity extends BaseEntity {
   }
 
   writeCell(address, value) {
+    if (this.original) return this.original.writeCell(address, value);
     const addr = Math.floor(Number(address));
     if (addr === 0) {
       this.unshiftBuffer(); // remove the first key in the buffer
@@ -214,12 +276,15 @@ export class WireKeyboardEntity extends BaseEntity {
   playerAttach(world = this._world, ply = null) {
     if (!this.valid || this.inUse || this.locked) return false;
 
-    this.ply = ply ?? world?.localPlayer ?? { entIndex: 1, className: "player", valid: true, isPlayer: true };
-    // wire_keyboard_blockinput: binds (movement, ...) stop reaching the game.
-    if (this.config.synchronous) this.ply.bindsBlocked = true;
+    const user = ply ?? world?.localPlayer ?? { entIndex: 1, className: "player", valid: true, isPlayer: true };
+    if (this.original) {
+      this.original.call("attach_player", this.original.getRealm(0).getEntity(user));
+      return this.inUse;
+    }
+    this.ply = user;
+    this.#block(user);
     this.bufferLookup = new Map();
     this.activeKeys = new Set();
-    this.heldKeys.clear();
     this.buffer = [0];
 
     this.triggerOutputs();
@@ -227,14 +292,17 @@ export class WireKeyboardEntity extends BaseEntity {
   }
 
   playerDetach() {
+    if (this.original) {
+      this.original.call("detach_player");
+      return;
+    }
     // Keys held while leaving would otherwise stay in ActiveKeys forever.
     for (const code of Array.from(this.activeKeys)) {
       this.keyReleased(code);
     }
-    this.heldKeys.clear();
-    if (this.ply) this.ply.bindsBlocked = false;
+    const { ply } = this;
     this.ply = null;
-    this._world?.playerInput?.releaseDevice(this);
+    this.#letGo(ply ?? {});
     this.triggerOutputs();
   }
 
@@ -256,7 +324,7 @@ export class WireKeyboardEntity extends BaseEntity {
     let ret = layout.normal[code];
 
     // A held special key (such as Shift) may override the character.
-    for (const held of this.activeKeys) {
+    for (const held of this.#pressedKeys) {
       const table = layout[held];
       if (held !== "normal" && table && table[code] !== undefined) {
         ret = table[code];
@@ -290,14 +358,17 @@ export class WireKeyboardEntity extends BaseEntity {
     if (!this.inUse) return false;
     if (this.isLeaveKey(rawCode)) return "leave";
     const code = normalizeKeyCode(rawCode);
+    const isNew = !this.heldKeys.has(code);
     this.heldKeys.add(code);
+    if (this.original) return isNew; // it sees the key in its next Think()
     if (this.isPressed(code)) return false;
     return this.keyPressed(code);
   }
 
   handleKeyUp(rawCode) {
     const code = normalizeKeyCode(rawCode);
-    this.heldKeys.delete(code);
+    const wasHeld = this.heldKeys.delete(code);
+    if (this.original) return wasHeld;
     if (!this.isPressed(code)) return false;
     this.keyReleased(code);
     return true;
@@ -340,7 +411,7 @@ export class WireKeyboardEntity extends BaseEntity {
   }
 
   isPressed(code) {
-    return this.activeKeys.has(code);
+    return this.#pressedKeys.has(code);
   }
 
   isPressedAscii(key) {
@@ -422,7 +493,8 @@ export class WireKeyboardEntity extends BaseEntity {
       if (this.ply) this.ply.bindsBlocked = this.config.synchronous;
     }
     if ("enterKeyAscii" in patch) this.config.enterKeyAscii = Boolean(patch.enterKeyAscii);
-    this.triggerOutputs();
+    if (this.original) this.#setUpLua();
+    else this.triggerOutputs();
   }
 
   shouldRebuildNodeForConfig() {

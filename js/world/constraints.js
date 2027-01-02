@@ -1,6 +1,10 @@
 // js/world/constraints.js
 // What holds entities together: welds, ropes and other constraints, and parents.
 
+import { hasPhysics } from "./entity_methods.js";
+
+const ONLY_ONCE = new Set(["Weld", "NoCollide"]);
+
 /** The name of a type of constraints as the game writes it. */
 export function getConstraintType(text) {
   const s = String(text ?? "");
@@ -10,6 +14,9 @@ export function getConstraintType(text) {
   if (cap === "Advballsocket") return "AdvBallsocket";
   return cap;
 }
+
+/** Parents and children can be entities that only the side of the player knows, see EntityWorld.addLocal(). */
+const findEntity = (world, id) => (id < 0 ? world.locals.get(id) ?? null : world.getById(id));
 
 function checkFilter(constraintType, lookup) {
   if (!lookup) return true;
@@ -54,6 +61,16 @@ export class ConstraintGraph {
     return con;
   }
 
+  /**
+   * constraint.Weld() and the others: both need physics or are the world, and a second weld or a second NoCollide of the same two does nothing.
+   * @returns {Constraint|null} null: it is not possible
+   */
+  constrain(type, ent1, ent2, fields = {}) {
+    if (ent1 === ent2 || ![ent1, ent2].every((ent) => ent?.isWorld || hasPhysics(ent))) return null;
+    const isThere = ({ type: other, ents }) => other === type && ents.includes(ent1) && ents.includes(ent2);
+    return ONLY_ONCE.has(type) && this.constraints.some(isThere) ? null : this.addConstraint(type, ent1, ent2, fields);
+  }
+
   changeConstraint(con, fields) {
     Object.assign(con, fields);
     for (const cb of this.onChange) cb(con);
@@ -72,10 +89,22 @@ export class ConstraintGraph {
     for (const con of this.constraints.filter(({ ents }) => ents.includes(ent))) this.removeConstraint(con);
   }
 
+  /** Nothing holds on to an entity that has gone. Those that chips have parented to it go with it, as in the game. */
+  forget(ent, world) {
+    this.removeAll(ent);
+    this.removeParent(ent);
+    for (const child of this.getChildren(ent, world, true)) {
+      this.removeParent(child);
+      if (child.isSpawned) world.remove(child);
+    }
+    this.childrenOf.delete(ent.entIndex);
+  }
+
   setParent(child, parent) {
     if (!child?.entIndex) return;
     this.removeParent(child);
-    if (!parent?.entIndex || child.entIndex === parent.entIndex) return;
+    if (!parent?.entIndex) return;
+    for (let id = parent.entIndex; id !== undefined; id = this.parentOf.get(id)) if (id === child.entIndex) return; // no circles
     this.parentOf.set(child.entIndex, parent.entIndex);
     let set = this.childrenOf.get(parent.entIndex);
     if (!set) {
@@ -97,16 +126,17 @@ export class ConstraintGraph {
   getParent(ent, world) {
     if (!ent?.entIndex || !world?.getById) return null;
     const pid = this.parentOf.get(ent.entIndex);
-    return pid !== undefined ? world.getById(pid) : null;
+    return pid !== undefined ? findEntity(world, pid) : null;
   }
 
-  getChildren(ent, world) {
+  /** @param {boolean} [withLocal] also those that only the side of the player knows */
+  getChildren(ent, world, withLocal = false) {
     if (!ent?.entIndex || !world?.getById) return [];
     const set = this.childrenOf.get(ent.entIndex);
     if (!set) return [];
     const out = [];
     for (const id of set) {
-      const e = world.getById(id);
+      const e = id > 0 || withLocal ? findEntity(world, id) : null;
       if (e) out.push(e);
     }
     return out;

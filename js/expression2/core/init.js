@@ -20,6 +20,10 @@ import { registerGameTickLib } from "./gametick.js";
 import { registerDataSignalLib } from "./datasignal.js";
 import { registerEntityLib } from "./entity.js";
 import { registerPropCore } from "./custom/prop.js";
+import { registerConstraintCore } from "./custom/constraintcore.js";
+import { registerEffectsLib } from "./custom/effects.js";
+import { registerHologramLib } from "./hologram.js";
+import { registerFindLib } from "./find.js";
 import { registerRangerLib } from "./ranger.js";
 import { registerSelfawareLib } from "./selfaware.js";
 import { registerSignalLib } from "./signal.js";
@@ -161,6 +165,10 @@ export function createCoreRegistry(options = {}) {
   registerEntityLib(registry);
   registerBoneType(registry);
   registerPropCore(registry);
+  registerConstraintCore(registry);
+  registerEffectsLib(registry);
+  registerHologramLib(registry);
+  registerFindLib(registry);
 
   registerCoreLuaPort(e2);
   registerNumberCore(registry);
@@ -250,13 +258,14 @@ export function registerOperator(registry, name, pars, rets, fn, cost = 2, attrs
 }
 
 /** `cost` is what the game charges: 10 more than in Lua if it is made with registerFunction() there. */
-export function registerFunction(registry, name, fn, cost = 1, ret = null) {
+/** @param {{ nodiscard?: boolean }} [options] nodiscard: the editor warns if nobody uses what it returns */
+export function registerFunction(registry, name, fn, cost = 1, ret = null, options = {}) {
   const normRet = ret == null ? undefined : normalizeTypeId(ret);
   const adapted = adaptRuntimeFn(fn);
 
   if (registry?.__e2?.defineFunction) {
     return registry.__e2.defineFunction(
-      normRet === undefined ? { signature: name, cost } : { signature: name, cost, ret: normRet, rets: normRet },
+      { signature: name, cost, ...(normRet === undefined ? {} : { ret: normRet, rets: normRet }), ...options },
       adapted
     );
   }

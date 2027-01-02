@@ -12,7 +12,7 @@ import { getFileName } from "./code_files.js";
 /** The name of a file as its code says it. "": it says nothing that its path does not say. */
 export function cleanName(name, path) {
   const text = String(name ?? "").trim();
-  const withoutType = (file) => file.replace(/\.(txt|e2)$/i, "").toLowerCase();
+  const withoutType = (file) => file.replace(/\.(txt|e2|lua)$/i, "").toLowerCase();
   const isPath = [path, getFileName(path)].some((file) => withoutType(file) === withoutType(text));
   return isPath || !/[\p{L}\d]/u.test(text) ? "" : text;
 }

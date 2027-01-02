@@ -96,34 +96,34 @@
   flex: none;
 }
 
-.window #e2ModalMain {
+.window .e2-modal-main button {
   min-width: 0;
   max-width: 320px;
   padding: 0 10px;
 }
 
-#e2ModalMain span {
+.e2-modal-main button span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-#e2ModalMain .icon {
+.e2-modal-main button .icon {
   flex: none;
 }
 
-#e2ModalMain .icon:first-child {
-  color: var(--kind-e2);
+.e2-modal-main button .icon:first-child {
+  color: var(--main-file);
 }
 
 /* There is nothing to choose from */
-.window #e2ModalMain:disabled {
+.window .e2-modal-main button:disabled {
   background: none;
   border-color: transparent;
   opacity: 1;
 }
 
-#e2ModalMain:disabled .icon:last-child {
+.e2-modal-main button:disabled .icon:last-child {
   display: none;
 }
 
@@ -300,13 +300,13 @@
 .e2-details[data-tone="error"] pre { color: var(--status-err); }
 
 /* The chip has other files than those here */
-.window #e2ModalDownload[data-is-other="true"] {
+.window .e2-modal-download[data-is-other="true"] {
   color: var(--status-warn);
   background: rgba(240, 240, 160, 0.1);
   border-color: var(--status-warn);
 }
 
-.window #e2ModalDownload[data-is-other="true"]:hover {
+.window .e2-modal-download[data-is-other="true"]:hover {
   background: rgba(240, 240, 160, 0.2);
 }
 
@@ -1607,6 +1607,11 @@
   font-size: var(--text-small);
 }
 
+.gate-limit {
+  color: var(--status-warn);
+  font-size: var(--text-small);
+}
+
 .gate-list {
   padding: 8px;
   overflow: auto;
@@ -1635,7 +1640,8 @@
 }
 
 .gate-ports,
-.gate-description {
+.gate-description,
+.gate-limit {
   grid-column: 1 / -1;
   overflow-wrap: anywhere;
 }

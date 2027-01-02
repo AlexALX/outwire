@@ -1,7 +1,7 @@
 // js/ui/nodes/circuit_history.js
 // Undo and redo of what the user does on the canvas: cards that are moved, new, pasted and removed
-// nodes, wires, plugs in sockets, ropes of cables, discs in drives, which gate a gate is, where a beam goes, what a dish is
-// linked to, the views and colors of cards, the sides and types of connectors, the sides of lasers and dishes, boards, and what is in the scene, also its labels and panels. Settings, names and code are not in it.
+// nodes, wires, plugs in sockets, ropes of cables, discs in drives, which gate a gate is, where a beam goes, what a dish or a
+// Starfall screen is linked to, the views and colors of cards, the sides and types of connectors, which Starfall cards have one, the sides of lasers and dishes, boards, and what is in the scene, also its labels and panels. Settings, names and code are not in it.
 //
 // A step holds only what is needed to go back, so the history costs nothing while chips run. Going
 // back is a change as any other one, and what it has changed is the step for the way forward.
@@ -17,18 +17,28 @@ const MAX_STEPS = 50; // a step that removes a whole computer keeps some megabyt
 /** A rope by its ends: one that comes back is another constraint. */
 const getRopeId = ({ entities }) => entities.join("<=>");
 
+/** What a dish or a Starfall screen is linked to, by its id and not the entity: undo brings a removed one back under its number. */
+const getLinkedTo = ({ transmitterId, link }) => transmitterId ?? link?.id ?? null;
+
+function linkAgain(entity, hostId, world) {
+  if (!entity) return;
+  if ("transmitterId" in entity) entity.transmitterId = hostId;
+  else entity.linkTo(world.entities.get(hostId) ?? null);
+}
+
 /**
  * What a step can bring back, without the entities themselves.
  * @param {Set<string>|null} ids only these nodes with their plugs and ropes, null: everything
  */
 function look(world, ids = null) {
   const nodes = new Map();
-  for (const { id, position, side, beamSide, cardView, color, board, scene, entity } of world.nodes.values()) {
+  for (const { id, position, side, linkConnector, beamSide, cardView, color, board, scene, entity } of world.nodes.values()) {
     if (ids && !ids.has(id)) continue;
     const direction = entity.turnTo && entity.config.direction;
-    const { transmitterId, hostNodeId: hostId = null, config: { connector } } = entity;
+    const { hostNodeId: hostId = null, config: { connector } } = entity;
     nodes.set(id, {
-      id, position, side, beamSide, cardView, color, painted: { ...getColor(entity) }, board, scene, hostId, gate: entity.gate?.id, direction, transmitterId, connector
+      id, position, side, linkConnector, beamSide, cardView, color, painted: { ...getColor(entity) }, board, scene, hostId, gate: entity.gate?.id, direction,
+      linkedTo: getLinkedTo(entity), connector
     });
   }
   return {
@@ -84,17 +94,17 @@ function compare(before, after, copy = null) {
     addLinks: links.filter((link) => !isLinkOf(link, isGone)),
     addRopes: ropes.filter((rope) => !isRopeOf(rope, isGone)),
     ropeLooks: [...before.ropes.values()].filter((rope) => after.ropes.has(rope.id) && isOtherRope(rope, after.ropes.get(rope.id))),
-    places: [...before.nodes.values()].filter(({ id, position, side, beamSide, hostId }) => {
+    places: [...before.nodes.values()].filter(({ id, position, side, linkConnector, beamSide, hostId }) => {
       const now = after.nodes.get(id);
       if (!now) return hostId !== null; // a disc that was removed out of a drive goes back into it
       const isMoved = now.position.x !== position.x || now.position.y !== position.y;
-      return isMoved || now.side !== side || now.beamSide !== beamSide || now.hostId !== hostId;
+      return isMoved || now.side !== side || now.linkConnector !== linkConnector || now.beamSide !== beamSide || now.hostId !== hostId;
     }),
     // Another gate has other ports, so it comes before the wires
     gates: [...before.nodes.values()].filter(({ id, gate }) => gate && after.nodes.has(id) && after.nodes.get(id).gate !== gate),
     turns: [...before.nodes.values()].filter(({ id, direction }) => (after.nodes.get(id)?.direction ?? direction) !== direction),
-    dishes: [...before.nodes.values()].filter(({ id, transmitterId }) => (
-      after.nodes.has(id) && after.nodes.get(id).transmitterId !== transmitterId
+    relinks: [...before.nodes.values()].filter(({ id, linkedTo }) => (
+      after.nodes.has(id) && after.nodes.get(id).linkedTo !== linkedTo
     )),
     connectors: [...before.nodes.values()].filter(({ id, connector }) => (
       after.nodes.has(id) && after.nodes.get(id).connector !== connector
@@ -240,8 +250,8 @@ export class CircuitHistory {
       const back = await this.#apply(step);
       if (!back) continue;
       if (changes === this.#changes) to.push(back); // or the user has gone another way in the meantime
-      const { places, gates, turns, dishes, connectors, views, colors, scenes, addRopes, ropeLooks, addBoards, boardLooks } = step;
-      const nodes = [...(step.restore?.entities ?? []), ...places, ...gates, ...turns, ...dishes, ...connectors, ...views, ...colors, ...scenes];
+      const { places, gates, turns, relinks, connectors, views, colors, scenes, addRopes, ropeLooks, addBoards, boardLooks } = step;
+      const nodes = [...(step.restore?.entities ?? []), ...places, ...gates, ...turns, ...relinks, ...connectors, ...views, ...colors, ...scenes];
       const plugIds = [...addRopes, ...ropeLooks, ...(step.restore?.constraints ?? [])].flatMap((rope) => rope.entities);
       const boards = [...addBoards, ...boardLooks].map(({ id }) => this.world.boards.get(id));
       const entities = [...new Set([...nodes.map(({ id }) => id), ...plugIds])].map((id) => this.world.entities.get(id));
@@ -254,7 +264,7 @@ export class CircuitHistory {
   async #apply(step) {
     const { world } = this;
     const { removeIds, dropWires, dropLinks, dropRopes, restore, addWires, addLinks, addRopes } = step;
-    const { places, gates, turns, dishes, connectors, views, colors, scenes, ropeLooks, dropBoards, addBoards, boardLooks, stands } = step;
+    const { places, gates, turns, relinks, connectors, views, colors, scenes, ropeLooks, dropBoards, addBoards, boardLooks, stands } = step;
     const { dropMarks, addMarks, markLooks } = step;
     const removed = removeIds.map((id) => world.entities.get(id)).filter(Boolean);
     const copy = copyEntities(world, removed);
@@ -286,7 +296,7 @@ export class CircuitHistory {
     }
     for (const { id, scene } of scenes) world.updateNode(id, { scene });
     for (const { id, direction } of turns) world.entities.get(id)?.turnTo(direction);
-    for (const { id, transmitterId } of dishes) Object.assign(world.entities.get(id) ?? {}, { transmitterId });
+    for (const { id, linkedTo } of relinks) linkAgain(world.entities.get(id), linkedTo, world);
     for (const wire of addWires) {
       const hasEnds = world.entities.has(wire.fromId) && world.entities.has(wire.toId);
       if (hasEnds && !world.wires.has(wire.id) && this.#hasPorts(wire)) {
@@ -331,7 +341,7 @@ export class CircuitHistory {
   }
 
   /** Puts a card where it was, on the canvas or in a contraption. */
-  #putBack({ id, position, side, beamSide, hostId }) {
+  #putBack({ id, position, side, linkConnector, beamSide, hostId }) {
     const { world } = this;
     const entity = world.entities.get(id);
     if (!entity) return;
@@ -339,6 +349,6 @@ export class CircuitHistory {
       const host = world.entities.get(hostId);
       if (host?.canTake?.(entity)) host.take(entity, world);
     }
-    world.updateNode(id, { position, side, beamSide });
+    world.updateNode(id, { position, side, linkConnector, beamSide });
   }
 }

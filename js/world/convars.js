@@ -42,6 +42,7 @@ export class ConVarStore {
   constructor() {
     this.values = new Map();
     this.commands = new Map();
+    this.userCommands = new Set(); // names of those that scripts cannot run
     this.listeners = new Set();
     this.registerCommand("help", () => {
       const commands = Array.from(this.commands.keys()).sort();
@@ -150,12 +151,19 @@ export class ConVarStore {
     if (max !== undefined && value > max) throw new Error(`"${name}" must be at most ${max}`);
   }
 
-  registerCommand(name, handler) {
+  /** @param {{ isForUser?: boolean }} [options] isForUser: it does something with the page, so scripts cannot run it */
+  registerCommand(name, handler, { isForUser = false } = {}) {
     const key = String(name ?? "").trim().toLowerCase();
     if (!/^[a-z][a-z0-9_.]*$/.test(key)) throw new Error(`Invalid command name: "${name}"`);
     if (this.commands.has(key)) throw new Error(`Command "${key}" is already registered`);
     if (typeof handler !== "function") throw new TypeError("Command handler must be a function");
     this.commands.set(key, handler);
+    if (isForUser) this.userCommands.add(key);
+  }
+
+  removeCommand(name) {
+    this.commands.delete(name);
+    this.userCommands.delete(name);
   }
 
   onChange(listener) {
@@ -164,11 +172,13 @@ export class ConVarStore {
     return () => this.listeners.delete(listener);
   }
 
-  executeCommand(line) {
+  /** @param {{ isByScript?: boolean }} [options] */
+  executeCommand(line, { isByScript = false } = {}) {
     const args = tokenizeCommand(String(line ?? "").trim());
     if (args.length === 0) return "";
     const [name, ...values] = args;
     const key = name.toLowerCase();
+    if (isByScript && this.userCommands.has(key)) throw new Error(`Scripts cannot run "${key}"`);
     const command = this.commands.get(key);
     if (command) return String(command(values) ?? "");
 

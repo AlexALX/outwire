@@ -5,13 +5,13 @@
 import { listEntries } from "../../libs/advdupe2.js";
 import { normalizePortName } from "../../wire/wire_entity.js";
 import { ENTITY_OUTPUT_NAME, WIRELINK_OUTPUT_NAME } from "../../wire/wirelib.js";
-import { normalizeTypeId } from "../../wire/types.js";
 import { findDrives } from "./dupe_drives.js";
 import { findBases, findPluggedIn } from "./dupe_bases.js";
 import { findCables } from "./dupe_cables.js";
-import { readGamePlace } from "./dupe_fields.js";
+import { listDupedWires, readGamePlace } from "./dupe_fields.js";
+import { MOTD_OUTPUTS, readMotd } from "./dupe_motd.js";
 import { forgetOldSockets, readNotes } from "./dupe_notes.js";
-import { readDupedEntity } from "./dupe_records.js";
+import { readChipPorts, readDupedEntity } from "./dupe_records.js";
 import { isNewPlate } from "./dupe_plate.js";
 import { CIRCUIT_BASE, findGroups, layoutGraph } from "../graph_layout.js";
 
@@ -36,15 +36,9 @@ export const isDupe = (data) => isTable(data?.Entities) && listEntries(data.Enti
 
 /** @param {Map<string, object>} entities @returns {DupedWire[]} those to something that is not in the dupe are left out, as in the game */
 function listWires(entities) {
-  return [...entities].flatMap(([to, entity]) => listEntries(entity.EntityMods?.WireDupeInfo?.Wires)
+  return [...entities].flatMap(([to, entity]) => listDupedWires(entity)
     .filter(([, wire]) => entities.has(String(wire?.Src)) && wire.SrcId !== undefined)
     .map(([input, { Src: from, SrcId: output }]) => ({ from: String(from), output: String(output), to, input })));
-}
-
-/** Types of the ports that a chip had in the game: its include files can have some of them, and nobody has read these yet. */
-function readChipPorts([names, types] = []) {
-  const typeOf = new Map(listEntries(types));
-  return listEntries(names).map(([key, name]) => [normalizePortName(name), normalizeTypeId(typeOf.get(key))]);
 }
 
 /** One entity of the dupe on its way into the blueprint. */
@@ -70,12 +64,9 @@ class Item {
     this.#addChipPorts();
   }
 
-  /** Only chips have their ports in the dupe, whether there is a wire or not. */
+  /** Only chips have their ports in the dupe, whether there is a wire or not. Include files of E2 can have some of them, and nobody has read these yet. */
   #addChipPorts() {
-    for (const kind of ["inputs", "outputs"]) {
-      const list = this.entity[`_${kind}`];
-      if (Array.isArray(list)) for (const [name, type] of readChipPorts(list)) this.ports[kind].set(name, type);
-    }
+    for (const kind of ["inputs", "outputs"]) for (const [name, type] of readChipPorts(this.entity[`_${kind}`])) this.ports[kind].set(name, type);
   }
 
   /** The output of a wire: every entity can have two more ones. */
@@ -211,6 +202,7 @@ export function listLinks({ entities, wires, constraints = [] }) {
   const docks = [], links = [...wires.map(({ fromId, toId }) => [fromId, toId]), ...constraints.map(({ entities: ends }) => ends)];
   for (const { id, dupeInfo } of entities) {
     if (dupeInfo?.Socket) docks.push([id, dupeInfo.Socket.Plug]);
+    if (dupeInfo?.SFLink) links.push([dupeInfo.SFLink.link, id]);
     if (dupeInfo?.Transmitter) links.push([dupeInfo.Transmitter, id]);
     if (dupeInfo?.Other && dupeInfo.Other > id) links.push([id, dupeInfo.Other]);
   }
@@ -245,13 +237,16 @@ export function readDupeCircuit(dupe, entityClasses, { name = "", withProps = fa
   const pluggedIn = findPluggedIn(dupe, entities);
   const { notes, canvas } = readNotes(entities), outputNames = new Map();
   const reads = new Map([...entities].map(([index, entity]) => {
-    const read = { entity, ...readDupedEntity(entity, getId) }, { record } = read, note = notes.get(index);
+    const read = { entity, ...readDupedEntity(entity, getId) }, note = notes.get(index), motd = readMotd(read.record, note?.message);
+    if (motd) Object.assign(read, { className: motd.className, record: motd });
+    const { record } = read;
     record.id = idOf(index);
     if (pluggedIn.has(index)) record.dupeInfo = { Socket: { Plug: idOf(pluggedIn.get(index)) } };
     if (note) {
       record.node = note.node;
       Object.assign(record.config, note.settings);
     }
+    if (motd) outputNames.set(record.id, new Map(MOTD_OUTPUTS));
     if (note && record.className === VALUE) outputNames.set(record.id, nameOutputs(record, note.names));
     return [index, read];
   }));

@@ -5,6 +5,7 @@ import { Angle } from "../world/angle.js";
 import { makeVec, makeVec2, makeVec4 } from "../world/vector.js";
 
 export const TYPE_ID_MAP = Object.freeze({
+  __proto__: null, // scripts can ask for any name
   number: "n", n: "n",
   string: "s", s: "s",
   vector: "v", v: "v",
@@ -55,9 +56,16 @@ export function canWireTypes(outputType, inputType) {
   return !output || !input || output === input || output === "any" || input === "any";
 }
 
-/** newE2Table(): a table of E2 has keys of two kinds, numbers and strings, and the type id of every value. */
+/** An object that inherits nothing, as Object.create(null), but it takes half the time to make one. */
+function Part() {}
+Part.prototype = Object.create(null);
+
+/**
+ * newE2Table(): a table of E2 has keys of two kinds, numbers and strings, and the type id of every value. Its parts inherit nothing: a key can be
+ * any text of a script, also "constructor" or "__proto__".
+ */
 export function createE2Table() {
-  return { n: {}, ntypes: {}, s: {}, stypes: {}, size: 0 };
+  return { n: new Part(), ntypes: new Part(), s: new Part(), stypes: new Part(), size: 0 };
 }
 
 export function isE2Table(value) {

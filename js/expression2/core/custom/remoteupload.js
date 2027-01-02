@@ -2,6 +2,7 @@
 // Port of custom/remoteupload.lua: a chip gives other chips of its player new code.
 import { getEntityOwner } from "../entity.js";
 import { isValidEntity } from "../../../world/entities.js";
+import { createE2Table } from "../../../wire/types.js";
 import { registerFunction, registerMethod } from "../init.js";
 import { getChipOwner } from "../selfaware.js";
 
@@ -55,12 +56,12 @@ export function registerRemoteUpload(registry) {
     // By the paths of #include, which have no extension
     const files = Object.entries(state.source.includeFiles).map(([path, code]) => [path.replace(/\.txt$/i, ""), code]);
     state.prf += files.length * INCLUDE_COST;
-    return {
-      n: {},
-      ntypes: {},
-      s: Object.fromEntries(files),
-      stypes: Object.fromEntries(files.map(([path]) => [path, "s"])),
-      size: files.length
-    };
+    const table = createE2Table();
+    for (const [path, code] of files) {
+      table.s[path] = code;
+      table.stypes[path] = "s";
+    }
+    table.size = files.length;
+    return table;
   }, 20, "t");
 }

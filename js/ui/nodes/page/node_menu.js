@@ -75,7 +75,7 @@ export function createNodeMenu({ view, edits, openPalette, showAll, selectSevera
   const getWireItems = (wire) => [
     { title: view.describeWire(wire), isTitle: true },
     {
-      title: wire.wireId ? "Remove the wire" : wire.dishId ? "Unlink the dish" : "Pull the plug out",
+      title: wire.wireId ? "Remove the wire" : wire.linkedId ? "Remove the link" : "Pull the plug out",
       icon: "trash", key: "Double click", run: () => view.removeWire(wire)
     }
   ];

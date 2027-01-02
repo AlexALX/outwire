@@ -34,7 +34,7 @@ const TEMPLATE = `
 const describePorts = (types) =>
   Object.entries(types).map(([name, type]) => (type === "n" ? name : `${name}: ${getTypeName(type)}`)).join(", ");
 
-function renderGate({ id, group, name, description, inputs, outputs, out = "n" }, withGroup) {
+function renderGate({ id, group, name, description, limit, inputs, outputs, out = "n" }, withGroup) {
   const ports = [describePorts(inputs), describePorts(outputs ?? { Out: out })].filter(Boolean).join(" → ");
   return `
     <div class="gate-option" role="option" id="gate-${escapeHtml(id)}" data-gate="${escapeHtml(id)}">
@@ -42,6 +42,7 @@ function renderGate({ id, group, name, description, inputs, outputs, out = "n" }
       ${withGroup ? `<small>${escapeHtml(group)}</small>` : ""}
       <span class="gate-ports">${escapeHtml(ports)}</span>
       ${description ? `<span class="gate-description">${escapeHtml(description)}</span>` : ""}
+      ${limit ? `<span class="gate-limit">${escapeHtml(limit)}</span>` : ""}
     </div>`;
 }
 

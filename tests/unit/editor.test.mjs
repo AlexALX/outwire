@@ -50,9 +50,9 @@ test("by default it also knows what only the game has", () => {
 
 test("what is not connected is red, as functions of disabled extensions in the game", () => {
   for (const names of [registry, E2JS_NAMES]) {
-    assert.deepEqual(getColors("holoCreate() print() _DMG_BURN _PI X[1, effect]", names), [
-      "holoCreate:notfound", "print:function", "_DMG_BURN:notfound", "_PI:constant", "X:variable", "1:number",
-      "effect:notfound"
+    assert.deepEqual(getColors("npcStop() print() _DMG_BURN _PI X[1, effect]", names), [
+      "npcStop:notfound", "print:function", "_DMG_BURN:notfound", "_PI:constant", "X:variable", "1:number",
+      "effect:typename"
     ]);
   }
 });
@@ -81,8 +81,8 @@ test("the styles have a color for every kind of a word", () => {
 
 test("the styles for other projects need no other ones", () => {
   const read = (name) => readFileSync(new URL(`../../css/expression2/${name}`, import.meta.url), "utf8");
-  const editor = read("e2_editor.css"), helper = makeHelperStyles(fileURLToPath(new URL("../..", import.meta.url)));
-  for (const css of [editor, editor + read("e2_editor_completion.css"), editor + helper]) {
+  const editor = read("e2_editor.css"), starfall = editor + read("../starfall/starfall_editor.css"), helper = makeHelperStyles(fileURLToPath(new URL("../..", import.meta.url)));
+  for (const css of [editor, editor + read("e2_editor_completion.css"), editor + helper, starfall, starfall + helper]) {
     const used = Array.from(css.matchAll(/var\((--[\w-]+)/g), ([, name]) => name);
     assert.ok(used.length > 10);
     assert.deepEqual(used.filter((name) => !css.includes(`  ${name}: `)), []);

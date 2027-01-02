@@ -1,6 +1,7 @@
 // js/ui/editor/page/page_frame.js
 // Everything around the code: the panels, the menu "View" and the keys that show and hide them.
 
+import { attachE2Switch, getE2Switch } from "../../common/e2_mode.js";
 import { fillIcons } from "../../common/icons.js";
 import { getPlainKey, getShortcutKey, isConsoleKey, isHelperKey } from "../../common/keyboard_shortcuts.js";
 import { NARROW } from "../../common/side_pane.js";
@@ -30,8 +31,9 @@ const SWITCHES = [
  * @param {() => object} options.getStatus see drawStatus()
  * @param {(what: string) => void} options.onShowProblem see createStatusLine()
  * @param {(what: string) => string} options.getProblemText see createStatusLine()
+ * @param {import("../../common/e2_mode.js").E2Mode|null} options.e2Mode only the page for E2 has it
  */
-export function createPageFrame({ actions, files, keptDupe, onShowOutput, getStatus, onShowProblem, getProblemText }) {
+export function createPageFrame({ actions, files, keptDupe, onShowOutput, getStatus, onShowProblem, getProblemText, e2Mode }) {
   const find = (id) => document.getElementById(id);
   fillIcons(document.body);
   const settings = new ViewSettings();
@@ -64,10 +66,16 @@ export function createPageFrame({ actions, files, keptDupe, onShowOutput, getSta
     exportDupe: actions.exportDupe
   });
   const output = createOutputPanel({ el: find("output"), button: outputBtn, settings, onShow: onShowOutput });
-  const status = createStatusLine({ el: find("statusInfo"), getState: getStatus, onShow: onShowProblem, getText: getProblemText });
+  const status = createStatusLine({ el: find("statusInfo"), getState: getStatus, onShow: onShowProblem, getText: getProblemText, e2Mode });
   const menu = createViewMenu({
-    button: viewBtn, settings, switches: SWITCHES, texts: { uiText: "Interface text", codeText: "Code text" }
+    button: viewBtn,
+    settings,
+    switches: e2Mode ? [...SWITCHES, null, getE2Switch(e2Mode)] : SWITCHES,
+    texts: { uiText: "Interface text", codeText: "Code text" },
+    isOn: (id) => (id === "originalE2" ? e2Mode.isOriginal : settings.get(id)),
+    onToggle: (id) => (id === "originalE2" ? e2Mode.choose() : settings.toggle(id))
   });
+  if (e2Mode) attachE2Switch(menu, e2Mode);
   const toolbar = document.querySelector(".toolbar");
   toolbar.after(menu.el); // the next one after its button for the keyboard
   const updateToolbar = attachToolbarOverflow(toolbar);
@@ -99,5 +107,5 @@ export function createPageFrame({ actions, files, keptDupe, onShowOutput, getSta
     else if (getPlainKey(e, document.activeElement) === "l") run(() => settings.toggle("library"));
   });
 
-  return { library, output, status };
+  return { library, output, status, updateToolbar };
 }

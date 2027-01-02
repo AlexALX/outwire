@@ -3,16 +3,17 @@
 function number near(A, B) { return abs(A - B) <= 0.0001 * max(abs(B), 1) }
 
 # Source units: 0.75 of an inch
-assert(near(toUnit("m", 100), 2.54))
-assert(near(toUnit("ft", 24), 2))
-assert(near(fromUnit("m", 2.54), 100))
+assert(near(toUnit("m", 100), 1.905))
+assert(near(toUnit("ft", 24), 1.5))
+assert(near(toUnit("u", 7), 7))
+assert(near(fromUnit("m", 1.905), 100))
 assert(near(fromUnit("u", toUnit("u", 7)), 7))
 
-# Speeds, natural is an inch per second
-assert(near(toUnit("m/s", 100), 2.54))
-assert(near(toUnit("km/h", 1000), 91.44))
-assert(near(toUnit("mph", 17.6), 1))
-assert(near(fromUnit("in/m", 60), 1))
+# Speeds, natural is a Source unit per second
+assert(near(toUnit("m/s", 100), 1.905))
+assert(near(toUnit("km/h", 1000), 68.58))
+assert(near(toUnit("mph", 17.6), 0.75))
+assert(near(fromUnit("in/m", 45), 1))
 
 # Weights, natural is a kilogram
 assert(near(toUnit("g", 2), 2000))

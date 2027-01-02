@@ -16,7 +16,7 @@ const KIND = Object.freeze({
 });
 
 const POINTS = [
-  "Use an E2 editor with suggestions, descriptions of all functions, a console and a chat",
+  "Use an editor for E2 and Starfall with suggestions, descriptions of all functions, a console and a chat",
   "Wire chips, gates, screens, keyboards, drives and more into circuits",
   "Take AdvDupe2 files from the game, change them here and export them again"
 ];
@@ -27,9 +27,9 @@ const TEMPLATE = `
     <p class="leave-warning">This is a beta version: something may be broken, missing or change later. Save important work as files too.</p>
     <p class="window-text">The main goal is to run <a href="${PROJECT.purpose.href}" target="_blank" rel="noopener noreferrer">ALX PC</a>
       and its system <strong>ALX OS</strong>, a computer made of Expression 2 chips, right in the browser. To try it, open "Full PC" from
-      "Blueprints" in E2 Nodes.</p>
-    <p class="window-text">You can also write, edit and run your own <strong>E2 scripts</strong> right in the browser, without the game.</p>
-    <p class="window-text">This is <strong>not</strong> an emulator of Garry's Mod and will not become one. Only parts of Wiremod work here.
+      "Blueprints" in Outwire Nodes.</p>
+    <p class="window-text">You can also write, edit and run your own <strong>E2 and Starfall scripts</strong> right in the browser, without the game.</p>
+    <p class="window-text">This is <strong>not</strong> an emulator of Garry's Mod and will not become one. Only parts of Wiremod and StarfallEx work here.
       ${PROJECT.limits}</p>
     <section class="about-project">
       <h3>What you can do</h3>

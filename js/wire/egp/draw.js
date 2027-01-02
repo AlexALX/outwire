@@ -384,6 +384,14 @@ export function drawObject(ctx, obj) {
   }
 }
 
+/** Draws the objects of a render view where they are, over what is there. */
+export function drawObjects(ctx, view) {
+  for (const obj of view.RenderTable) {
+    const valid = [obj.x, obj.y].every((v) => v === undefined || Number.isFinite(v));
+    if (valid) drawObject(ctx, obj);
+  }
+}
+
 /**
  * Draws a render view (see buildRenderView) on a canvas context, scaled from
  * 512x512 to the canvas size. Non-translucent screens have a black background.
@@ -400,9 +408,6 @@ export function drawEgpScreen(ctx, view, { width = EGP_RESOLUTION, height = EGP_
   ctx.beginPath();
   ctx.rect(0, 0, EGP_RESOLUTION, EGP_RESOLUTION);
   ctx.clip();
-  for (const obj of view.RenderTable) {
-    const valid = [obj.x, obj.y].every((v) => v === undefined || Number.isFinite(v));
-    if (valid) drawObject(ctx, obj);
-  }
+  drawObjects(ctx, view);
   ctx.restore();
 }

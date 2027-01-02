@@ -51,6 +51,12 @@ export function readHeader(code) {
   return { name: meta.name || "", inputs: getVariables([meta], "inputs"), outputs: getVariables([meta], "outputs") };
 }
 
+/** Outputs and persist variables of a code by its header alone. @returns {Array<{ name: string, type: string }>} */
+export function readVariables(code) {
+  const [meta] = new PreProcessor().Process(code);
+  return ["outputs", "persist"].flatMap((directive) => getVariables([meta], directive));
+}
+
 /**
  * First half: headers and include files, that is all what is known of a code before it is compiled.
  * @param {string} code

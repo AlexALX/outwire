@@ -169,7 +169,7 @@ function arrayToJson(array) {
 /** jsonEncode_recurse(): an E2 table without its types. */
 function tableToJson(state, table, copied = new Map()) {
   if (copied.has(table)) return copied.get(table);
-  const out = {};
+  const out = Object.create(null); // keys can be any texts
   copied.set(table, out);
   for (const [values, types] of [[table.n, table.ntypes], [table.s, table.stypes]]) {
     for (const [key, value] of Object.entries(values)) {

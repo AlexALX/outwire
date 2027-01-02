@@ -22,7 +22,7 @@ import { CardMirrors } from "./canvas/card_mirrors.js";
 import { CardReadouts, toPortTypeId } from "./canvas/card_readouts.js";
 import { PortFilter, placePortHint } from "./canvas/card_view.js";
 import { drawConnector } from "./cables/connector_shapes.js";
-import { DishDocks, isDish } from "./canvas/dish_docks.js";
+import { getLinkType, isLinkable, LinkDocks } from "./canvas/link_docks.js";
 import { OffScreenCards } from "./canvas/off_screen_cards.js";
 import { PlugDocks } from "./canvas/plug_docks.js";
 import { PortPopups } from "./canvas/port_popups.js";
@@ -50,7 +50,7 @@ const PULL_SLACK = 1.06; // the rope of a new cable gets as long as it has to be
 const ROPE_WAY = 200; // pixels from a plug that gets a rope to the new plug at its other end
 const ROPE_SLACK = 1.2; // how much longer than the way it is, so that it hangs down and its ends can still be moved
 
-const WIRES = "path[data-wire-id], path[data-plug-link-id], path[data-dish-id]";
+const WIRES = "path[data-wire-id], path[data-plug-link-id], path[data-linked-id]";
 const FINGER_RINGS = [6, 12]; // pixels around a finger where a wire is looked for
 
 const isPlug = ({ className }) => className === "gmod_wire_plug";
@@ -84,11 +84,11 @@ export class ReteWorldView {
     this._taps = new TapWatch(); // of fingers on what can be selected
     this._beamKnobs = new Map(); // id of an entity with a beam or a target of beams -> BeamKnob
     this._plugDocks = new PlugDocks({ world, getCardBox: (id) => this.getCardBox(id) });
-    this._dishDocks = new DishDocks({ world, getCardBox: (id) => this.getCardBox(id) });
+    this._linkDocks = new LinkDocks({ world, getCardBox: (id) => this.getCardBox(id) });
     this._boardDocks = new BoardDocks({
       world,
       plugDocks: this._plugDocks,
-      dishDocks: this._dishDocks,
+      linkDocks: this._linkDocks,
       getCardBox: (id) => this.getCardBox(id),
       getEntities: () => this.getCanvasEntities()
     });
@@ -327,9 +327,9 @@ export class ReteWorldView {
     }
   }
 
-  /** What finds a place for a dragged card: a plug clicks into a socket, a Satellite Dish onto a Transferer. */
+  /** What finds a place for a dragged card: a plug clicks into a socket, a Satellite Dish onto a Transferer, a Starfall screen onto its chip. */
   _getDocks(entity) {
-    return isDish(entity) ? this._dishDocks : this._plugDocks;
+    return isLinkable(entity) ? this._linkDocks : this._plugDocks;
   }
 
   /** Is the rope of a plug long enough for this socket? */
@@ -366,7 +366,7 @@ export class ReteWorldView {
       const plug = this._plugDocks.findPlug(own, canMeet);
       return plug && { docked: plug, host: own };
     }
-    if (isBlocked && isDish(own)) return null;
+    if (isBlocked && isLinkable(own)) return null;
     const host = this._getDocks(own).findHost(own, this.world.nodes.get(own.id).position, canMeet);
     return host && { docked: own, host };
   }
@@ -433,7 +433,7 @@ export class ReteWorldView {
   }
 
   /**
-   * Links a plug or a dish and puts its card in place, with the connector to that of the host.
+   * Links a plug, a dish or a Starfall screen and puts its card in place, with the connector to that of the host.
    * @param {import("./boards/board_docks.js").BoardLayout|null} [layout] with it a plug brings its board along
    */
   _dock(entity, host, layout = null) {
@@ -532,11 +532,11 @@ export class ReteWorldView {
   }
 
   /**
-   * A socket or a Transferer with all that stands at it, for any of these cards. Null: nothing does.
-   * @returns {{ docks: PlugDocks|DishDocks, host: object, docked: object[] }|null}
+   * A socket, a Transferer or a Starfall chip with all that stands at it, for any of these cards. Null: nothing does.
+   * @returns {{ docks: PlugDocks|LinkDocks, host: object, docked: object[] }|null}
    */
   _getDockGroup(entity) {
-    for (const docks of [this._plugDocks, this._dishDocks]) {
+    for (const docks of [this._plugDocks, this._linkDocks]) {
       const host = docks.getHost(entity) ?? entity;
       const docked = docks.getDocked(host);
       if (docked.length) return { docks, host, docked };
@@ -985,7 +985,7 @@ export class ReteWorldView {
           console.error("[rete] syncConnectionsFromWorld failed:", err);
         });
         this._scheduleReadouts();
-      } else if (["plug:linked", "plug:unlinked", "cable:added", "cable:removed", "entity:error"].includes(ev.type)) {
+      } else if (["plug:linked", "plug:unlinked", "cable:added", "cable:removed", "entity:error", "entity:linked"].includes(ev.type)) {
         this.refreshReadouts();
       } else if (ev.type === "cable:changed") {
         this._cableLayer.update();
@@ -1414,34 +1414,36 @@ export class ReteWorldView {
     return result;
   }
 
-  _unlinkDish(id) {
-    const dish = this.world.entities.get(id);
-    dish?.unlink();
+  _unlinkCard(id) {
+    const entity = this.world.entities.get(id);
+    if (!entity) return;
+    this._linkDocks.unlink(entity);
     this.refreshReadouts();
-    if (this.selectedId === id) this.onSelect?.(dish); // it has another button now
+    if (this.selectedId === id) this.onSelect?.(entity); // it has another button now
   }
 
   /**
-   * Removes a wire, pulls a plug out of its socket or unlinks a Satellite Dish.
-   * @param {{ wireId?: string, plugLinkId?: string, dishId?: string }} wire one of them
+   * Removes a wire, pulls a plug out of its socket or unlinks a card, see LinkDocks.
+   * @param {{ wireId?: string, plugLinkId?: string, linkedId?: string }} wire one of them
    */
-  removeWire({ wireId, plugLinkId, dishId }) {
+  removeWire({ wireId, plugLinkId, linkedId }) {
     this._change(() => {
       if (wireId) this.world.disconnect(wireId);
       if (plugLinkId) this.world.unlinkPlug(plugLinkId);
-      if (dishId) this._unlinkDish(dishId);
+      if (linkedId) this._unlinkCard(linkedId);
     });
   }
 
   /** Between which nodes a wire goes, for the user. */
-  describeWire({ wireId, plugLinkId, dishId }) {
+  describeWire({ wireId, plugLinkId, linkedId }) {
     if (wireId) {
       const { from = "", to = "" } = this._getWireTexts(wireId) ?? {};
       return `${from} → ${to}`;
     }
     const { plugId, socketId } = this.world.plugLinks.get(plugLinkId) ?? {};
-    const ids = plugId ? [plugId, socketId] : [dishId, this.world.entities.get(dishId)?.transmitterId];
-    return ids.map((id) => this.world.getDisplayName(this.world.entities.get(id))).join(" → ");
+    const linked = this.world.entities.get(linkedId);
+    const ends = plugId ? [plugId, socketId].map((id) => this.world.entities.get(id)) : [linked, linked && this._linkDocks.getLinked(linked)];
+    return ends.map((entity) => this.world.getDisplayName(entity)).join(" → ");
   }
 
   /** A double click does it. */
@@ -2068,7 +2070,7 @@ export class ReteWorldView {
     const drag = new CardDrag({
       world: this.world,
       plugDocks: this._plugDocks,
-      dishDocks: this._dishDocks,
+      linkDocks: this._linkDocks,
       toCanvas: (clientX, clientY) => this._clientToArea(clientX, clientY),
       getCardBox: (id) => this.getCardBox(id),
       getRopeEnd: (id) => this._getCableEnd(id),
@@ -2125,7 +2127,7 @@ export class ReteWorldView {
     if (!items.length || this._isDragging) return null;
     const isSingle = items.length === 1 && this.world.entities.has(items[0].id);
     const held = isSingle ? items[0] : null;
-    const canDock = isSingle && (isPlug(held) || isSocket(held) || isDish(held));
+    const canDock = isSingle && this._canDock(held);
     const place = { clientX: 0, clientY: 0 }; // of a mouse that is on the canvas and not on the screen
     const drag = this._startDrag({ ...place }, held, { toCanvas: (x, y) => ({ x, y }), mayBeClick: false });
     return {
@@ -2157,7 +2159,12 @@ export class ReteWorldView {
     };
   }
 
-  /** Shows what a single plug, socket or dish would click together with if it was dropped here. */
+  /** Can this card click together with another one? */
+  _canDock(entity) {
+    return isPlug(entity) || isSocket(entity) || this._linkDocks.isDockable(entity);
+  }
+
+  /** Shows what a single plug, socket, dish or Starfall screen would click together with if it was dropped here. */
   _showCardSnap(entity, drag, snap) {
     if (!entity.linkedSocketId && this.getCardBox(entity.id).isCableEnd) this._turnCableEnd(entity, snap?.host);
     this._snapCandidate = snap;
@@ -2248,7 +2255,7 @@ export class ReteWorldView {
 
   /** The card is dragged, and all selected ones go with it if it is one of them. */
   _bindCardDrag(handle, isHeader, el, entity) {
-    const canDock = isPlug(entity) || isSocket(entity) || isDish(entity);
+    let canDock = false; // Starfall cards can get their connectors at any time
     let activePointerId = null;
     let drag = null;
     let start = null; // place of the card and its board, as properties of its node
@@ -2272,6 +2279,7 @@ export class ReteWorldView {
 
       selectsOnClick = isInGroup && !isAdding; // or else the group could not be dragged by this card
       canBePut = this.selectedIds.size === 1 || this._isOnlyCable();
+      canDock = this._canDock(entity);
       drag = this._startDrag(e, entity);
       const { position, board } = this.world.nodes.get(entity.id);
       start = { position, board };
@@ -2482,6 +2490,7 @@ export class ReteWorldView {
         "connector-right": connectorSide === "right",
         "beam-right": node.beamSide === "right" && Boolean(node.rightAnchor),
         "has-connector": Boolean(connector),
+        "has-link-connector": node.linkConnector && Boolean(connectorSide),
         "has-cord": hasCord,
         "has-slot": Boolean(CONNECTOR_TYPES[connector]?.isSlot),
         "ports-inward": Boolean(connector),
@@ -2507,8 +2516,8 @@ export class ReteWorldView {
 
   /** The picture of the connector. A socket with a cord has none: the cord comes out there, see cable_layer.js. */
   _refreshConnector(entity, el, { isCableEnd, hasCord }) {
-    const type = entity.constructor.receivesBeams ? "dish" : entity.config.connector;
-    const kind = isCableEnd ? "cable" : isPlug(entity) || isDish(entity) ? "plug" : "socket";
+    const type = getLinkType(entity) ?? entity.config.connector;
+    const kind = isCableEnd ? "cable" : isPlug(entity) || isLinkable(entity) ? "plug" : "socket";
     const shown = hasCord || !this.world.nodes.get(entity.id).connectorSide ? "" : `${kind} ${type}`;
     if ((el.dataset.connector ?? "") === shown) return;
     el.dataset.connector = shown;
@@ -2619,8 +2628,8 @@ export class ReteWorldView {
     for (const { id, socketId, plugId } of this.world.plugLinks.values()) {
       paths.push(this._drawLink(socketId, plugId, `data-plug-link-id="${this._esc(id)}"`));
     }
-    for (const { host, dish } of this._dishDocks.getLinks()) {
-      paths.push(this._drawLink(host.id, dish.id, `data-dish-id="${this._esc(dish.id)}"`, "plug-link-path--dish"));
+    for (const { host, linked, type } of this._linkDocks.getLinks()) {
+      paths.push(this._drawLink(host.id, linked.id, `data-linked-id="${this._esc(linked.id)}"`, `plug-link-path--${type}`));
     }
 
     this._wirePaths = paths.join("");

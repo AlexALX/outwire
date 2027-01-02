@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createCoreRegistry } from "../../js/expression2/core/init.js";
 import { createProgram } from "../../js/expression2/base/program.js";
 import { CodeFiles, getShortName } from "../../js/ui/editor/files/code_files.js";
+import { isOther } from "../../js/ui/editor/files/foreign_files.js";
 import { formatMappedError } from "../../js/ui/editor/expression2/compiler_messages.js";
 import { listChipFiles } from "../../js/ui/nodes/windows/chip_files.js";
 import { ChipTarget } from "../../js/ui/nodes/windows/chip_target.js";
@@ -95,6 +96,9 @@ test("the files of a chip against those that are here: what is not the same come
   assert.deepEqual(show(list), ["pc/a.txt same main", "pc/c.txt different", "pc/down.txt unknown", "pc/other.txt missing", "pc/b.txt same"]);
   assert.deepEqual([list[1].code, list[1].local, list[3].local], ["C = 2", "C = 1", null]);
   assert.deepEqual(show(await listChipFiles({ code: "", main: "", includes: new Map() }, files)), [" missing main"]);
+  const web = await listChipFiles({ code: "A = 1", main: "pc/a.txt", includes, webNames: ["pc/other.txt", "pc/c.txt"] }, files);
+  assert.deepEqual(show(web.filter(isOther)), ["pc/c.txt different", "pc/down.txt unknown"], "one from the Internet needs no file here");
+  assert.equal(web.find(({ path }) => path === "pc/other.txt").state, "web");
 });
 
 test("a name is as short as it can be", () => {

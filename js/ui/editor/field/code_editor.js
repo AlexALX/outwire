@@ -1,6 +1,6 @@
 // js/ui/editor/field/code_editor.js
-// A text field for E2 code: with colors, the numbers of its lines and a few keys of the editor in the game. Suggestions and the E2 Helper are
-// options that it gets, see assist/: without them their code is not loaded.
+// A text field for code: with colors, the numbers of its lines and a few keys of the editor in the game. It knows no language by itself.
+// Suggestions and the helper are options that it gets, see assist/: without them their code is not loaded.
 
 import { getShortcutKey, isHelperKey } from "../../common/keyboard_shortcuts.js";
 import { CodeLayer } from "./code_layer.js";
@@ -24,7 +24,8 @@ export class CodeEditor {
   /**
    * @param {HTMLElement} element an empty one that becomes the editor. It needs css/expression2/e2_editor.css and has the size
    *   that the page gives it, without a height it is as high as the code
-   * @param {object} [options]
+   * @param {object} options
+   * @param {import("./code_layer.js").FieldLanguage} options.language
    * @param {string} [options.code]
    * @param {object} [options.names] what exists, for example a registry of E2, see highlightE2()
    * @param {(code: string) => void} [options.onInput] the user has changed the code
@@ -34,22 +35,24 @@ export class CodeEditor {
    *   for all of it does not need it
    * @param {(path: string) => void} [options.onOpenInclude] the user wants to see the file of an #include, path: as it is written there
    */
-  constructor(element, { code = "", names, onInput, onCursor, completion, helper, onOpenInclude } = {}) {
+  constructor(element, { language, code = "", names, onInput, onCursor, completion, helper, onOpenInclude }) {
     /** What was given as the element. */
     this.element = element;
     element.classList.add("e2-editor");
+    if (language.theme) element.classList.add(language.theme);
     element.innerHTML = `
       <div class="e2-gutter"></div>
       <div class="e2-editor-stack">
         <pre class="e2-code" aria-hidden="true"></pre>
-        <textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="E2 code"></textarea>
+        <textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${language.title} code"></textarea>
       </div>
     `;
     /** The text field itself, for focus, selection, more keys and "readOnly". Change its text with setCode(). */
     this.textarea = element.querySelector("textarea");
     this.#layer = new CodeLayer({
       highlightEl: element.querySelector(".e2-code"),
-      gutterEl: element.querySelector(".e2-gutter")
+      gutterEl: element.querySelector(".e2-gutter"),
+      highlight: language.highlight
     });
     this.#names = names;
     this.#onCursor = onCursor;
@@ -66,7 +69,9 @@ export class CodeEditor {
     });
     if (onOpenInclude) {
       // After the listener for "scroll", which moves the text that it measures
-      this.#includeLink = attachIncludeLink({ textarea: this.textarea, highlightEl: this.#layer.highlightEl, onOpen: onOpenInclude });
+      this.#includeLink = attachIncludeLink({
+        textarea: this.textarea, highlightEl: this.#layer.highlightEl, find: language.findIncludePath, onOpen: onOpenInclude
+      });
     }
     if (completion) {
       this.#completion = completion({
@@ -139,7 +144,8 @@ export class CodeEditor {
   /**
    * Writes a text instead of the word at the cursor if it is the beginning of the name, or a part of it that the user has looked for, or else at
    * the cursor. The user can undo it.
-   * @param {string} name @param {(rest: string) => { text: string, cursor: number }} getText see getInsertion()
+   * @param {string} name
+   * @param {(rest: string, before: string) => { text: string, cursor: number }} getText see getInsertion(), before: the code before the text
    */
   insertName(name, getText) {
     const { selectionStart, selectionEnd } = this.textarea, { code } = this;
@@ -147,7 +153,7 @@ export class CodeEditor {
     const word = before + after, at = name.toLowerCase().indexOf(word.toLowerCase()), isPart = at > 0 && /^[a-z]\w\w/.test(word); // no variable
     const isWord = selectionStart === selectionEnd && (at === 0 || isPart);
     const start = isWord ? selectionStart - before.length : selectionStart, end = isWord ? selectionEnd + after.length : selectionEnd;
-    const insertion = { start, end, ...getText(code.slice(end)) };
+    const insertion = { start, end, ...getText(code.slice(end), code.slice(0, start)) };
     if (this.#completion) this.#completion.insert(insertion);
     else replaceText(this.textarea, insertion);
   }

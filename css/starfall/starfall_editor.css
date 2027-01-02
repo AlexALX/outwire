@@ -1,0 +1,57 @@
+/* Starfall code as the editor of StarfallEx shows it: its theme "default" (starfall/editor/themes.lua) for the field of
+   css/expression2/e2_editor.css, and the colors of highlightStarfall(). Another theme only needs other values here. */
+
+.starfall-theme {
+  --sf-keyword: rgb(249, 38, 114);
+  --sf-storage-type: rgb(249, 38, 114);
+  --sf-directive: rgb(230, 219, 116);
+  --sf-comment: rgb(117, 113, 94);
+  --sf-string: rgb(230, 219, 116);
+  --sf-number: rgb(174, 129, 255);
+  --sf-function: rgb(137, 189, 255);
+  --sf-method: rgb(137, 189, 255);
+  --sf-library: rgb(137, 189, 255);
+  --sf-operator: rgb(249, 38, 114);
+  --sf-notfound: rgb(230, 230, 230);
+  --sf-bracket: rgb(230, 230, 230);
+  --sf-identifier: rgb(230, 230, 230);
+  --sf-userfunction: rgb(166, 226, 42);
+  --sf-constant: rgb(174, 129, 255);
+
+  /* What the suggestions and the Starfall Helper need */
+  --e2-function: var(--sf-function);
+  --e2-eventname: var(--sf-userfunction);
+  --e2-constant: var(--sf-constant);
+  --e2-variable: var(--sf-identifier);
+  --e2-typename: rgb(102, 217, 239);
+  --e2-directive: var(--sf-directive);
+
+  /* What the field itself needs */
+  --e2-background: rgb(39, 40, 34);
+  --e2-operator: rgb(230, 230, 230); /* text without a color of its own */
+  --e2-keyword: var(--sf-library); /* the button and the mark of an included file */
+  --e2-string: var(--sf-string);
+  --e2-cursor: rgb(240, 240, 240);
+  --e2-selection: rgba(160, 154, 134, 0.28); /* rgb(73, 72, 62) on the background: it is above the text */
+  --e2-gutter: rgb(143, 144, 138);
+  --e2-gutter-background: rgb(47, 49, 41);
+  --e2-gutter-border: rgb(47, 49, 41);
+}
+
+.starfall-theme .e2-suggestion[data-kind="keyword"] { --e2-kind: var(--sf-keyword); }
+
+.sf-keyword { color: var(--sf-keyword); }
+.sf-storage-type { color: var(--sf-storage-type); }
+.sf-directive { color: var(--sf-directive); }
+.sf-comment { color: var(--sf-comment); font-style: italic; }
+.sf-string { color: var(--sf-string); }
+.sf-number { color: var(--sf-number); }
+.sf-function { color: var(--sf-function); }
+.sf-method { color: var(--sf-method); }
+.sf-library { color: var(--sf-library); }
+.sf-operator { color: var(--sf-operator); }
+.sf-notfound { color: var(--sf-notfound); }
+.sf-bracket { color: var(--sf-bracket); }
+.sf-identifier { color: var(--sf-identifier); }
+.sf-userfunction { color: var(--sf-userfunction); }
+.sf-constant { color: var(--sf-constant); }

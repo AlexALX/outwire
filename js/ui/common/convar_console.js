@@ -6,9 +6,9 @@ import { InputHistory } from "./input_history.js";
 
 /** @param {{ log: import("./console_log.js").ConsoleLog }} options and the elements of the page */
 export function attachConVarConsole({ form, input, log, convars }) {
-  convars.registerCommand("clear", () => log.clear());
+  convars.registerCommand("clear", () => log.clear(), { isForUser: true });
   // The world begins anew with the page. What is saved in the browser stays, as the files in the game do
-  convars.registerCommand("restart", () => window.location.reload());
+  convars.registerCommand("restart", () => window.location.reload(), { isForUser: true });
   const suggestions = new ConsoleSuggestions({ input, convars });
   const history = new InputHistory(input, () => suggestions.close());
 

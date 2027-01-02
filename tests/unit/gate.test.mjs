@@ -4,6 +4,7 @@ import { exportBlueprint, importBlueprint } from "../../js/circuit/blueprint.js"
 import { findGates, GATE_GROUPS, getGate } from "../../js/wire/gates/index.js";
 import { createDefaultValue } from "../../js/wire/types.js";
 import { Angle } from "../../js/world/angle.js";
+import { PROP_CLASS, SEAT_CLASS, spawnEntity } from "../../js/world/spawned.js";
 import { makeVec } from "../../js/world/vector.js";
 import { createTestCircuit } from "./test_circuit.mjs";
 
@@ -66,6 +67,12 @@ test("every gate works without wires and has the parts that it needs", async () 
     }
     assert.doesNotMatch(gate.getLabel(), /undefined|\[object/, id);
   }
+});
+
+test("gates that cannot do here what they do in the game say so", () => {
+  const limited = findGates().filter(({ limit }) => limit);
+  for (const id of ["entity_isnpc", "entity_weapons", "entity_getattachment", "entity_applyf", "rd_hitworld"]) assert.ok(limited.some((gate) => gate.id === id), id);
+  assert.equal(getGate("entity_vel").limit, undefined);
 });
 
 test("an input counts only while it has a wire", async () => {
@@ -285,6 +292,46 @@ test("entities, rangers and searches", async () => {
   assert.equal(out("Count"), 0);
 });
 
+test("speed, seats and children", async () => {
+  const { world, registry, gate, set, out, wait } = await createGateCircuit("entity_setvelocity");
+  const prop = spawnEntity(registry.world, { className: PROP_CLASS, model: "models/hunter/plates/plate1x1.mdl" });
+  const seat = spawnEntity(registry.world, { className: SEAT_CLASS }), player = registry.world.localPlayer;
+  prop.mass = 10;
+  prop.angles = [0, 90, 0];
+  const spawnReader = async (action) => {
+    const reader = await world.spawnEntity("gmod_wire_gate", { config: { action } });
+    const source = world.getInputSource(gate.id, "Ent");
+    world.connect(source.id, "Out", reader.id, "Ent");
+    return (name = "Out") => reader.outputs.get(name).value;
+  };
+  await set({ Ent: prop, Vec: makeVec(0, 30, 0) });
+  const [speed, localSpeed, inertia, children] = await Promise.all(["entity_vel", "entity_vell", "entity_inertia", "entity_getchildren"].map(spawnReader));
+  wait(0.1);
+  assert.deepEqual([out(), speed()], [0, makeVec(0, 30, 0)]);
+  assert.ok(Math.abs(localSpeed().x - 30) < 1e-9);
+  assert.ok(inertia().z > inertia().x && inertia().x > 0);
+  gate.setAction("entity_applyf");
+  await set({ Vec: makeVec(0, 0, 50) });
+  wait(0.1);
+  assert.ok(speed().z > 0 && speed().z % 5 === 0);
+  prop.ownerId = "STEAM_0:1:5";
+  gate.ownerId = "STEAM_0:1:6"; // it belongs to somebody else
+  const before = speed().z;
+  wait(0.1);
+  assert.equal(speed().z, before);
+
+  const [isVehicle, driver, isSitting, vehicle] = await Promise.all(["entity_isvehicle", "entity_driver", "player_invehicle", "entity_vehicle"].map(spawnReader));
+  registry.world.players.enterVehicle(player, seat);
+  registry.world.constraints.setParent(prop, seat);
+  await set({ Ent: seat });
+  wait(0.1);
+  assert.ok(isVehicle() === 1 && driver() === player && isSitting() === 0 && vehicle() === null);
+  assert.deepEqual([children("Count"), children("Children")[1] === prop], [1, true]);
+  await set({ Ent: player });
+  wait(0.1);
+  assert.ok(isVehicle() === 0 && driver() === null && isSitting() === 1 && vehicle() === seat);
+});
+
 test("a ranger gate hits an entity", async () => {
   const { world, gate, set, out, wait } = await createGateCircuit("rd_trace");
   // Chips are solid, most of the other components are not
@@ -330,7 +377,7 @@ test("a blueprint keeps the gate, and one that is not known here says so", async
   const { world, set } = await createGateCircuit("max");
   await set({ A: 6, B: 3 });
   const blueprint = JSON.parse(JSON.stringify(exportBlueprint(world)));
-  blueprint.entities.push({ id: "gmod_wire_gate_99", className: "gmod_wire_gate", config: { action: "entity_driver" } });
+  blueprint.entities.push({ id: "gmod_wire_gate_99", className: "gmod_wire_gate", config: { action: "entity_nothing" } });
 
   const { world: copy } = createTestCircuit();
   await importBlueprint(copy, blueprint);
@@ -340,7 +387,7 @@ test("a blueprint keeps the gate, and one that is not known here says so", async
   assert.equal(unknown.gate, null);
   assert.deepEqual([unknown.inputs.size, unknown.outputs.size], [0, 0]);
   assert.equal(unknown.renderCardPreview().children[0].text, "Invalid gate!");
-  assert.equal(unknown.getDupeSpawnData().config.action, "entity_driver");
+  assert.equal(unknown.getDupeSpawnData().config.action, "entity_nothing");
 });
 
 test("the search finds the best gates first", () => {
@@ -350,4 +397,13 @@ test("the search finds the best gates first", () => {
   assert.deepEqual(find("or").slice(0, 2), ["Logic: Or (Any)", "Bitwise: Or"]);
   assert.equal(find("vector add")[0], "Vector: Addition");
   assert.deepEqual(find("no such gate"), []);
+});
+
+test("gates for units know that a unit of the game is 0.75 of an inch", async () => {
+  const near = (value, expected) => assert.ok(Math.abs(value - expected) < 1e-9, `${value} instead of ${expected}`);
+  near(await calculate("unit_tounit", { Value: 100, Unit: "m" }), 1.905);
+  near(await calculate("unit_tounit", { Value: 2, Unit: "g" }), 2000);
+  near(await calculate("unit_fromunit", { Value: 1.905, Unit: "m" }), 100);
+  near(await calculate("unit_convertunit", { From: "ft", To: "in" }), 12);
+  assert.equal(await calculate("unit_tounit", { Value: 1, Unit: "apples" }), 0);
 });

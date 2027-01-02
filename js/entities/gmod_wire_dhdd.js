@@ -1,4 +1,5 @@
 import { BaseEntity } from "./base_entity.js";
+import { withOriginalClass } from "./original_class.js";
 import { CELLS_PER_BLOCK, CellMemory, MemoryArea } from "../libs/cell_memory.js";
 import { MemoryMapView } from "../libs/memory_map_view.js";
 
@@ -29,7 +30,11 @@ function computeArraySize(value) {
   return maxIdx >= 0 ? maxIdx + 1 : 0;
 }
 
-export class WireDhddEntity extends BaseEntity {
+/**
+ * Dupeable hard drive (lua/entities/gmod_wire_dhdd.lua). While the original code of Wiremod runs, its class reads and writes the memory of this one, which the
+ * windows show, see js/wiremod/lua_part.js.
+ */
+export class WireDhddEntity extends withOriginalClass(BaseEntity) {
   static className = "gmod_wire_dhdd";
   static title = "DHDD";
   static printName = "Wire Dupeable Hard Drive";
@@ -59,7 +64,37 @@ export class WireDhddEntity extends BaseEntity {
     this._showOutputs();
   }
 
+  onOriginal(part) {
+    if (part) part.call("share_cells");
+    this.#updateLua();
+    this.wantsUpdate = !part;
+  }
+
+  /** The class in Lua has to know of changes that it has not made. */
+  #updateLua() {
+    this.original?.call("update_cells", this.size, this.allowWrite, this.rom);
+  }
+
+  /** ENT.Memory of Lua is another table now: that of the input Data, or an empty one. */
+  onMemoryReplaced(input, size) {
+    this.#loadCells(input === "Data" ? this.inputs.get("Data").value : null);
+    this.size = size;
+  }
+
+  /** Lua gives the output Memory an empty list, as all cells are here. */
+  setOutput(name, value) {
+    if (this.original && name === "Memory") {
+      if (this._world?.isOutputWired(this.id, name)) super.setOutput(name, this.memory.toArray());
+    } else super.setOutput(name, value);
+  }
+
   readCell(address) {
+    if (this.original) return this.original.readCell(address);
+    return this.readMemory(address);
+  }
+
+  /** What a cell has, also for the class in Lua. */
+  readMemory(address) {
     const cell = Math.floor(Number(address));
     if (!Number.isFinite(cell) || cell < 0 || cell >= MAX_CELL_ADDRESS) return 0;
     const data = this.memory.get(cell) ?? 0;
@@ -67,19 +102,26 @@ export class WireDhddEntity extends BaseEntity {
   }
 
   writeCell(address, value) {
+    if (this.original) return this.original.writeCell(address, Number(value ?? 0));
     const cell = Math.floor(Number(address));
     const num = Number(value ?? 0);
     if (!Number.isFinite(cell) || !Number.isFinite(num) || cell < 0 || cell >= MAX_CELL_ADDRESS) {
       return false;
     }
 
-    if (this.allowWrite) this.setCell(cell, num);
+    if (this.allowWrite) this.storeCell(cell, num);
     this.wantsUpdate = true;
     return true;
   }
 
   /** Writes a cell without asking AllowWrite: that is for chips, not for the user. */
   setCell(cell, value) {
+    this.storeCell(cell, value);
+    this.#updateLua();
+  }
+
+  /** The same for the class itself, here and in Lua. */
+  storeCell(cell, value) {
     if (value !== 0) this.memory.set(cell, value);
     else this.memory.delete(cell);
     this.size = Math.max(this.size, cell + 1);
@@ -90,8 +132,9 @@ export class WireDhddEntity extends BaseEntity {
   replaceMemory(cells) {
     this.memory.clear();
     this.size = 0;
-    for (const [cell, value] of cells) this.setCell(cell, value);
+    for (const [cell, value] of cells) this.storeCell(cell, value);
     this.wantsUpdate = true;
+    this.#updateLua();
   }
 
   _showOutputs() {
@@ -141,26 +184,16 @@ export class WireDhddEntity extends BaseEntity {
   }
 
   onInputChange(name, value) {
+    if (this.original) {
+      if (name === "AllowWrite") this.allowWrite = Number(value) >= 1; // blueprints keep it
+      this.original.triggerInput(name);
+      return;
+    }
     if (name === "Data") {
       if (!value || typeof value !== "object") return;
       if (!this.allowWrite) return;
 
-      this.memory.clear();
-      if (Array.isArray(value)) {
-        for (let i = 0; i < value.length; i += 1) {
-          const v = Number(value[i]);
-          if (Number.isFinite(v) && v !== 0) this.memory.set(i, v);
-        }
-      } else {
-        for (const [k, raw] of Object.entries(value)) {
-          const addr = Number(k);
-          const v = Number(raw);
-          if (Number.isInteger(addr) && addr >= 0 && addr < MAX_CELL_ADDRESS && Number.isFinite(v) && v !== 0) {
-            this.memory.set(addr, v);
-          }
-        }
-      }
-
+      this.#loadCells(value);
       this.size = computeArraySize(value);
       this.wantsUpdate = true;
     } else if (name === "Clear") {
@@ -174,8 +207,17 @@ export class WireDhddEntity extends BaseEntity {
     }
   }
 
+  /** Other data instead of all cells. @param {any[]|Record<string, any>|null} values null: none */
+  #loadCells(values) {
+    this.memory.clear();
+    for (const [key, raw] of Object.entries(values ?? {})) {
+      const address = Number(key), value = Number(raw);
+      if (Number.isInteger(address) && address >= 0 && address < MAX_CELL_ADDRESS && Number.isFinite(value) && value !== 0) this.memory.set(address, value);
+    }
+  }
+
   think(_dt, _world) {
-    if (!this.wantsUpdate) return;
+    if (!this.wantsUpdate || this.original) return;
     this.wantsUpdate = false;
     this._showOutputs();
   }
@@ -205,22 +247,16 @@ export class WireDhddEntity extends BaseEntity {
 
   _loadDupeInfo(info = {}) {
     if (info?.DHDD && typeof info.DHDD === "object") {
-      this.memory.clear();
       const rawMem = info.DHDD.Memory || {};
-      for (const [k, raw] of Object.entries(rawMem)) {
-        const addr = Number(k);
-        const v = Number(raw);
-        if (Number.isInteger(addr) && addr >= 0 && addr < MAX_CELL_ADDRESS && Number.isFinite(v) && v !== 0) {
-          this.memory.set(addr, v);
-        }
-      }
+      this.#loadCells(rawMem);
       this.size = computeArraySize(rawMem);
       if (info.DHDD.AllowWrite !== undefined) {
         this.allowWrite = Boolean(info.DHDD.AllowWrite);
       }
-      this._showOutputs();
+      if (!this.original) this._showOutputs();
     }
     this.rom = Boolean(info?.ROM ?? false);
+    this.#updateLua();
   }
 
   destroy(world) {

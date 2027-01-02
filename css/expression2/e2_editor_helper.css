@@ -1,5 +1,5 @@
 /* css/expression2/e2_editor_helper.css */
-/* The E2 Helper, see js/ui/editor/assist/e2_helper.js: groups, what is in them, and what the selected one is for */
+/* The E2 Helper and the Starfall Helper, see js/ui/editor/assist/code_helper.js: groups, what is in them, and what the selected one is for */
 
 .helper-modal {
   margin: auto;
@@ -108,6 +108,7 @@
 :is(.helper-item span, .helper-entry code, .helper-info h3) { color: var(--e2-function); }
 :is(.helper-item[data-kind="event"] span, .helper-entry[data-kind="event"] code, .helper-info h3[data-kind="event"]) { color: var(--e2-eventname); }
 :is(.helper-item[data-kind="constant"] span, .helper-entry[data-kind="constant"] code, .helper-info h3[data-kind="constant"]) { color: var(--e2-constant); }
+:is(.helper-item[data-kind="directive"] span, .helper-entry[data-kind="directive"] code, .helper-info h3[data-kind="directive"]) { color: var(--e2-directive); }
 
 .helper-item span {
   flex: 1;
@@ -198,9 +199,36 @@ h3 + .helper-entry {
   margin: 4px 0 6px;
   line-height: 1.5;
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
-.helper-entry .helper-old {
+/* What the arguments are for */
+.helper-entry dl {
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+.helper-entry dl div {
+  display: flex;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.helper-entry dt {
+  flex: 0 0 108px;
+  min-width: 0;
+  color: var(--text);
+  font: var(--text-small)/1.7 var(--font-mono);
+}
+
+.helper-entry dd {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--soft);
+}
+
+.helper-entry :is(.helper-old, .helper-limit) {
   color: var(--status-warn);
 }
 

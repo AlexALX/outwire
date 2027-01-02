@@ -1,5 +1,5 @@
 // js/ui/nodes/canvas/plug_docks.js
-// Where the card of a plug stands when it is in a socket. DishDocks does the same for Satellite Dishes.
+// Where the card of a plug stands when it is in a socket. LinkDocks does the same for Satellite Dishes and Starfall screens.
 
 import { getOppositeSide } from "../../../circuit/circuit_node.js";
 import { CONNECTOR_GAP } from "../cables/connector_shapes.js";

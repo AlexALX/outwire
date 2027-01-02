@@ -4,7 +4,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { createChip } from "../../js/expression2/chip/chip.js";
 import { createCoreRegistry } from "../../js/expression2/core/init.js";
 import { createRequestAnswers, describeAddress } from "../../js/ui/common/web_request_modal.js";
-import { sendHttpRequest } from "../../js/platform/http.js";
+import { sendHttpRequest, withFailureReport } from "../../js/platform/http.js";
 
 const toBytes = (text) => new TextEncoder().encode(text);
 
@@ -40,6 +40,63 @@ test("the browser gives an answer with an error code too, as the game does", asy
   t.mock.method(globalThis, "fetch", async () => new Response("no such page", { status: 404 }));
   const { vars: env } = await runChip(EVENTS, sendHttpRequest);
   assert.equal(env.Log, `loaded|no such page|12|${FILE_URL}`);
+});
+
+/** A browser on a page of this address. @param {(options: object) => Promise<Response>} answer */
+function mockBrowser(t, { page = "https://page.test/nodes.html", onLine = true, answer }) {
+  const sent = [];
+  const define = (name, value) => {
+    const old = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => (old ? Object.defineProperty(globalThis, name, old) : Reflect.deleteProperty(globalThis, name)));
+  };
+  define("location", new URL(page));
+  define("navigator", { onLine });
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    sent.push([options.method ?? "GET", options.mode ?? "cors"]);
+    return answer(options);
+  });
+  return sent;
+}
+const fail = async () => { throw new TypeError("Failed to fetch"); };
+
+test("a site that forbids requests of other sites is told from one that is not there", async (t) => {
+  const sent = mockBrowser(t, { answer: ({ mode }) => (mode === "no-cors" ? new Response() : fail()) });
+  await assert.rejects(sendHttpRequest("https://site.test/a", { method: "POST" }), /^Error: site\.test does not allow requests from other sites \(CORS\)/);
+  assert.deepEqual(sent, [["POST", "cors"], ["HEAD", "no-cors"]], "nothing is sent twice");
+  mockBrowser(t, { answer: fail });
+  await assert.rejects(sendHttpRequest("https://site.test/a"), /^Error: Connection error: no answer from site\.test/);
+  mockBrowser(t, { answer: fail, onLine: false });
+  await assert.rejects(sendHttpRequest("https://site.test/a"), /no connection to the Internet/);
+});
+
+test("nothing else is sent if the reason is known without it", async (t) => {
+  const cases = [["http://site.test/a", /"http:\/\/" from this page, try "https:\/\/site\.test"/], ["https://page.test/a", /no answer from page\.test/]];
+  for (const [url, message] of cases) {
+    const sent = mockBrowser(t, { answer: fail });
+    await assert.rejects(sendHttpRequest(url), message);
+    assert.equal(sent.length, 1, url);
+  }
+  const controller = new AbortController(), sent = mockBrowser(t, { answer: async () => { controller.abort(new Error("late")); throw controller.signal.reason; } });
+  await assert.rejects(sendHttpRequest("https://site.test/a", { signal: controller.signal }), /late/);
+  assert.equal(sent.length, 1);
+});
+
+test("chips only reach sites, and without cookies", async (t) => {
+  const options = [];
+  const sent = mockBrowser(t, { answer: async (request) => { options.push(request); return new Response("ok"); } });
+  for (const url of ["ftp://site.test", "blob:https://page.test/1", "data:text/plain,a", "file:///C:/a.txt", "javascript:alert(1)"]) {
+    await assert.rejects(sendHttpRequest(url), /Only "http:\/\/" and "https:\/\/" are supported/, url);
+  }
+  assert.equal(sent.length, 0);
+  await sendHttpRequest("https://site.test/a");
+  assert.equal(options[0].credentials, "omit");
+});
+
+test("the user hears of a failure too", async () => {
+  const lines = [];
+  await assert.rejects(withFailureReport(fail, (text) => lines.push(text))(FILE_URL), /Failed to fetch/);
+  assert.deepEqual(lines, [`Web request failed: Failed to fetch (${FILE_URL})`]);
 });
 
 test("without a way to send requests they come to event httpErrored", async () => {

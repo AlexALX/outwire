@@ -2,12 +2,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { exportBlueprint, importBlueprint } from "../../js/circuit/blueprint.js";
+import { exportBlueprint, importBlueprint, readBlueprint } from "../../js/circuit/blueprint.js";
 import { listDupeChanges } from "../../js/circuit/dupe/dupe_export.js";
+import { readFileCircuit } from "../../js/circuit/dupe/dupe_file.js";
 import { CONTRAPTION_CLASSES } from "../../js/contraptions/index.js";
 import { MAX_MOTD_TEXT, normalizeMessage } from "../../js/contraptions/motd.js";
 import { ENTITY_CLASSES } from "../../js/entities/index.js";
-import { parseMarkup } from "../../js/libs/text_markup.js";
+import { encodeDupe, readDupeFile } from "../../js/libs/advdupe2.js";
+import { parseMarkup, toPlainText } from "../../js/libs/text_markup.js";
 import { isMessageHidden, setMessageHidden } from "../../js/ui/nodes/windows/hidden_messages.js";
 import { createTestCircuit } from "./test_circuit.mjs";
 
@@ -125,13 +127,50 @@ test("a circuit can wait until its message is closed, and sees a change also if 
   assert.equal(outputs.get("Closed").value, 1);
 });
 
-test("the message stays out of files for the game", async () => {
-  const world = createWorld();
-  const motd = await world.spawnEntity("motd", { config: { title: "Hello", text: "x" } });
+test("texts lose their formatting where only letters can be shown", () => {
+  assert.equal(toPlainText("# A\n**b** [color=red]c[/color] `d`\ne\n- f\n- g\n\n1. h\n---\n[i](https://a.b/c) https://a.b/"),
+    "A\n\nb c d\ne\n\n- f\n- g\n\n1. h\n\n---\n\ni (https://a.b/c) https://a.b/");
+});
+
+test("in the game the message is a Constant Value, and it comes back as it was", async () => {
+  const world = createWorld(), text = `**x** C:\\new ${"word ".repeat(900)}end`;
+  const motd = await world.spawnEntity("motd", { config: { title: "Hello", text }, node: { position: { x: 70, y: 80 } } });
   const button = await world.spawnEntity("gmod_wire_button", { config: { toggle: true } });
   assert.ok(world.connect(motd.id, "Closed", button.id, "Set"));
-  const { groups, skipped } = listDupeChanges(world, null);
-  assert.deepEqual([groups.added.length, skipped.map(({ title }) => title)], [1, ["Hello"]]);
+  const changes = listDupeChanges(world, null);
+  assert.deepEqual([changes.groups.added.length, changes.skipped], [2, []]);
+
+  const reopen = async (dupe) => {
+    const bytes = encodeDupe(dupe), { blueprint, summary } = readFileCircuit(readDupeFile(bytes), { name: "a.txt", bytes }, CLASSES, "a"), back = createWorld();
+    const { errors } = await importBlueprint(back, readBlueprint(blueprint));
+    assert.deepEqual([errors, summary.lostWires], [[], []]);
+    return back;
+  };
+  const listGroups = (changed) => Object.entries(listDupeChanges(changed, changed.dupeFile).groups).flatMap(([group, { length }]) => (length ? [[group, length]] : []));
+  const find = (dupe, className) => Object.entries(dupe.Entities).find(([, { Class }]) => Class === className);
+
+  const dupe = changes.apply(new Set(["added"])), [index, value] = find(dupe, "gmod_wire_value"), [closed, shown] = Object.values(value.value);
+  assert.deepEqual([closed, shown.DataType, value.EntityMods.WireName.name], [{ DataType: "NORMAL", Value: "1" }, "STRING", "Hello"]);
+  assert.ok(shown.Value.startsWith("x C:\\\\new word") && shown.Value.endsWith("end") && shown.Value.split("\n").every((line) => line.length <= 90));
+  const { Src, SrcId } = find(dupe, "gmod_wire_button")[1].EntityMods.WireDupeInfo.Wires.Set;
+  assert.deepEqual([String(Src), SrcId], [index, "1"]);
+
+  const back = await reopen(dupe), again = back.getSingle("motd");
+  assert.deepEqual([again.config, back.nodes.get(again.id).position, back.nodes.size], [{ title: "Hello", text }, { x: 70, y: 80 }, 2]);
+  assert.deepEqual([...back.wires.values()].map(({ fromId, fromPort, toPort }) => [fromId, fromPort, toPort]), [[again.id, "Closed", "Set"]]);
+  assert.deepEqual(listGroups(back), []);
+
+  again.setMessage({ title: "", text: "new" });
+  assert.deepEqual(listGroups(back), [["settings", 1]]);
+  const changed = listDupeChanges(back, back.dupeFile).apply(new Set(["settings"]));
+  assert.equal(Object.values(find(changed, "gmod_wire_value")[1].value)[1].Value, "new");
+  assert.deepEqual((await reopen(changed)).getSingle("motd").config, { title: "", text: "new" });
+
+  // A player has copied it in the game: there can be only one message
+  changed.Entities[900] = structuredClone(find(changed, "gmod_wire_value")[1]);
+  const copied = await reopen(changed);
+  assert.deepEqual([...copied.nodes.values()].map(({ entity }) => entity.className).sort(), ["gmod_wire_button", "gmod_wire_value", "motd"]);
+  assert.deepEqual(listGroups(copied), []);
 });
 
 test("a hidden message comes back with another text", () => {

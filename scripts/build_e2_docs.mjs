@@ -2,11 +2,13 @@
 // Usage: node scripts/build_e2_docs.mjs, after a new version of Wiremod in original_sources/ or new functions here.
 //
 // Names of arguments and descriptions are those of Wiremod, what works here and its cost come from the registry. Lua makes some of
-// its functions in loops, for each type: those are only found in the registry and have no names of arguments.
+// its functions in loops, for each type: those are only found in the registry and have no names of arguments. What a function cannot do here
+// is in e2_limits.mjs.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createCoreRegistry } from "../js/expression2/core/init.js";
+import { EVENT_LIMITS, FUNCTION_LIMITS } from "./e2_limits.mjs";
 
-const LUA = new URL("../original_sources/lua_wire/", import.meta.url);
+const LUA = new URL("../original_sources/wire/lua/", import.meta.url);
 const CORE = new URL("entities/gmod_wire_expression2/core/", LUA);
 const TARGET = new URL("../js/ui/editor/expression2/e2_docs.js", import.meta.url);
 const DEFAULT_COST = 15;
@@ -105,6 +107,30 @@ for (const [name, { type, value, description }] of Object.entries(registry.const
   constants.set(name, { extension: "", ...constants.get(name), type, value, description, isHere: true });
 }
 
+// What it cannot do here: each entry gets the number of its text. Whoever has one of its own keeps it.
+const limits = [];
+/** @param {[string, string][]} groups see e2_limits.mjs @param {Map<string, object>} entries */
+function setLimits(groups, entries) {
+  const isType = (wanted) => wanted.startsWith("("), isOne = (wanted) => !isType(wanted) && wanted.includes("(");
+  const places = [ // what is said of one function goes before what is said of a name, and that before a type
+    [isOne, (key) => key],
+    [(wanted) => !wanted.includes("("), (_, { name }) => name],
+    [isType, (_, { self }) => `(${self}:)`]
+  ];
+  for (const [isKind, getName] of places) {
+    for (const [text, names] of groups) {
+      if (!limits.includes(text)) limits.push(text);
+      for (const wanted of names.split(" ").filter(isKind)) {
+        const found = [...entries].filter(([key, entry]) => entry.isHere && getName(key, { name: key, ...entry }) === wanted);
+        if (!found.length) throw new Error(`e2_limits.mjs: there is no ${wanted} here`);
+        for (const [, entry] of found) entry.limit ??= limits.indexOf(text);
+      }
+    }
+  }
+}
+setLimits(FUNCTION_LIMITS, functions);
+setLimits(EVENT_LIMITS, events);
+
 /** Lists of lines for each extension. A line has its fields between "|", the text is the last one and can have some too. */
 function formatGroups(entries, toLine) {
   const groups = Object.groupBy(entries, ([, { extension }]) => extension || "core");
@@ -113,7 +139,7 @@ function formatGroups(entries, toLine) {
     return `  ${extension}: [\n${lines.join(",\n")}\n  ]`;
   }).join(",\n");
 }
-const getFlag = ({ isHere }) => (isHere ? "" : "game");
+const getFlag = ({ isHere, limit = "" }) => (isHere ? limit : "game");
 const clean = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
 
 for (const [key, entry] of functions) entry.extension ||= LOOPS.find(([pattern]) => pattern.test(key))?.[1] ?? "";
@@ -135,12 +161,17 @@ writeFileSync(TARGET, `// js/ui/editor/expression2/e2_docs.js
 /** Names of types and their short ones. */
 export const TYPES = ${JSON.stringify(Object.fromEntries(ids))};
 
-/** "name(self:arguments)|names of the arguments|what it returns|cost|game: not in this project|why it is old|text" */
+/** What functions and events cannot do in this project, see scripts/e2_limits.mjs. */
+export const LIMITS = [
+${limits.map((text) => `  ${JSON.stringify(text)}`).join(",\n")}
+];
+
+/** "name(self:arguments)|names of the arguments|what it returns|cost|game: not in this project, or a number in LIMITS|why it is old|text" */
 export const FUNCTIONS = {
 ${functionText}
 };
 
-/** "name|arguments|game" */
+/** "name|arguments|game or a number in LIMITS" */
 export const EVENTS = {
 ${eventText}
 };

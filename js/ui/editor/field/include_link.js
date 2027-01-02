@@ -4,16 +4,9 @@
 
 import { getTextRange } from "./text_range.js";
 
-const INCLUDE = /^([ \t]*#include\s+")([^"]+)"/;
 const GAP = 12; // pixels between the end of the line and the button
 const MARGIN = 6; // pixels to the edges of the editor
 const isWithControl = ({ ctrlKey, metaKey }) => ctrlKey || metaKey;
-
-/** The path in a line with #include, and where it is there. @param {string} line @returns {{ path: string, start: number, end: number }|null} */
-export function findIncludePath(line) {
-  const [, before, path] = INCLUDE.exec(line) ?? [];
-  return path?.trim() ? { path: path.trim(), start: before.length, end: before.length + path.length } : null;
-}
 
 /**
  * Beside the line, or below it if there is no room, or else above it: at the right edge then, where it covers the least of other lines.
@@ -38,9 +31,10 @@ export function placeOpenButton(line, button, view) {
  * @param {object} options
  * @param {HTMLTextAreaElement} options.textarea
  * @param {HTMLElement} options.highlightEl below it, with an element for each line, see CodeLayer
+ * @param {(line: string) => { path: string, start: number, end: number }|null} options.find the path in a line and where it is there
  * @param {(path: string) => void} options.onOpen path: as it is written in the code
  */
-export function attachIncludeLink({ textarea, highlightEl, onOpen }) {
+export function attachIncludeLink({ textarea, highlightEl, find, onOpen }) {
   const button = document.createElement("button"), mark = document.createElement("div");
   Object.assign(button, { type: "button", className: "e2-include-open", textContent: "Open", hidden: true });
   Object.assign(button.dataset, { hint: "Open this file. The same at once", hintKey: "Ctrl+Click" });
@@ -51,7 +45,7 @@ export function attachIncludeLink({ textarea, highlightEl, onOpen }) {
 
   /** Where the path of a line is in the text that can be seen, null: there is none. */
   const measure = (index) => {
-    const lineEl = highlightEl.children[index], found = lineEl && findIncludePath(lineEl.textContent);
+    const lineEl = highlightEl.children[index], found = lineEl && find(lineEl.textContent);
     const range = found && getTextRange(lineEl, found.start, found.end);
     if (!range) return null;
     const area = textarea.getBoundingClientRect(), path = range.getBoundingClientRect(), { right } = lineEl.getBoundingClientRect();

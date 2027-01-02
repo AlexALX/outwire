@@ -1,11 +1,12 @@
 // js/entities/gmod_wire_egp.js
 // EGP screen (lua/entities/gmod_wire_egp/). E2 chips draw on it through its
-// wirelink with the egp* functions; the screen keeps the objects in its
-// RenderTable and draws them on a 512x512 canvas, like the Wiremod client
+// wirelink with the egp* functions; the screen draws the objects of its
+// RenderTable on a 512x512 canvas, like the Wiremod client
 // draws them on the screen's render target. The same canvas can later be used
 // as a texture by a 3D view.
+// While the original code of Wiremod runs the chips, luaScreen has the objects and draws them.
 
-import { BaseEntity } from "./base_entity.js";
+import { EgpEntity } from "./egp_entity.js";
 import { createPressEvents, isTouch } from "./press_events.js";
 import {
   buildRenderView,
@@ -14,7 +15,6 @@ import {
   needsConstantUpdate
 } from "../wire/egp/egplib.js";
 import { EGP_RESOLUTION, drawEgpScreen } from "../wire/egp/draw.js";
-import { WIRELINK_OUTPUT_NAME } from "../wire/wirelib.js";
 
 const VIEWER = Object.freeze({ isPlayer: true, valid: true }); // who the picture is drawn for
 
@@ -26,7 +26,7 @@ function createCanvas() {
   return canvas;
 }
 
-export class WireEgpEntity extends BaseEntity {
+export class WireEgpEntity extends EgpEntity {
   static className = "gmod_wire_egp";
   static title = "EGP Screen";
   static printName = "Wire EGP";
@@ -38,24 +38,14 @@ export class WireEgpEntity extends BaseEntity {
   ];
 
   constructor(opts = {}) {
-    super(opts);
+    super(opts, [["User", "e"]]);
     const config = opts.config || {};
     this.config.translucent = Boolean(config.translucent);
 
-    // EGP screen state (the fields Wiremod keeps on the entity)
-    this.IsEGP = true;
-    this.RenderTable = [];
-    this.xScale = [0, 512];
-    this.yScale = [0, 512];
-    this.Scaling = false;
-    this.TopLeft = false;
     this.GPU_texture_filtering = 3;
-    this.Users = null;
-    this.convars = null; // of its world, with the limits of EGP
 
     // The home screen stays until the first update from an E2
     this.showHomeScreen = true;
-    this.revision = 0;
     this._drawnRevision = -1;
     this._screenCanvas = null;
     this._previewCanvas = null;
@@ -63,43 +53,37 @@ export class WireEgpEntity extends BaseEntity {
     this._cursor = null;
     this._isCursorRead = false; // by a chip
     this._userTicks = 0;
-    this._queueFinished = null;
-
-    this.defineOutput("User", "e", null);
-    this.setSpecialOutput(WIRELINK_OUTPUT_NAME, true);
-  }
-
-  initialize(world) {
-    this.convars = world?.convars ?? null;
-    super.initialize(world);
   }
 
   updateConfig(patch = {}) {
     if ("translucent" in patch) {
       this.config.translucent = Boolean(patch.translucent);
+      this.luaScreen?.setTranslucent(this.config.translucent);
       this.revision += 1;
     }
   }
 
-  // -------------------------------------------------------------- E2 side
-
-  /** Called after an E2 execution changed the screen (EGP:SendDataStream). */
-  egpUpdate() {
-    this.showHomeScreen = false;
+  onLuaScreen(screen) {
+    this._screenCanvas = null; // each of them leaves another state on it
     this.revision += 1;
+    screen?.setTranslucent(this.config.translucent);
   }
 
-  /**
-   * Remembers a chip run to do on the next world tick, like the Wiremod queue
-   * calling egpRunOnQueue chips once everything was sent to the screen.
-   */
-  requestQueueFinished(run) {
-    this._queueFinished = run;
+  // -------------------------------------------------------------- E2 side
+
+  egpUpdate() {
+    this.showHomeScreen = false;
+    super.egpUpdate();
   }
 
   /** Cursor of the player on the screen, 0..512 on both axes, or null. */
   getCursor(ply) {
     if (ply !== VIEWER) this._isCursorRead = true;
+    return this.cursor;
+  }
+
+  /** The same for the picture, which changes nothing. */
+  get cursor() {
     return this._cursor ? [this._cursor[0], this._cursor[1]] : null;
   }
 
@@ -114,8 +98,12 @@ export class WireEgpEntity extends BaseEntity {
   /** ENT:Use: the User output holds the player for one tick. */
   use(world, ply = null) {
     const user = ply ?? world?.localPlayer ?? null;
-    this.setOutput("User", user);
-    this._userTicks = 1;
+    if (this.luaScreen) {
+      world.playerWorld.useEntity(user, this);
+    } else {
+      this.setOutput("User", user);
+      this._userTicks = 1;
+    }
     world?.propagateWires?.();
   }
 
@@ -126,11 +114,7 @@ export class WireEgpEntity extends BaseEntity {
         this.setOutput("User", null);
       }
     }
-    const run = this._queueFinished;
-    if (run) {
-      this._queueFinished = null;
-      run();
-    }
+    super.think();
   }
 
   // -------------------------------------------------------------- Drawing
@@ -142,7 +126,9 @@ export class WireEgpEntity extends BaseEntity {
   }
 
   _needsRedraw() {
+    if (this.luaScreen?.isChanged) this.revision += 1;
     if (this._drawnRevision !== this.revision) return true;
+    if (this.luaScreen) return false;
     return !this.showHomeScreen && needsConstantUpdate(this);
   }
 
@@ -150,7 +136,10 @@ export class WireEgpEntity extends BaseEntity {
   getScreenCanvas() {
     if (!this._screenCanvas) this._screenCanvas = createCanvas();
     if (!this._screenCanvas) return null;
-    if (this._needsRedraw() && !this._drawing) {
+    if (this.luaScreen) {
+      if (this._needsRedraw()) this.luaScreen.draw(this._screenCanvas);
+      this._drawnRevision = this.revision;
+    } else if (this._needsRedraw() && !this._drawing) {
       this._drawing = true;
       try {
         const view = this.showHomeScreen
@@ -172,13 +161,13 @@ export class WireEgpEntity extends BaseEntity {
   _paintPreview() {
     const target = this._previewCanvas;
     if (!target || !target.isConnected) return;
-    const constant = !this.showHomeScreen && needsConstantUpdate(this);
+    const constant = this.luaScreen ? this._needsRedraw() : !this.showHomeScreen && needsConstantUpdate(this);
     if (!constant && this._previewRevision === this.revision) return;
     const source = this.getScreenCanvas();
     if (!source) return;
     const ctx = target.getContext("2d");
     ctx.clearRect(0, 0, target.width, target.height);
-    ctx.imageSmoothingEnabled = this.GPU_texture_filtering >= 2;
+    ctx.imageSmoothingEnabled = this.luaScreen !== null || this.GPU_texture_filtering >= 2;
     ctx.drawImage(source, 0, 0, target.width, target.height);
     this._previewRevision = this.revision;
   }

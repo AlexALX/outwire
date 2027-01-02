@@ -1,5 +1,6 @@
 import { BaseWireEntity } from "./base_wire_entity.js";
-import { createDefaultValue } from "../wire/types.js";
+import { withOriginalClass } from "./original_class.js";
+import { createDefaultValue, toGameType } from "../wire/types.js";
 import { normalizePortName } from "../wire/wire_entity.js";
 import { Angle } from "../world/angle.js";
 import { SOLID_TYPES } from "../world/entities.js";
@@ -93,7 +94,11 @@ function normalizeEntries(entries) {
   });
 }
 
-export class WireValueEntity extends BaseWireEntity {
+/**
+ * Constant Value (lua/entities/gmod_wire_value.lua). In the game its outputs only have numbers, and scripts ask for them by these: "1", "2". The names that the
+ * user gives them are an addition, for the card and for the wires of the circuit.
+ */
+export class WireValueEntity extends withOriginalClass(BaseWireEntity) {
   static className = "gmod_wire_value";
   static title = "Constant Value";
   static printName = "Wire Value";
@@ -165,9 +170,9 @@ export class WireValueEntity extends BaseWireEntity {
       if (!parsed.ok) this.lastError = `Unable to parse "${value}" as ${type}`;
       return { name, type, rawValue: value, desc: parsed.ok ? value : "*ERROR*", parsedValue: parsed.value };
     });
-    this.adjustPorts("outputs", this.entries.map(({ name, type, parsedValue }) => ({ name, type, value: parsedValue })));
+    this.changePorts("outputs", this.entries.map(({ name, type, parsedValue }) => ({ name: normalizePortName(name), type, value: parsedValue })));
     // A text that is not a value of its type leaves the old one
-    for (const { name, desc, parsedValue } of this.entries) {
+    for (const { name, desc, parsedValue } of this.original ? [] : this.entries) {
       if (desc !== "*ERROR*") this.outputs.get(normalizePortName(name)).value = parsedValue;
     }
 
@@ -176,6 +181,32 @@ export class WireValueEntity extends BaseWireEntity {
       type: e.type,
       value: e.rawValue
     }));
+    this.#setUpLua();
+  }
+
+  /** ENT:Setup() of Lua, which makes the outputs and gives them their values. */
+  #setUpLua() {
+    this.original?.setUp(this.entries.map(({ type, rawValue }) => ({ DataType: toGameType(type), Value: rawValue })));
+  }
+
+  onOriginal(part) {
+    if (part) this.#setUpLua();
+    else this.setup(this.config.values);
+  }
+
+  /** Lua only knows the numbers of the outputs. */
+  adjustPorts(kind, list) {
+    super.adjustPorts(kind, kind === "outputs" ? list.map((port) => ({ ...port, name: this.getOwnOutputName(port.name) })) : list);
+  }
+
+  getOwnOutputName(gameName) {
+    const entry = /^\d+$/.test(gameName) && this.entries[gameName - 1];
+    return entry ? normalizePortName(entry.name) : gameName;
+  }
+
+  getGameOutputName(name) {
+    const index = this.entries.findIndex((entry) => normalizePortName(entry.name) === name);
+    return index < 0 ? name : String(index + 1);
   }
 
   applySettings({ values }) {
@@ -262,6 +293,7 @@ export class WireValueEntity extends BaseWireEntity {
   }
 
   readCell(address) {
+    if (this.original) return this.original.readCell(address);
     const idx = Math.floor(Number(address));
     if (!Number.isFinite(idx) || idx < 0 || idx >= this.entries.length) return 0;
     const entry = this.entries[idx];

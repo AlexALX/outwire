@@ -13,14 +13,16 @@ import {
   unpackSectors
 } from "../libs/cd/disc.js";
 import { DiscView } from "../libs/cd/disc_view.js";
+import { withOriginalClass } from "./original_class.js";
 
 /**
  * Wire CD Disk (lua/entities/gmod_wire_cd_disk.lua). It has no ports: a CD Ray
  * reads and writes its memory, a CD Lock holds it.
  *
  * Difference from Wiremod: it is drawn in a free colour. The skin is only a number for E2.
+ * While the original code of Wiremod runs, its rays read and write the memory of this class too, see js/wiremod/lua_part.js.
  */
-export class WireCdDiskEntity extends BaseWireEntity {
+export class WireCdDiskEntity extends withOriginalClass(BaseWireEntity) {
   static className = "gmod_wire_cd_disk";
   static title = "CD Disk";
   static printName = "Wire CD Disk";
@@ -46,6 +48,17 @@ export class WireCdDiskEntity extends BaseWireEntity {
     Object.assign(this.config, normalizeDiscSettings({ ...this.config, ...settings }));
     this.memoryRevision += 1;
     this.applyShape();
+    this.#setUpLua();
+  }
+
+  onOriginal(part) {
+    part?.call("share_memory");
+    this.#setUpLua();
+  }
+
+  #setUpLua() {
+    const { precision, iradius, skin } = this.config;
+    this.original?.setUp(precision, iradius, skin);
   }
 
   /** Everything that follows from the settings. */

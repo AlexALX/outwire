@@ -6,12 +6,18 @@ import { listEntries } from "../../libs/advdupe2.js";
 import { packSectors } from "../../libs/cd/disc.js";
 import { readDisc } from "../../libs/cd/disc_dupe.js";
 import { readChip } from "../../libs/e2_dupe.js";
+import { readStarfallChip, STARFALL_UNNAMED } from "../../libs/starfall_dupe.js";
 import { getGate } from "../../wire/gates/index.js";
 import { getSocketKey } from "../../wire/plug_models.js";
+import { normalizeTypeId } from "../../wire/types.js";
+import { normalizePortName } from "../../wire/wire_entity.js";
+import { SPECIAL_OUTPUTS } from "../../wire/wirelib.js";
 import { listFields } from "./dupe_fields.js";
 
 /** Files of E2 have this folder before them in the game. */
 const CODE_FOLDER = /^expression2\//;
+/** The same for Starfall, in older dupes. */
+const STARFALL_FOLDER = /^starfall\//;
 
 const USUAL_RAY_RANGE = 64;
 
@@ -42,6 +48,20 @@ function readValues({ value }) {
 const readConnector = ({ ArrayInput: arrayInput, Model: model }, info) =>
   ({ arrayInput: toFlag(info?.ArrayInput ?? arrayInput), socketKey: getSocketKey(model) });
 
+/** Ports of a chip as [name, type], without the outputs that every entity can have. @param {[object, object]} [ports] _inputs or _outputs: names and types */
+export function readChipPorts(ports) {
+  const [names, types] = Array.isArray(ports) ? ports : [], typeOf = new Map(listEntries(types));
+  return listEntries(names)
+    .filter(([, name]) => !SPECIAL_OUTPUTS.some(({ gameName }) => gameName === name))
+    .map(([key, name]) => [normalizePortName(name), normalizeTypeId(typeOf.get(key))]);
+}
+
+/** A screen or a HUD of Starfall, with the chip that it is linked to. */
+const readComponent = ({ Model: model, EntityMods: mods }, getId) => {
+  const link = getId(mods?.SFLink?.link);
+  return { config: { model }, ...(link ? { dupeInfo: { SFLink: { link } } } : {}) };
+};
+
 const readButton = (entity) => ({
   config: pick({ toggle: toFlag(entity.toggle), entityout: toFlag(entity.entityout), offValue: entity.value_off, onValue: entity.value_on })
 });
@@ -65,6 +85,18 @@ const READERS = Object.freeze({
       config: path ? { codeFile: { path: path.replace(CODE_FOLDER, ""), isEdited: true } } : {}
     };
   },
+  starfall_processor: (entity) => {
+    const chip = readStarfallChip(entity);
+    if (!chip) return null;
+    const { mainFile, files, userdata } = chip, { Model: model, _inputs: inputs, _outputs: outputs } = entity;
+    return {
+      config: { files, mainFile, model, ...(mainFile === STARFALL_UNNAMED ? {} : { codeFile: { path: mainFile.replace(STARFALL_FOLDER, ""), isEdited: true } }) },
+      ports: { inputs: readChipPorts(inputs), outputs: readChipPorts(outputs) },
+      ...(userdata ? { dupeInfo: { userdata } } : {})
+    };
+  },
+  starfall_screen: readComponent,
+  starfall_hud: readComponent,
   gmod_wire_gate: ({ action }) => (getGate(action) ? { config: { action } } : null),
   gmod_wire_value: (entity) => ({ config: { values: readValues(entity) } }),
   gmod_wire_button: readButton,
@@ -85,7 +117,7 @@ const READERS = Object.freeze({
   gmod_wire_digitalscreen: ({ ScreenWidth: screenWidth, ScreenHeight: screenHeight }) => ({ config: pick({ screenWidth, screenHeight }) }),
   gmod_wire_consolescreen: () => ({}),
   gmod_wire_egp: readEgp,
-  gmod_wire_egp_hud: (entity) => ({ className: "gmod_wire_egp", ...readEgp(entity) }),
+  gmod_wire_egp_hud: () => ({}),
   gmod_wire_egp_emitter: (entity) => ({ className: "gmod_wire_egp", ...readEgp(entity) }),
   gmod_wire_keyboard: ({ AutoBuffer: autoBuffer, Synchronous: synchronous, EnterKeyAscii: enterKeyAscii }) =>
     ({ config: pick({ autoBuffer, synchronous, enterKeyAscii }) }),
@@ -118,7 +150,7 @@ const READERS = Object.freeze({
 /** What else is worth to know about an entity that has only a card. */
 const getNote = ({ Class: className, action }) => {
   if (className === "gmod_wire_gate") return `Gate "${action}"`;
-  return className === "gmod_wire_expression2" ? "Without a code" : "";
+  return ["gmod_wire_expression2", "starfall_processor"].includes(className) ? "Without a code" : "";
 };
 
 /**

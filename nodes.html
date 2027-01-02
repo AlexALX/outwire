@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'" />
-  <title>E2 Nodes - Outwire</title>
-  <meta name="description" content="Build circuits of Wiremod chips, screens, gates and drives in the browser, or boot ALX PC, a computer made of Expression 2 chips." />
-  <meta property="og:title" content="E2 Nodes - Outwire" />
-  <meta property="og:description" content="Build circuits of Wiremod chips, screens, gates and drives in the browser, or boot ALX PC, a computer made of Expression 2 chips." />
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'self'" />
+  <title>Outwire Nodes</title>
+  <meta name="description" content="Build circuits of Expression 2 and Starfall chips, screens, gates and drives of Wiremod in the browser, or boot ALX PC, a computer made of Expression 2 chips." />
+  <meta property="og:title" content="Outwire Nodes" />
+  <meta property="og:description" content="Build circuits of Expression 2 and Starfall chips, screens, gates and drives of Wiremod in the browser, or boot ALX PC, a computer made of Expression 2 chips." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://alexalx.github.io/outwire/preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./css/expression2/e2_editor.css" />
+  <link rel="stylesheet" href="./css/starfall/starfall_editor.css" />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/editor.css" />
   <link rel="stylesheet" href="./css/window.css" />
@@ -36,7 +37,7 @@
       <div class="toolbar-group">
         <button id="toggleLibraryBtn" class="toolbar-square" type="button" data-hint="Library and nodes" data-hint-key="L" aria-label="Library and nodes"><i data-icon="panel"></i></button>
       </div>
-      <div class="toolbar-group toolbar-brand"><button type="button" data-about data-hint="About this page and the project" aria-label="E2 Nodes: about this page" aria-haspopup="dialog"><i data-icon="logo"></i><b>E2 Nodes</b></button></div>
+      <div class="toolbar-group toolbar-brand"><button type="button" data-about data-hint="About this page and the project" aria-label="Outwire Nodes: about this page" aria-haspopup="dialog"><i data-icon="logo"></i><b>Outwire Nodes</b></button></div>
       <div class="toolbar-group">
         <button id="addComponentBtn" class="toolbar-main" type="button" data-hint="Add a component or find a node" data-hint-key="Tab"><i data-icon="plus"></i>Add<kbd>Tab</kbd></button>
       </div>

@@ -101,3 +101,17 @@ assert(Text:find("arr:\n\t\t1\t=\t1\n\t\t2\t=\ts\n\t\t3\t=\t[0,0,1]\n"))
 # Entities in it look like in Lua
 assert(table(world(), noentity()):toString() == "1\t=\tEntity [0][worldspawn]\n2\t=\t[NULL Entity]\n")
 assert(table(array(world())):toString() == "1:\n\t\t1\t=\tEntity [0][worldspawn]\n")
+
+# Names that objects of JavaScript have by themselves are usual keys
+local Names = table()
+foreach (I, Name:string = array("constructor", "__proto__", "valueOf")) {
+    assert(!Names:exists(Name))
+    Names[Name, number] = I
+    assert(Names:exists(Name))
+    assert(Names[Name, number] == I)
+}
+assert(Names:count() == 3)
+assert(Names:clone():exists("__proto__"))
+assert(jsonDecode(jsonEncode(Names))["__proto__", number] == 2)
+Names:clear()
+assert(!Names:exists("constructor"))

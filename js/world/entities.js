@@ -129,6 +129,7 @@ export class EntityWorld {
     this.nextIndex = 1;
     this.creations = 0; // every entity ever made, for its GetCreationID()
     this.entities = new Map(); // entIndex -> Entity
+    this.locals = new Map(); // the same for those of addLocal()
     // Called with the entity, like the hooks OnEntityCreated and EntityRemoved
     this.onCreate = new Set();
     this.circuit = null; // CircuitAccess on the page with a circuit: wires for E2
@@ -160,6 +161,24 @@ export class EntityWorld {
     this.entities.set(ent.entIndex, ent);
     for (const cb of this.onCreate) cb(ent);
     return ent;
+  }
+
+  /**
+   * ents.CreateClientside(): an entity that only the side of the player knows. It has a negative number, and neither getById() nor getAll() finds it,
+   * so chips of the server do not either. Parents and places work as for all others.
+   */
+  addLocal(ent) {
+    ent.entIndex = -this.locals.size - 1;
+    while (this.locals.has(ent.entIndex)) ent.entIndex -= 1;
+    ent.createdAt = this.clock?.nowSec() ?? 0;
+    this.locals.set(ent.entIndex, ent);
+    return ent;
+  }
+
+  /** Nobody hears of it but who has added it. */
+  removeLocal(ent) {
+    ent.valid = false;
+    this.locals.delete(ent.entIndex);
   }
 
   /** @param {object} options see Entity */

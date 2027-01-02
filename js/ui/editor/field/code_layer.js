@@ -1,7 +1,13 @@
 // js/ui/editor/field/code_layer.js
-// What an editor of E2 code draws below its textarea: the code with colors, and the numbers of its lines.
+// What an editor of code draws below its textarea: the code with colors, and the numbers of its lines.
 
-import { highlightE2 } from "../expression2/syntax_e2.js";
+/**
+ * @typedef {object} FieldLanguage what a text field has to know of its language: E2_FIELD or STARFALL_FIELD
+ * @property {string} title "E2"
+ * @property {(code: string, names?: object, includes?: object|null) => string} highlight HTML of a code, names: what exists, if the language asks for it
+ * @property {string} theme class of the elements that codes are in, "": they look as E2
+ * @property {(line: string) => { path: string, start: number, end: number }|null} findIncludePath the path of an included file in a line, and where it is there
+ */
 
 /**
  * The lines that make the difference between two texts.
@@ -21,8 +27,11 @@ export function findChangedLines(before, after) {
 export class CodeLayer {
   #lines = []; // HTML of each line, every one of them has an element of its own in highlightEl
 
-  /** @param {{ highlightEl: HTMLElement, gutterEl: HTMLElement }} elements */
-  constructor({ highlightEl, gutterEl }) {
+  #highlight;
+
+  /** @param {{ highlightEl: HTMLElement, gutterEl: HTMLElement, highlight: FieldLanguage["highlight"] }} options */
+  constructor({ highlightEl, gutterEl, highlight }) {
+    this.#highlight = highlight;
     this.highlightEl = highlightEl;
     this.gutterEl = gutterEl;
   }
@@ -31,11 +40,11 @@ export class CodeLayer {
    * Shows a code. Only the lines that look different are made again: a big program has more than ten
    * thousand elements, and with all of them every letter that is typed would take a while.
    * @param {string} code
-   * @param {object} [names] see highlightE2(), as the next one
+   * @param {object} [names] see highlight() of FieldLanguage, as the next one
    * @param {Map|object|string[]|null} [includeSources]
    */
   show(code, names, includeSources) {
-    const lines = highlightE2(code, names, includeSources).split("\n");
+    const lines = this.#highlight(code, names, includeSources).split("\n");
     if (lines.length !== this.#lines.length) {
       this.gutterEl.textContent = lines.map((_, i) => i + 1).join("\n");
     }

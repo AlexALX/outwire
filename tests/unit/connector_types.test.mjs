@@ -110,9 +110,9 @@ function createView(world) {
   });
   const getCardBox = (id) => view.getCardBox(id);
   view._plugDocks = new PlugDocks({ world, getCardBox });
-  view._dishDocks = { getHost: () => null, getDocked: () => [] };
+  view._linkDocks = { getHost: () => null, getDocked: () => [], isDockable: () => false };
   view._boardDocks = new BoardDocks({
-    world, plugDocks: view._plugDocks, dishDocks: view._dishDocks, getCardBox, getEntities: () => view.getCanvasEntities()
+    world, plugDocks: view._plugDocks, linkDocks: view._linkDocks, getCardBox, getEntities: () => view.getCanvasEntities()
   });
   return view;
 }
@@ -162,7 +162,7 @@ test("a plug goes back into its socket unless it is pulled out", async () => {
   new CardDrag({
     world,
     plugDocks: view._plugDocks,
-    dishDocks: view._dishDocks,
+    linkDocks: view._linkDocks,
     getCardBox: (id) => view.getCardBox(id),
     toCanvas: (x, y) => ({ x, y }),
     entities: [...world.entities.values()],

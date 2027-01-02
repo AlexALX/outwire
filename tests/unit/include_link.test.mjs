@@ -1,7 +1,8 @@
 // The file of an #include that opens from the code: where its path is, and where the button for it goes.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findIncludePath, placeOpenButton } from "../../js/ui/editor/field/include_link.js";
+import { findIncludePath } from "../../js/ui/editor/expression2/include_files.js";
+import { placeOpenButton } from "../../js/ui/editor/field/include_link.js";
 
 test("the path of an include in its line", () => {
   assert.deepEqual(findIncludePath('#include "my/lib"'), { path: "my/lib", start: 10, end: 16 });

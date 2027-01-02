@@ -1,4 +1,4 @@
-import { BaseEntity } from "./base_entity.js";
+import { ScreenEntity } from "./screen_entity.js";
 import { drawTextLayout, fontLabel, fontMetrics } from "../wire/fonts.js";
 import { WIRELINK_OUTPUT_NAME } from "../wire/wirelib.js";
 import { makeVec } from "../world/vector.js";
@@ -91,7 +91,7 @@ function formatTextScreenText(raw) {
   return String(raw ?? "").replace(/<br\s*\/?>/gi, "\n").slice(0, 1024);
 }
 
-export class WireTextScreenEntity extends BaseEntity {
+export class WireTextScreenEntity extends ScreenEntity {
   static className = "gmod_wire_textscreen";
   static title = "Text Screen";
   static printName = "Wire Text Screen";
@@ -209,7 +209,14 @@ export class WireTextScreenEntity extends BaseEntity {
     }
 
     this._syncConfigFields();
+    this.onLuaScreen(this.luaScreen);
     world?.propagateWires?.();
+  }
+
+  /** ENT:Setup(), colors as lists */
+  onLuaScreen(screen) {
+    const [fgColor, bgColor] = [this.fgColor, this.bgColor].map(({ r, g, b }) => [r, g, b]);
+    screen?.setUp(this.text, this.chrPerLine, this.textJust, this.valign, this.tfont, fgColor, bgColor);
   }
 
   onInputChange(name, value) {
@@ -226,6 +233,7 @@ export class WireTextScreenEntity extends BaseEntity {
       this.bgColor = normalizeColor(value, this.bgColor);
       this._syncConfigFields();
     }
+    this.luaScreen?.triggerInput(name);
   }
 
   _renderKey() {
@@ -257,6 +265,7 @@ export class WireTextScreenEntity extends BaseEntity {
   }
 
   renderCardPreview() {
+    if (this.luaScreen) return this.renderLuaPicture("wire-textscreen-box");
     this._paintPreview();
     return {
       tag: "canvas",

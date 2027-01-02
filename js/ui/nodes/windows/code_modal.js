@@ -1,6 +1,6 @@
-// js/ui/nodes/windows/e2_modal.js
-// The editor of the nodes page, a window with the same list of files as on the editor page. As in the game there is one for all chips, with
-// the opened files as tabs, and the chip is only where they go: "Open code" shows its file, not the code that it has. The user can edit
+// js/ui/nodes/windows/code_modal.js
+// The editor of the nodes page, a window with the same list of files as on the editor page. As in the game there is one for all chips of a
+// language (see ChipKind, e2_chips.js and starfall_chips.js), with the opened files as tabs, and the chip is only where they go: "Open code" shows its file, not the code that it has. The user can edit
 // a file that the one of the chip only includes: the footer says which one is the main file of the chip, see chip_target.js. "Save" does
 // not change the chip, and an upload does not save anything.
 
@@ -11,22 +11,19 @@ import { drawIcon } from "../../common/icons.js";
 import { LOCAL_HINT } from "../../common/local_note.js";
 import { Popup } from "../../common/popup.js";
 import { getShortcutKey, isHelperKey, isTouchScreen } from "../../common/keyboard_shortcuts.js";
-import { passCode } from "../../common/passed_code.js";
+import { getEditorPage, passCode } from "../../common/passed_code.js";
 import { SavedSettings } from "../../common/saved_settings.js";
 import { NARROW } from "../../common/side_pane.js";
 import { getFileName, getShortName, isSameFile, sanitizeChipName, suggestPath } from "../../editor/files/code_files.js";
 import { createCompareModal } from "../../editor/compare/compare_modal.js";
-import { extractHeaderMeta, normalizeIncludeKey } from "../../../expression2/base/preprocessor.js";
-import { compileProgram, readProgram } from "../../../expression2/base/program.js";
 import { escapeHtml } from "../../common/escape_html.js";
-import { findErrorPlace, formatMappedError, listWarnings, shortenError } from "../../editor/expression2/compiler_messages.js";
-import { createE2Helper } from "../../editor/assist/e2_helper.js";
 import { createExportDupeModal } from "../../editor/files/export_dupe_modal.js";
 import { createExportFilesModal } from "../../editor/files/export_files_modal.js";
 import { describeState } from "../../editor/files/file_list.js";
 import { askForPath, askToSaveIncludes, removeFile, saveForeignFiles } from "../../editor/files/file_questions.js";
+import { isOther } from "../../editor/files/foreign_files.js";
 import { createFileImport } from "../../editor/files/import_files.js";
-import { readIncludeFiles, watchIncludes } from "../../editor/expression2/include_files.js";
+import { watchIncludes } from "../../editor/expression2/include_files.js";
 import { createLibraryPanel } from "../../editor/files/library_panel.js";
 import { createPickFilesModal } from "../../editor/files/pick_files_modal.js";
 import { createTabView } from "../../editor/tabs/tab_view.js";
@@ -36,7 +33,6 @@ import { listChipFiles } from "./chip_files.js";
 import { ChipTarget } from "./chip_target.js";
 import { TextPopup } from "./text_popup.js";
 
-const TABS_KEY = "e2nodes.codeTabs"; // in localStorage
 const DETAILS_GAP = 10; // pixels between the footer and the warnings above it
 const CHECK_DELAY = 600; // ms after the last key
 const CHECK_SHARE = 5; // a program that takes long to compile is checked less often: it waits this many times longer than that
@@ -45,37 +41,36 @@ const DOWNLOAD_HINT = "The files that the chip has: they can be others than thos
 
 /** What the browser remembers of the window. */
 const VIEW = Object.freeze({
-  storageKey: "e2nodes.codeWindow",
   defaults: { library: true, tab: "all" }, // is the list shown, and what is in it
   choices: { tab: ["all", "saved"] }
 });
 
-const TEMPLATE = `
-  ${drawHeader({ icon: "chip", title: "Expression 2", tone: "e2" })}
+const createTemplate = ({ id, title, tone, files: { language }, helper }) => `
+  ${drawHeader({ icon: "chip", title, tone })}
   <div class="e2-modal-toolbar">
-    <button type="button" class="ghost" id="e2ModalLibrary" data-hint="Show or hide the list of files" aria-label="Files">${drawIcon("panel")}<span class="e2-modal-label">Files</span></button>
+    <button type="button" class="ghost" id="${id}Library" data-hint="Show or hide the list of files" aria-label="Files">${drawIcon("panel")}<span class="e2-modal-label">Files</span></button>
     <span class="e2-modal-space"></span>
-    <button type="button" class="ghost" id="e2ModalSave" data-hint="Save the file in this browser. The chip does not change" data-hint-key="Ctrl+S" aria-label="Save">${drawIcon("disk")}<span class="e2-modal-label">Save</span></button>
-    <button type="button" class="ghost" id="e2ModalSaveAs" data-hint="Save under another path" data-hint-key="Ctrl+Shift+S" aria-label="Save as">${drawIcon("saveAs")}<span class="e2-modal-label">Save as</span></button>
-    <button type="button" class="ghost" id="e2ModalImportTxt" data-hint="Open a .txt file, or codes from a .zip or an AdvDupe2 file. ${LOCAL_HINT}" aria-label="Import">${drawIcon("open")}<span class="e2-modal-label">Import</span></button>
-    <button type="button" class="ghost" id="e2ModalExportTxt" data-hint="Save this file, the opened tabs or all files on your disk" aria-label="Export">${drawIcon("save")}<span class="e2-modal-label">Export</span></button>
-    <button type="button" class="ghost" id="e2ModalDownload" data-hint="${DOWNLOAD_HINT}" aria-label="Download from Chip">${drawIcon("save")}<span class="e2-modal-label">Download from Chip</span></button>
-    <button type="button" class="ghost" id="e2ModalHelper" data-hint="All functions of E2, with descriptions" data-hint-key="F1" aria-label="Helper">${drawIcon("book")}<span class="e2-modal-label">Helper</span></button>
-    <button type="button" class="ghost" id="e2ModalOpenEditor" data-hint="Open the code in the E2 editor" aria-label="Open in Editor">${drawIcon("external")}<span class="e2-modal-label">Open in Editor</span></button>
-    <input type="file" id="e2ModalFileInput" accept=".txt,.e2,.zip" hidden />
+    <button type="button" class="ghost" id="${id}Save" data-hint="Save the file in this browser. The chip does not change" data-hint-key="Ctrl+S" aria-label="Save">${drawIcon("disk")}<span class="e2-modal-label">Save</span></button>
+    <button type="button" class="ghost" id="${id}SaveAs" data-hint="Save under another path" data-hint-key="Ctrl+Shift+S" aria-label="Save as">${drawIcon("saveAs")}<span class="e2-modal-label">Save as</span></button>
+    <button type="button" class="ghost" id="${id}ImportTxt" data-hint="Open a file, or codes from a .zip or an AdvDupe2 file. ${LOCAL_HINT}" aria-label="Import">${drawIcon("open")}<span class="e2-modal-label">Import</span></button>
+    <button type="button" class="ghost" id="${id}ExportTxt" data-hint="Save this file, the opened tabs or all files on your disk" aria-label="Export">${drawIcon("save")}<span class="e2-modal-label">Export</span></button>
+    <button type="button" class="ghost e2-modal-download" id="${id}Download" data-hint="${DOWNLOAD_HINT}" aria-label="Download from Chip">${drawIcon("save")}<span class="e2-modal-label">Download from Chip</span></button>
+    ${helper ? `<button type="button" class="ghost" id="${id}Helper" data-hint="All functions of ${language.title}, with descriptions" data-hint-key="F1" aria-label="Helper">${drawIcon("book")}<span class="e2-modal-label">Helper</span></button>` : ""}
+    <button type="button" class="ghost" id="${id}OpenEditor" data-hint="Open the code in the ${language.title} editor" aria-label="Open in Editor">${drawIcon("external")}<span class="e2-modal-label">Open in Editor</span></button>
+    <input type="file" id="${id}FileInput" accept=".txt,.e2,.lua,.zip" hidden />
   </div>
   <div class="e2-modal-body">
     <aside class="library" aria-label="Files"></aside>
-    <div class="e2-modal-editor" id="e2ModalEditor"></div>
+    <div class="e2-modal-editor" id="${id}Editor"></div>
   </div>
   <footer class="window-footer">
-    <span class="window-message" id="e2ModalStatus" role="status"></span>
-    <span class="e2-modal-cursor" id="e2ModalCursor">Ln 1, Col 1</span>
+    <span class="window-message" id="${id}Status" role="status"></span>
+    <span class="e2-modal-cursor" id="${id}Cursor">Ln 1, Col 1</span>
     <div class="e2-modal-main" hidden>
       <span></span>
-      <button type="button" id="e2ModalMain">${drawIcon("chip")}<span></span>${drawIcon("down")}</button>
+      <button type="button" id="${id}Main">${drawIcon("chip")}<span></span>${drawIcon("down")}</button>
     </div>
-    <button type="button" class="primary" id="e2ModalUpload" data-hint="Starts the chip with its main file and all that it includes. Files are not changed" data-hint-key="Ctrl+Enter">${drawIcon("open")}Upload to Chip</button>
+    <button type="button" class="primary" id="${id}Upload" data-hint="Starts the chip with its main file and all that it includes. Files are not changed" data-hint-key="Ctrl+Enter">${drawIcon("open")}Upload to Chip</button>
   </footer>
 `;
 
@@ -83,31 +78,55 @@ function normalizeCode(text) {
   return String(text ?? "").replace(/\r\n?/g, "\n");
 }
 
-const getChipCode = (entity) => normalizeCode(entity.code ?? entity.config?.code);
-
 /**
- * @param {object} options
- * @param {import("../../editor/files/code_files.js").CodeFiles} options.files
- * @param {import("../../editor/files/kept_dupe.js").KeptDupe} options.keptDupe
+ * @typedef {object} ChipKind chips whose codes are in one language
+ * @property {string} id how the elements of the window begin
+ * @property {string} title what the window is called without a chip
+ * @property {string} tone color of the picture, see drawHeader()
+ * @property {string} tabsKey @property {string} viewKey in localStorage
+ * @property {import("../../editor/files/code_files.js").CodeFiles} files
+ * @property {object|null} names see CodeEditor
+ * @property {{ completion: object, open: Function }|null} helper see createE2Helper()
+ * @property {import("../../editor/files/kept_dupe.js").KeptDupe} keptDupe
+ * @property {any} dupeChecker see ChangedChip in ../../editor/languages/e2_dupes.js
+ * @property {boolean} readsSavedFiles a chip reads the files that it includes as they are saved, not as they are in their tabs
+ * @property {(entity: object) => string} getCode of the main file
+ * @property {(entity: object) => Record<string, string>} getSources codes of the files that the chip includes now
+ * @property {(entity: object) => Map<string, string>} getFiles the same as a blueprint has them
+ * @property {(entity: object) => string[]} getWebNames what files of it are called that it includes from the Internet
+ * @property {(entity: object) => object[]|Promise<object[]>} getWarnings of the running code, see listWarnings()
+ * @property {boolean} warnsAtOnce they are shown when the window opens, or else only after a check or an upload
+ * @property {(entity: object) => string} getUnnamedPath what errors call a code that is from no file
+ * @property {(code: string, path: string, read: CodeReader, isOld: () => boolean) => Promise<object[]|null>} check compiles a code and gives its warnings. null:
+ *   isOld() has become true. It fails with the text of an error
+ * @property {(text: string) => { file: string, line: number, column: number }|null} findErrorPlace
+ * @property {(text: string) => string} shortenError
+ * @property {(entity: object, code: string, main: import("./chip_target.js").CodeFile|null, read: CodeReader) => Promise<string>} upload what is wrong, "": nothing
  */
-export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources, getDisplayName, onApply }) {
-  const dialog = createDialog("window e2-modal", "Code of a chip", TEMPLATE);
+
+/** @typedef {(path: string) => Promise<string|null>} CodeReader the code of a file, with changes that are not saved. null: there is none */
+
+/** @param {{ kind: ChipKind, getDisplayName: (entity: object) => string }} options */
+export function createCodeModal({ kind, getDisplayName }) {
+  const { files, names, helper, keptDupe } = kind, { language } = files;
+  const getChipCode = (entity) => normalizeCode(kind.getCode(entity));
+  const dialog = createDialog("window e2-modal", "Code of a chip", createTemplate(kind));
+  dialog.dataset.language = language.folder; // for the color of the main file
   closeOnBackdrop(dialog);
 
   const titleEl = dialog.querySelector(".window-title strong");
   const idEl = dialog.querySelector(".window-title small");
-  const statusEl = dialog.querySelector("#e2ModalStatus");
-  const cursorEl = dialog.querySelector("#e2ModalCursor");
-  const helper = createE2Helper();
+  const statusEl = dialog.querySelector(`#${kind.id}Status`);
+  const cursorEl = dialog.querySelector(`#${kind.id}Cursor`);
   const checkIncludes = watchIncludes(() => tabs.active.code, () => currentEntity && tabs.active && refreshIncludes());
   const tabView = createTabView({
     onSaved: (path, before) => keptDupe.follow(path, before),
-    el: dialog.querySelector("#e2ModalEditor"),
+    el: dialog.querySelector(`#${kind.id}Editor`),
     menuParent: dialog,
     files,
-    names: registry,
-    completion: helper.completion,
-    storageKey: TABS_KEY,
+    names,
+    completion: helper?.completion ?? null,
+    storageKey: kind.tabsKey,
     onInput: () => {
       updateTarget();
       planCheck();
@@ -116,7 +135,7 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
     onCursor: (line, column) => {
       cursorEl.textContent = `Ln ${line}, Col ${column}`;
     },
-    onOpenInclude: (path) => openFile(normalizeIncludeKey(path)),
+    onOpenInclude: (path) => openFile(language.getCandidates(path, tabs.active.path).find((file) => files.find(file)) ?? path),
     onChange: (isOther) => {
       if (isOther) {
         stopCheck();
@@ -129,20 +148,20 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
   });
   const { tabs } = tabView;
 
-  const fileInputEl = dialog.querySelector("#e2ModalFileInput");
+  const fileInputEl = dialog.querySelector(`#${kind.id}FileInput`);
 
-  const btnUpload = dialog.querySelector("#e2ModalUpload");
+  const btnUpload = dialog.querySelector(`#${kind.id}Upload`);
   const mainEl = dialog.querySelector(".e2-modal-main");
-  const btnMain = dialog.querySelector("#e2ModalMain");
+  const btnMain = dialog.querySelector(`#${kind.id}Main`);
   const targetMenu = new Popup("node-menu target-menu", btnMain);
   dialog.append(targetMenu.el); // what is outside of an open dialog cannot be clicked
-  const btnLibrary = dialog.querySelector("#e2ModalLibrary");
-  const btnSave = dialog.querySelector("#e2ModalSave");
-  const btnSaveAs = dialog.querySelector("#e2ModalSaveAs");
-  const btnImportTxt = dialog.querySelector("#e2ModalImportTxt");
-  const btnExportTxt = dialog.querySelector("#e2ModalExportTxt");
-  const btnDownload = dialog.querySelector("#e2ModalDownload");
-  const btnOpenEditor = dialog.querySelector("#e2ModalOpenEditor");
+  const btnLibrary = dialog.querySelector(`#${kind.id}Library`);
+  const btnSave = dialog.querySelector(`#${kind.id}Save`);
+  const btnSaveAs = dialog.querySelector(`#${kind.id}SaveAs`);
+  const btnImportTxt = dialog.querySelector(`#${kind.id}ImportTxt`);
+  const btnExportTxt = dialog.querySelector(`#${kind.id}ExportTxt`);
+  const btnDownload = dialog.querySelector(`#${kind.id}Download`);
+  const btnOpenEditor = dialog.querySelector(`#${kind.id}OpenEditor`);
 
   let isGoing = false; // to the place of an error or a warning, which stays in the status then
   let statusText = ""; // the whole one, if only a part is shown
@@ -168,25 +187,27 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
   let checkTime = 0; // ms
   const target = new ChipTarget(files);
 
-  const settings = new SavedSettings(VIEW);
+  const settings = new SavedSettings({ ...VIEW, storageKey: kind.viewKey });
   const narrow = window.matchMedia(NARROW); // the list lies on the code there
   const compareModal = createCompareModal({
     files,
-    names: registry,
+    names,
     getEditedCode: (path) => getUnsavedCode(path),
     removeFile: removeSaved
   });
   const updatesModal = createUpdatesModal({ files, compareFile: compareModal.open, showNote: (text) => showStatus(text, "ok") });
-  const downloadModal = createPickFilesModal({ names: registry, title: "Download from Chip", icon: "save", source: "chip", mainAction: "open" });
+  const downloadModal = createPickFilesModal({
+    names, language, title: "Download from Chip", icon: "save", source: "chip", mainAction: "open"
+  });
   const exportDupeModal = createExportDupeModal({
-    kept: keptDupe, files, tabs, registry, showNote: (text) => showStatus(text, "ok"), showError: (text) => showStatus(text, "error")
+    kept: keptDupe, files, tabs, names, checker: kind.dupeChecker, showNote: (text) => showStatus(text, "ok"), showError: (text) => showStatus(text, "error")
   });
   const exportModal = createExportFilesModal({
     files, tabs, keptDupe, exportDupe: exportDupeModal.open,
     showNote: (text) => showStatus(text), showError: (text) => showStatus(text, "error")
   });
   const fileImport = createFileImport({
-    files, tabs, names: registry, keptDupe, openTab, showNote: (text) => showStatus(text, "ok"), showError: (text) => showStatus(text, "error")
+    files, tabs, names, keptDupe, openTab, showNote: (text) => showStatus(text, "ok"), showError: (text) => showStatus(text, "error")
   });
   const library = createLibraryPanel({
     el: dialog.querySelector(".library"), settings, files, openFile, removeFile: removeSaved, compareFile: compareModal.open,
@@ -201,13 +222,12 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
   /** The files that the shown code includes, for the highlighter: first those of the chip, then as they are now. */
   async function refreshIncludes(entity = currentEntity) {
     const token = ++previewToken, tab = tabs.active;
-    const includes = await readIncludeFiles(tab.code, (path) => files.readInclude(path));
+    const includes = await language.readIncludes(tab.code, tab.path, (path) => files.readInclude(path));
     if (token !== previewToken) return;
-    const running = getIncludeSources?.(entity) ?? {};
-    tab.setIncludes(new Map([...(running instanceof Map ? running : Object.entries(running)), ...includes]));
+    tab.setIncludes(new Map([...Object.entries(kind.getSources(entity)), ...includes]));
   }
 
-  const getRunningIncludes = (entity) => Object.keys(getIncludeSources?.(entity) ?? {});
+  const getRunningIncludes = (entity) => Object.keys(kind.getSources(entity));
 
   /** What the user has changed in a file and not saved, null: nothing. */
   function getUnsavedCode(path) {
@@ -279,31 +299,30 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
     return normalizeCode(code);
   }
 
+  /** A file as it is in its tab, or as it is saved. An opened code of a chip counts as the file that it comes from. @type {CodeReader} */
+  async function readEdited(path) {
+    const { active } = tabs, isOpened = !active.path && isSameFile(path, active.origin);
+    const edited = isOpened ? active.code : getUnsavedCode(path), { includeCache } = files;
+    if (edited !== null) return edited;
+    if (!includeCache.has(path)) {
+      const code = await files.read(path);
+      if (code === null) return null;
+      includeCache.set(path, code);
+    }
+    return includeCache.get(path);
+  }
+
   /** Compiles what the chip would get, with all changes that are not saved yet, and only says what is wrong with it. */
   async function checkCode() {
     clearTimeout(checkTimer);
     if (!currentEntity) return;
-    const token = ++checkToken, path = target.get(getOpened()), entryFile = path || `${currentEntity.id}.txt`;
-    let lineMap = [], start = performance.now();
+    const token = ++checkToken, path = target.get(getOpened()), start = performance.now();
     try {
-      const { includeCache } = files;
-      const program = await readProgram(await readTarget(path), registry, {
-        entryFile,
-        loadInclude: async (key) => {
-          const { active } = tabs, isOpened = !active.path && isSameFile(key, active.origin);
-          const unsaved = isOpened ? active.code : getUnsavedCode(key);
-          if (unsaved !== null) return unsaved;
-          if (!includeCache.has(key)) includeCache.set(key, await files.readInclude(key));
-          return includeCache.get(key);
-        }
-      });
-      if (token !== checkToken) return;
-      ({ lineMap } = program);
-      start = performance.now();
-      compileProgram(program, registry);
-      showDone(path ? `No errors in ${getName(path)}` : "No errors", program, path);
+      const warnings = await kind.check(await readTarget(path), path || kind.getUnnamedPath(currentEntity), readEdited, () => token !== checkToken);
+      if (token !== checkToken || !warnings) return;
+      showDone(path ? `No errors in ${getName(path)}` : "No errors", warnings, path);
     } catch (err) {
-      if (token === checkToken) showError(formatMappedError(err, lineMap), path);
+      if (token === checkToken) showError(err?.message || String(err), path);
     }
     checkTime = performance.now() - start;
   }
@@ -377,13 +396,16 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
     if (entity !== currentEntity) return;
     if (entity.lastError) showError(entity.lastError, path);
     else if (others.length) showOthers(others);
-    else showStatus(isTouchScreen() ? "" : "Ctrl+Enter — upload, Esc — close");
+    else {
+      showStatus(isTouchScreen() ? "" : "Ctrl+Enter — upload, Esc — close");
+      if (kind.warnsAtOnce) showWarnings(entity, path);
+    }
     // Of a file that the user is changing here they know that the chip has another code
     if (others.some((file) => !tabs.find(file.path)?.isDirty)) await downloadCode();
   }
 
   const listFiles = (entity) => listChipFiles({
-    code: getChipCode(entity), main: target.main?.path ?? "", includes: entity.includeFiles ?? new Map()
+    code: getChipCode(entity), main: target.main?.path ?? "", includes: kind.getFiles(entity), webNames: kind.getWebNames(entity)
   }, files);
 
   /**
@@ -395,7 +417,7 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
     const list = await listFiles(entity);
     if (entity !== currentEntity) return [];
     // What the user has uploaded without saving it is no news, and a main file that is not here is opened from the chip
-    const others = list.filter(({ path, code, state, isMain }) => state !== "same" && tabs.find(path)?.code !== code && !(isMain && !files.find(path)));
+    const others = list.filter((file) => isOther(file) && tabs.find(file.path)?.code !== file.code && !(file.isMain && !files.find(file.path)));
     btnDownload.dataset.isOther = String(others.length > 0);
     btnDownload.dataset.hint = others.length ? `${describeOthers(others)}. Click to see them` : DOWNLOAD_HINT;
     return others;
@@ -528,13 +550,13 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
 
   /** @param {string} text @param {string} [main] path of the file that was compiled, "": the code is from none */
   function showError(text, main = "") {
-    const place = findErrorPlace(text);
-    showStatus(place ? shortenError(text) : text, "error", { title: "Error", text, goTo: place && (() => goToPlace(place, main)) });
+    const place = kind.findErrorPlace(text);
+    showStatus(place ? kind.shortenError(text) : text, "error", { title: "Error", text, goTo: place && (() => goToPlace(place, main)) });
   }
 
-  /** A program was compiled. @param {string} text @param {{ warnings: object[] }} program @param {string} [main] see showError() */
-  function showDone(text, program, main = "") {
-    const warnings = listWarnings(program.warnings), count = `${warnings.length} warning(s)`;
+  /** A program was compiled. @param {string} text @param {object[]} warnings see listWarnings() @param {string} [main] see showError() */
+  function showDone(text, warnings, main = "") {
+    const count = `${warnings.length} warning(s)`;
     if (!warnings.length) return showStatus(text, "ok");
     showStatus(`${text}, ${count}`, "warn", {
       title: count,
@@ -543,13 +565,21 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
     });
   }
 
+  /** Those of the running code, if the window says nothing else until they are known. */
+  async function showWarnings(entity, path) {
+    const shown = statusEl.textContent, warnings = await kind.getWarnings(entity);
+    if (entity === currentEntity && statusEl.textContent === shown && warnings.length) showDone("The chip runs", warnings, path);
+  }
+
   /** Shows the line of an error or a warning, in the tab of its file. @param {string} main path of the file that was compiled */
   async function goToPlace({ file, line, column }, main, options) {
-    const entity = currentEntity, isMain = !file || file === `${entity.id}.txt`, path = isMain ? main : file;
+    const entity = currentEntity, isMain = !file || (!main && file === kind.getUnnamedPath(entity)), path = isMain ? main : file;
     if (path && !isSameFile(path, getOpened())) {
       isGoing = true;
       try {
-        if (!await tabs.openFile(path) || entity !== currentEntity) return;
+        const code = files.find(path) ? undefined : kind.getFiles(entity).get(path); // only the chip has it
+        const isShown = await (code === undefined ? tabs.openFile(path) : tabs.openCode(describeChipCode(entity, path, code)));
+        if (!isShown || entity !== currentEntity) return;
       } catch (err) {
         showStatus(err?.message || String(err), "error");
         return;
@@ -586,7 +616,7 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
   }
 
   const getUnsavedIncludes = (user, path) => (
-    tabs.list.filter((tab) => tab.path && tab.isDirty && !isSameFile(tab.path, path) && user.isUsedBy(path, tab.path))
+    !kind.readsSavedFiles ? [] : tabs.list.filter((tab) => tab.path && tab.isDirty && !isSameFile(tab.path, path) && user.isUsedBy(path, tab.path))
   );
 
   /** What a chip remembers of its main file. */
@@ -610,7 +640,7 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
     const unsaved = getUnsavedIncludes(chip, path);
     if (unsaved.length && !await saveIncludes(unsaved)) return null;
     const code = normalizeCode(tabs.find(path)?.code ?? await files.read(path));
-    return onApply(entity, code, await describeMain(path, code));
+    return kind.upload(entity, code, await describeMain(path, code), readEdited);
   }
 
   async function uploadCode() {
@@ -618,7 +648,7 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
     stopCheck();
     const entityRef = currentEntity, tab = tabs.active, path = target.get(getOpened());
     const unsaved = path ? getUnsavedIncludes(target, path) : [];
-    if (!tab.path && path !== getOpened()) unsaved.push(tab); // an included file as the chip has it
+    if (kind.readsSavedFiles && !tab.path && path !== getOpened()) unsaved.push(tab); // an included file as the chip has it
     if (unsaved.length && !await saveIncludes(unsaved)) return;
     if (currentEntity !== entityRef || tabs.active !== tab) return;
     btnUpload.disabled = true;
@@ -629,7 +659,7 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
       const code = await readTarget(path);
       const main = path ? await describeMain(path, code) : null;
       if (path === getOpened()) tabs.keep(tab); // the chip has it now, also with an error
-      const errMsg = await onApply?.(entityRef, code, main);
+      const errMsg = await kind.upload(entityRef, code, main, readEdited);
       if (currentEntity !== entityRef) return; // the window was closed in the meantime
       target.reset(main, getRunningIncludes(entityRef));
       updateTarget();
@@ -638,7 +668,9 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
       if (errMsg) {
         showError(errMsg, path);
       } else {
-        showDone(path ? `Uploaded, the chip runs ${getName(path)}` : "Uploaded", entityRef.chip.program, path);
+        const warnings = await kind.getWarnings(entityRef);
+        if (currentEntity !== entityRef) return;
+        showDone(path ? `Uploaded, the chip runs ${getName(path)}` : "Uploaded", warnings, path);
       }
       await refreshIncludes(entityRef);
     } catch (err) {
@@ -671,15 +703,15 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
     const tab = tabs.active;
     if (!currentEntity || !tab) return;
     const path = tab.path && !isNew ? tab.path
-      : await askForPath(files, getOpened() || suggestPath(extractHeaderMeta(tab.code).name || getDisplayName(currentEntity)));
+      : await askForPath(files, getOpened() || suggestPath(language.getName(tab.code) || getDisplayName(currentEntity)));
     if (path && currentEntity) await saveTab(tab, path);
   }
 
   btnSave.addEventListener("click", () => saveCode());
   btnSaveAs.addEventListener("click", () => saveCode({ isNew: true }));
 
-  const showHelper = () => helper.open(tabs.active?.editor).catch((err) => showStatus(`The E2 Helper cannot be loaded: ${err?.message || err}`, "error"));
-  dialog.querySelector("#e2ModalHelper").addEventListener("click", showHelper);
+  const showHelper = () => helper?.open(tabs.active?.editor).catch((err) => showStatus(`The ${language.title} Helper cannot be loaded: ${err?.message || err}`, "error"));
+  dialog.querySelector(`#${kind.id}Helper`)?.addEventListener("click", showHelper);
 
   // Nothing in the window may have the focus, for example after a click in the list
   document.addEventListener("keydown", (e) => {
@@ -718,12 +750,12 @@ export function createE2CodeModal({ registry, files, keptDupe, getIncludeSources
     if (!currentEntity || !tabs.active) return;
     const { code, path, isDirty } = tabs.active;
     try {
-      passCode({ code, path, isDirty, chipName: sanitizeChipName(extractHeaderMeta(code).name || getDisplayName(currentEntity)) });
+      passCode({ code, path, isDirty, chipName: sanitizeChipName(language.getName(code) || getDisplayName(currentEntity)) }, language.folder);
     } catch {
       showStatus("The browser has no room to give the code to the editor. Save it and open it there", "error");
       return;
     }
-    window.open("./editor.html", "_blank", "noopener");
+    window.open(getEditorPage(language.folder), "_blank", "noopener");
   });
 
   function open(entity) {

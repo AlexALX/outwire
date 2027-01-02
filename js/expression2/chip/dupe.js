@@ -34,8 +34,8 @@ function encodeNumber(num) {
 }
 
 function encodeEntries(src, types, seen) {
-  const values = {};
-  const outTypes = {};
+  const values = Object.create(null); // keys can be any texts of a code
+  const outTypes = Object.create(null);
   for (const key of Object.keys(src ?? {})) {
     const encoded = encodeValue(src[key], seen);
     if (encoded === undefined) continue;

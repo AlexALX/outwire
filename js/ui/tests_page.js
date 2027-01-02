@@ -6,6 +6,7 @@ import { copyText } from "./common/dialog.js";
 import { attachHints } from "./common/hints.js";
 import { fillIcons } from "./common/icons.js";
 import { getPlainKey } from "./common/keyboard_shortcuts.js";
+import { isBuiltSite } from "./common/packed_files.js";
 import { NARROW } from "./common/side_pane.js";
 import { attachToolbarOverflow } from "./common/toolbar_overflow.js";
 import { createViewMenu } from "./common/view_menu.js";
@@ -36,7 +37,7 @@ attachAbout("tests");
 const settings = new ViewSettings();
 const filter = { query: "", status: "", set: "" }; // see TestFilter
 // tests.html?nounit shows the page as visitors of the published site see it
-const runner = new TestRunner(onChange, { hasServer: !new URLSearchParams(location.search).has("nounit") });
+const runner = new TestRunner(onChange, { hasServer: !isBuiltSite() && !new URLSearchParams(location.search).has("nounit") });
 const narrow = window.matchMedia(NARROW);
 let frame = 0; // of the next drawing
 

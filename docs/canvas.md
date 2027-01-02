@@ -35,15 +35,17 @@ How the canvas and its cards work. Plugs, cables and boards are in [boards_and_c
   One with boards goes to the nearest free place, as a paste does, and the canvas gets smaller if there is no room for all of it (`showNew()`).
 - **Parts of the site** (`samples/parts/`, `site_parts.js`) have a group of their own below them, one for each folder in there: a new one needs a
   title in `COMPONENT_GROUPS`. The folders in it are drawn as those of the user, but they are never the same ones, whatever a saved part is
-  called. Those of `alx_pc/` are copies of the dupes in `original_sources/alxos_dupes/alx_pc/` in the same folders, without discs, EEPROM,
-  ZGPU and Starfall: the same chips, ports and wires, empty memories (only the flash drive is formatted), and cords instead of plugs on a
+  called. Those of `alx_pc/` are copies of the dupes in `original_sources/alxos_dupes/alx_pc/` in the same folders, without discs, EEPROM
+  and ZGPU: the same chips, ports and wires, empty memories (only the flash drive is formatted), and cords instead of plugs on a
   rope. Their chips are links to files, so `listParts()` in `scripts/manifests.mjs` leaves a folder out
   as long as `samples/expression2/` has no folder of the same name, that is before `npm run fetch`. `full_pc.json` is a circuit of its own with
   the usual parts of the computer: no codes, empty memories, no disc, and a message of the day that says how to install ALX OS. It has
   a scene with what somebody needs to use the computer, and opens in it. The devices of `standalone/` are the same: a scene with the screen,
   a message with a command to try, everything else by the chat. A file with a `camera` is a whole circuit, so it is in the tab "Circuits" too.
-  `examples/` beside it has these devices with something to load, for the links of `home.html`: a Constant Value with the address goes
-  through a gate "Repeat", which `Closed` of the message opens, to `LongURL` of the chip. They are only in "Circuits", not in the library
+  `standalone/starfall/` has the one with a Starfall chip: its codes are in the blueprint, as they are in the dupe, and `listParts()` leaves it out
+  without the files of `npm run fetch-sf`. `examples/` beside it has these devices with something to load, for the links of `home.html`: a Constant Value with the address goes
+  through a gate "Repeat", which `Closed` of the message opens, to `LongURL` of the chip. The BMP Reader of Starfall only listens to the chat, so in
+  `examples/starfall/` a small main file around it has this input. They are only in "Circuits", not in the library
   (`SiteParts.getComponents()`). If a board of a part gets another size, change it there too.
   As after the assembler of the original, the user puts the disc of ALX OS in and chooses the CD drive in the BIOS (DEL). To change or add one, save it as a part with "Only links to the code" into a file and put that
   there.
@@ -69,15 +71,15 @@ How the canvas and its cards work. Plugs, cables and boards are in [boards_and_c
   component of the game needs one there. All other classes, gates that do not exist here and chips without a code become a `foreign_entity`: a
   card with the class and the name, whose ports are those that have wires in the dupe, with the types of their other ends. It does nothing, but
   `className` is that of the game, so E2 sees it. The inspector (`game_panel.js`) sets its outputs (`setOutputText()`) and shows everything that the dupe
-  says of it (`config.fields`, texts of `listFields()`). Props without wires are left out unless the user wants them. Codes of Starfall chips are unpacked for it
-  (`js/libs/starfall_dupe.js`), other bytes that are no text only say their size, and long texts have a button that opens the window of long port values. Not imported: ropes that are no cables, welds and
+  says of it (`config.fields`, texts of `listFields()`). Props without wires are left out unless the user wants them. Bytes
+  that are no text only say their size, and long texts have a button that opens the window of long port values. Not imported: ropes that are no cables, welds and
   variables of chips (the game does not save their types, so these start as after an upload, `isFresh` of a record).
 - **Cables of a dupe** (`findCables()` of `dupe_cables.js`): a rope between two plugs whose wires to each other all go to ports of the same name is a cable here,
   and these wires are not in the blueprint. If the player has wired only some of the ports, the cable still connects all of them. The type of a connector is what
   its model and its color say (`CONNECTOR_TYPES`). What is connected has one type, and a painted end counts more than one without a color. `wires` of
   `readDupeCircuit()` has all of them as they are in the file, for the export.
 - **Notes in the file** (`dupe_notes.js`): an export writes into `EntityMods.E2Nodes` of every entity with a card what the game has no place for: its place on the canvas, name,
-  view, scene, rope, cord, names of outputs, and in the first one the boards, labels, panels and nodes that only the page has. The game does nothing with a modifier that it does not know, but
+  view, scene, rope, cord, names of outputs, the message of the day, and in the first one the boards, labels and panels. The game does nothing with a modifier that it does not know, but
   AdvDupe2 keeps it when a player saves the build again, so the import shows the circuit as it was. What the game says counts more: wires, codes, settings and
   plugs come from there. A plug that is in another socket now goes to that one (`forgetOldSockets()`), a copy that was made in the game loses its place, and
   only cards without a place are arranged: `arrange` is a list of their ids then. An export without a change writes no notes.
@@ -121,7 +123,7 @@ How the canvas and its cards work. Plugs, cables and boards are in [boards_and_c
   game: the Constant Value of the drive gets their values, and `negate` of a hydraulic becomes a gate. Props of a custom size are not saved at all, the game only has
   the standard ones, and the window says so. A disc in the drive begins a bit above
   the CD Lock, which takes it by itself: after a paste the game lets everything go at once, and two things in the same place throw each other away. A drive with parts of the file is not built again: new parts only stand on the plate.
-- **The game is different here:** outputs of a Constant Value have only numbers there (`Value1` in old dupes), whatever their names are here. `Memory` of a DHDD is an array and
+- **The game is different here:** outputs of a Constant Value have only numbers there (`Value1` in old dupes), whatever their names are here. Scripts see these numbers here too, see [original_e2.md](original_e2.md). `Memory` of a DHDD is an array and
   the one of screens a number, here as in the game: chips get the output `Wirelink` of the entity. A hydraulic needs its own index as `MyId`. `Frozen` in a file means
   "may move after the paste", so only what turns or comes off has it.
 - **Colors of wires and cables** (`js/wire/wire_colors.js`) go into the file only for wires that are new or go somewhere else now, all others keep theirs.
@@ -144,11 +146,13 @@ How the canvas and its cards work. Plugs, cables and boards are in [boards_and_c
   `motd_windows.js` shows it when a circuit was opened, not when it was inserted, unless `hidden_messages.js` has the hash of its title and text
   in `localStorage`: another text is shown again. Visitors are greeted before it, never at the same time. Its output `Closed` is 0 until the
   window is closed and 1 after that, for circuits that have to wait, as the questions of `httpRequest()` would be hidden otherwise. It is 0 for a tick also if
-  nothing is shown (`world.isMessageOpen()`, the page gives it), so there always is a change. The text can be of anybody: `parseMarkup()` makes a tree of a few known elements, which get
+  nothing is shown (`world.isMessageOpen()`, the page gives it), so there always is a change. In an AdvDupe2 file it is a Constant Value (`dupe_motd.js`): output 1
+  is `Closed` and always 1, so whatever waits for it starts at once, output 2 is the text without formatting, which the game shows to whoever looks at it. The
+  message as it was written is in its note, so the import makes the node of it again. The text can be of anybody: `parseMarkup()` makes a tree of a few known elements, which get
   their texts as texts, never through `innerHTML`. The buttons of its editor (`markup_buttons.js`)
   change the text through `editMarkup()`, and Ctrl+Z undoes that. Links go only to http(s), and `guardLinks()` asks before one is opened.
 - **Undo on the canvas** (`js/ui/nodes/circuit_history.js`) knows cards, their views and colors, nodes, wires, plugs, cables, discs,
-  which gate a gate is, where a beam goes, what a dish is linked to, the sides and types of connectors, the sides of lasers and dishes, and boards, not other
+  which gate a gate is, where a beam goes, what a dish or a Starfall screen is linked to, the sides and types of connectors, the sides of lasers and dishes, and boards, not other
   settings or code. A new way for the user to change them has to go through `history.track()`, `begin()` or `addCreated()`.
   Removed entities come back under their old numbers (`keepNumbers` of `importBlueprint()`), or older steps, wires
   and `entity(N)` would not find them.

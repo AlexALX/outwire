@@ -1,4 +1,5 @@
 import { BaseEntity } from "./base_entity.js";
+import { withOriginalClass } from "./original_class.js";
 
 const CHANNELS = ["r", "g", "b", "a"];
 
@@ -21,7 +22,7 @@ function parseColor(hex, alpha) {
  * Wire Indicator (lua/entities/gmod_wire_indicator.lua): a lamp whose color goes from color A to
  * color B while its input goes from value A to value B. E2 gets the color with getColor().
  */
-export class WireIndicatorEntity extends BaseEntity {
+export class WireIndicatorEntity extends withOriginalClass(BaseEntity) {
   static className = "gmod_wire_indicator";
   static title = "Indicator";
   static printName = "Wire Indicator";
@@ -58,11 +59,25 @@ export class WireIndicatorEntity extends BaseEntity {
 
   updateConfig(patch = {}) {
     this.#setup({ ...this.config, ...patch });
-    this.#showValue(this.inputs.get("A").value);
+    if (this.original) this.#setUpLua();
+    else this.#showValue(this.inputs.get("A").value);
+  }
+
+  /** ENT:Setup() of Lua shows color A, a wire says something else. */
+  #setUpLua() {
+    const { a, aColor, aAlpha, b, bColor, bAlpha } = this.config;
+    const [from, to] = [parseColor(aColor, aAlpha), parseColor(bColor, bAlpha)].map((color) => CHANNELS.map((key) => color[key]));
+    this.original.setUp(a, ...from, b, ...to);
+    if (this._world.getInputWire(this.id, "A")) this.original.triggerInput("A");
+  }
+
+  onOriginal(part) {
+    if (part) this.#setUpLua();
   }
 
   onInputChange(name, value) {
-    if (name === "A") this.#showValue(value);
+    if (this.original) this.original.triggerInput(name);
+    else if (name === "A") this.#showValue(value);
   }
 
   /** ENT:GetColorFromValue() */

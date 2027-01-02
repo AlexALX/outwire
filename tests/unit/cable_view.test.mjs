@@ -774,7 +774,7 @@ test("the hint of a cable says where its ends are and what each of them sends", 
   assert.equal(getTexts().firstSends, "sends C: -1.5");
 
   plug.updateConfig({ arrayInput: true }, world);
-  assert.equal(getTexts().firstSends, "sends [20,0,-1.5,0,0,0,0,0]", "an array as it is");
+  assert.equal(getTexts().firstSends, "sends [null,20,0,-1.5,0,0,0,0,0]", "an array as it is");
 });
 
 test("the hint of a cord begins with its socket", async () => {

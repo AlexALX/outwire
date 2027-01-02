@@ -1,15 +1,19 @@
 // js/expression2/core/entity.js
 // Port of entity.lua: the entities of our world and what E2 can do with them. There are no functions
-// for forces, fire, trails, bones, flexes, vehicles and looks of models: our world does not have them.
+// for fire, trails, flexes and looks of models: our world does not have them.
 
 import { registerFunction, registerMethod, registerOperator } from "./init.js";
 import { getChipOwner } from "./selfaware.js";
 import {
   applyAngForce,
+  applyForce,
+  applyForceOffset,
+  applyTorque,
   canChangeEntity,
   getAngleVelocity,
   getBoundingRadius,
   getCenter,
+  getInertia,
   getMatrix,
   getMoveType,
   getSize,
@@ -150,9 +154,10 @@ export function registerEntityLib(registry) {
     return 2 * (x * y + y * z + z * x);
   });
 
-  // Functions getting a boolean. Our world has no water, vehicles, weapons, ragdolls and creatures.
+  // Functions getting a boolean. Our world has no water, weapons, ragdolls and creatures.
   check("isPlayer", 10, (ent) => ent.isPlayer);
-  for (const name of ["isNPC", "isNextBot", "isRagdoll", "isVehicle", "isUnderWater", "isPlayerHolding", "isWeapon"]) {
+  check("isVehicle", 10, (ent) => ent.isVehicle);
+  for (const name of ["isNPC", "isNextBot", "isRagdoll", "isUnderWater", "isPlayerHolding", "isWeapon"]) {
     check(name, 10, () => false);
   }
   registerMethod(registry, "entity", "isWorld()", (_state, [ent]) => (ent?.isWorld ? 1 : 0), 10, "n");
@@ -187,11 +192,19 @@ export function registerEntityLib(registry) {
   });
   method("getSkinCount()", 10, "n", () => 0, (ent) => ent.skinCount);
 
-  registerMethod(registry, "entity", "applyAngForce(a)", (state, [ent, angForce]) => {
-    if (!hasPhysics(ent)) return state.throw("Invalid physics object!");
-    if (!isEntityOwner(state, ent)) return state.throw("You do not own this entity!");
-    applyAngForce(ent, angForce);
-  }, 30);
+  const push = (sig, action) =>
+    registerMethod(registry, "entity", sig, (state, [ent, ...args]) => {
+      if (!hasPhysics(ent)) return state.throw("Invalid physics object!");
+      if (!isEntityOwner(state, ent)) return state.throw("You do not own this entity!");
+      return action(ent, ...args);
+    }, 30);
+  push("applyForce(v)", applyForce);
+  push("applyOffsetForce(v,v)", applyForceOffset);
+  push("applyAngForce(a)", applyAngForce);
+  push("applyTorque(v)", applyTorque);
+  physics("inertia()", 30, "v", NO_VECTOR, getInertia);
+
+  registerVehicles(registry);
 
   // Boxes: the first ones are in the axes of the entity, aabbWorld*() are in those of the world
   method("boxSize()", 10, "v", NO_VECTOR, getSize);
@@ -238,7 +251,36 @@ export function registerEntityLib(registry) {
   registerFields(registry);
 }
 
-function registerEvents(e2, { clock, entities }) {
+/** Seats: the only vehicles here, see seatSpawn(). */
+function registerVehicles(registry) {
+  const { players } = registry.world;
+  const change = (sig, action) =>
+    registerMethod(registry, "entity", sig, (state, [ent, value]) => {
+      if (!isValidEntity(ent) || !ent.isVehicle) return state.throw("Invalid vehicle!");
+      if (!isEntityOwner(state, ent)) return state.throw("You do not own this entity!");
+      return action(ent, value);
+    }, 10);
+  change("lockPod(n)", (ent, isLocked) => {
+    ent.isLocked = isLocked !== 0;
+  });
+  change("ejectPod()", (ent) => {
+    const driver = players.getDriver(ent);
+    if (driver) players.leaveVehicle(driver);
+  });
+  change("killPod()", (ent) => {
+    const driver = players.getDriver(ent);
+    if (driver && isAlive(driver)) players.killPlayer(driver);
+  });
+  change("podStripWeapons()", () => {}); // nobody has weapons
+  // A seat of a chip has no name in the game either, only one of the menu has
+  registerMethod(registry, "entity", "podSetName(s)", (state) => state.throw("Invalid vehicle!"), 10);
+  for (const name of ["driver", "passenger"]) {
+    registerMethod(registry, "entity", `${name}()`, (state, [ent]) =>
+      (isValidEntity(ent) && ent.isVehicle ? players.getDriver(ent) : state.throw("Invalid vehicle!", null)), 5, "e");
+  }
+}
+
+function registerEvents(e2, { clock, entities, players }) {
   const ENTITY = { name: "Entity", type: "e" };
   const PLAYER = { name: "Player", type: "e" };
   const VEHICLE = { name: "Vehicle", type: "e" };
@@ -248,9 +290,12 @@ function registerEvents(e2, { clock, entities }) {
   entities.onCreate.add((ent) => clock.createTimer(0, () => e2.triggerEvent("entityCreated", [ent])));
   entities.onRemove.add((ent) => e2.triggerEvent("entityRemoved", [ent]));
 
+  for (const [name, hook] of [["playerLeftVehicle", "leftVehicle"], ["playerEnteredVehicle", "enteredVehicle"]]) {
+    e2.registerEvent(name, [PLAYER, VEHICLE]);
+    players.on(hook, (ply, seat) => e2.triggerEvent(name, [ply, seat]));
+  }
+
   // Nothing in our world can cause these, but chips made for the game have to compile
-  e2.registerEvent("playerLeftVehicle", [PLAYER, VEHICLE]);
-  e2.registerEvent("playerEnteredVehicle", [PLAYER, VEHICLE]);
   for (const name of [
     "playerPhysgunPickup", "playerPhysgunDrop", "playerGravGunPickup", "playerGravGunDrop", "playerPhysicsPickup"
   ]) {

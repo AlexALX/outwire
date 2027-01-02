@@ -24,7 +24,8 @@ const BUTTONS = `
  * @returns {{ open: (path: string) => Promise<void> }}
  */
 export function createCompareModal({ files, names, getEditedCode, removeFile }) {
-  const compare = createCompareDialog("Compare with the Original", BUTTONS), { dialog, find, viewEl } = compare;
+  const compare = createCompareDialog("Compare with the Original", { buttons: BUTTONS, theme: files.language.theme });
+  const { dialog, find, viewEl } = compare;
   const messageEl = find(".window-message");
   const keepBtn = find("[data-action=keep]"), backBtn = find("[data-action=back]");
   let path = "";
@@ -38,7 +39,7 @@ export function createCompareModal({ files, names, getEditedCode, removeFile }) 
     const subtitle = [
       path, `saved ${formatTime(versions.updatedAt)}`, code !== versions.code && "with changes that are not saved"
     ].filter(Boolean).join(" \u00b7 ");
-    compare.show(new CompareView(original, code, names, older), subtitle, older === null ? NOTE : NOTE_NEWER);
+    compare.show(new CompareView(original, code, names, older, files.language.highlight), subtitle, older === null ? NOTE : NOTE_NEWER);
   }
 
   /** Gets the versions and shows them. A file without any goes back to its original, so the window closes. */

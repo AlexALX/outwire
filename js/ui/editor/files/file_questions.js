@@ -14,16 +14,16 @@ import { cleanPath, suggestPath } from "./code_files.js";
  */
 export async function askForPath(files, suggested) {
   const text = await askText({
-    title: "Save File", label: "Path for #include, such as my/library", value: suggested.replace(/\.txt$/i, ""), apply: "Save", icon: "disk"
+    title: "Save File", label: files.language.includeHint, value: suggested.replace(/\.txt$/i, ""), apply: "Save", icon: "disk"
   });
-  const path = cleanPath(text);
+  const path = cleanPath(text, files.language.completePath);
   const file = path && files.find(path);
   if (!file) return path;
   const isOriginal = file.state === "site";
   const isSure = await askConfirm({
     title: "Replace File?",
     text: isOriginal
-      ? `"${file.path}" is a file of the site. Yours will be used instead of it, also by #include. You can go back to the original at any time.`
+      ? `"${file.path}" is a file of the site. Yours will be used instead of it, also by codes that include it. You can go back to the original at any time.`
       : `There is a file "${file.path}" already, it will be replaced.`,
     apply: "Replace", icon: "disk", isDanger: !isOriginal
   });

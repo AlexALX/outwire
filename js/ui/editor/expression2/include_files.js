@@ -2,6 +2,13 @@
 // The files that a code includes, for the highlighter: it needs their functions before the code is compiled.
 
 const INCLUDE = /^[ \t]*#include\s+"([^"]+)"/gm;
+const INCLUDE_LINE = /^([ \t]*#include\s+")([^"]+)"/;
+
+/** The path in a line with #include, and where it is there. @param {string} line @returns {{ path: string, start: number, end: number }|null} */
+export function findIncludePath(line) {
+  const [, before, path] = INCLUDE_LINE.exec(line) ?? [];
+  return path?.trim() ? { path: path.trim(), start: before.length, end: before.length + path.length } : null;
+}
 
 /** The paths in the #include lines of a code, as they are written there. */
 export const getIncludes = (code) => [...code.matchAll(INCLUDE)].map(([, path]) => path.trim());

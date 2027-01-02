@@ -1,6 +1,8 @@
 import { canWireTypes, createDefaultValue } from "../wire/types.js";
+import { getQuotas } from "../expression2/chip/quotas.js";
 import { ConstraintGraph } from "../world/constraints.js";
 import { setColor } from "../world/entity_methods.js";
+import { removeSpawned } from "../world/spawned.js";
 import { parseHexColor } from "../libs/hex_color.js";
 import { Cables } from "../libs/alx_pc/cables.js";
 import { Boards } from "./boards.js";
@@ -11,6 +13,8 @@ import { createLabels, createPanels } from "./scene_marks.js";
 // TriggerLimit of WireLib, for one port in one tick: wires in a circle come to an end
 const MAX_OUTPUT_TRIGGERS = 8;
 const MAX_INPUT_TRIGGERS = 9;
+
+const SAME_COLUMN = 200; // pixels between the left edges of two cards, less than any of them is wide
 
 /** The user paints the entity of a node, as with the Color tool of the game: E2 sees it, and may paint it in another color later. */
 function paintEntity({ entity, color }) {
@@ -32,10 +36,14 @@ export class CircuitWorld {
    * @param {{ registry: object, loadInclude: Function, includeCache?: Map }|null} [options.e2] what chips need:
    *   the functions of E2 with their world, from createCoreRegistry(), and how to get their include files,
    *   see readProgram(). Without it the circuit has no chips that run, and no 3D world unless one is given
+   * @param {import("../starfallex/starfall.js").Starfall|null} [options.starfall] runs the Starfall chips, null: they only keep their code
+   * @param {import("../wiremod/wiremod.js").Wiremod|null} [options.wiremod] runs the E2 chips with the original code, null: E2 of this project does it
    * @param {object|null} [options.playerInput] keyboard of the page for devices that the player uses
    */
   constructor(entityClasses, {
     e2 = null,
+    starfall = null,
+    wiremod = null,
     playerInput = null,
     entityWorld = e2?.registry.world.entities ?? null,
     localPlayer = e2?.registry.world.localPlayer ?? null,
@@ -44,11 +52,14 @@ export class CircuitWorld {
   } = {}) {
     this.entityClasses = entityClasses;
     this.e2 = e2;
+    this.starfall = starfall;
+    this.wiremod = wiremod;
     this.entityWorld = entityWorld;
     this.localPlayer = localPlayer; // player entity used as the "User" of input devices
     this.playerWorld = playerWorld; // player events (use, keys, ...) for the E2 player library
     this.constraintGraph = constraintGraph; // welds, ropes and other constraints seen by E2
     this.convars = e2?.registry.world.convars ?? null;
+    this.getScreenSize = e2?.registry.world.getScreenSize ?? (() => [1280, 720]); // of the player
     this.playerInput = playerInput; // see platform/keyboard.js
     /** The message of the day is open or will come, see motd.js. The page gives its own function. @type {() => boolean} */
     this.isMessageOpen = () => false;
@@ -68,12 +79,42 @@ export class CircuitWorld {
     e2?.registry.world.clock.onThink((deltaMs) => this.step(deltaMs));
   }
 
+  /**
+   * Changes what runs the E2 chips, all of them start again. Those with an error have it in lastError.
+   * @param {import("../wiremod/wiremod.js").Wiremod|null} wiremod see the option of the constructor
+   * @param {(done: number, total: number) => Promise<void>|void} [onProgress]
+   */
+  async setWiremod(wiremod, onProgress = () => {}) {
+    if (wiremod === this.wiremod) return;
+    const old = this.wiremod;
+    this.wiremod = wiremod;
+    const chips = [...this.entities.values()].filter((entity) => entity.changeRuntime);
+    for (const entity of chips) entity.chip?.stop(); // no chip may hear of others that run in another way
+    old?.close();
+    if (this.e2) removeSpawned(this.e2.registry.world); // nobody would know any more which chip has made them
+    for (const entity of this.entities.values()) entity.clearScreen?.();
+    for (const [i, entity] of chips.entries()) {
+      await onProgress(i, chips.length);
+      await entity.changeRuntime(this).catch(() => {});
+    }
+    await this.#startOriginal([...this.entities.values()]); // a circuit can have screens without a chip
+    this.propagateWires();
+  }
+
+  /** Lua starts if one of these entities has its class there. */
+  async #startOriginal(entities) {
+    if (!this.wiremod) return;
+    if (this.e2) getQuotas(this.e2.registry); // their convars with our descriptions, before Lua makes them
+    await this.wiremod.startFor(entities);
+  }
+
   subscribe(fn) {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
   }
 
   emit(event) {
+    if (event.type === "entity:linked") this.#showLink(event.entity); // before anybody draws it
     for (const fn of this.listeners) fn(event);
   }
 
@@ -104,7 +145,8 @@ export class CircuitWorld {
     this.nodes.set(id, node);
     entity.initialize(this);
 
-    if (this.e2 && !opts.deferCompile) await entity.compile?.(this);
+    this.#startOriginal([entity]); // nobody waits for it: to start Lua takes more than a second
+    if (this[Cls.runtime] && !opts.deferCompile) await entity.compile(this);
 
     this.emit({ type: "entity:added", entity });
     return entity;
@@ -175,6 +217,48 @@ export class CircuitWorld {
   setConnectorSide(nodeId, side) {
     const usual = this.nodes.get(nodeId)?.entity?.constructor.connectorSide;
     this.updateNode(nodeId, { side: side === usual ? "" : side });
+  }
+
+  /**
+   * A Starfall link is never hidden, whoever has made it: a dupe, a blueprint, the code of a chip or the user. Connectors that are new
+   * look at each other, or both to the left if one card is above the other: the line would go below them otherwise.
+   */
+  #showLink({ id, link }) {
+    const nodes = [link?.id, id].map((nodeId) => this.nodes.get(nodeId));
+    if (!nodes.every(Boolean)) return;
+    const added = nodes.filter(({ linkConnector }) => !linkConnector);
+    for (const node of added) this.updateNode(node.id, { linkConnector: true });
+    this.#turnToLink(...nodes, added);
+  }
+
+  /** @param {CircuitNode[]} turned only these of both */
+  #turnToLink(host, node, turned) {
+    const way = host.position.x - node.position.x, isAbove = Math.abs(way) < SAME_COLUMN;
+    if (turned.includes(host)) this.setConnectorSide(host.id, isAbove || way > 0 ? "left" : "right");
+    if (turned.includes(node)) this.setConnectorSide(node.id, !isAbove && way > 0 ? "right" : "left");
+  }
+
+  /** The cards of these entities have got other places: their Starfall connectors look at each other again. Of many cards the first one counts. */
+  turnLinks(entities) {
+    const turned = new Set(entities.map(({ id }) => this.nodes.get(id)));
+    for (const { id, link } of entities) {
+      const nodes = link ? [link.id, id].map((nodeId) => this.nodes.get(nodeId)) : [];
+      if (!nodes.length) continue;
+      this.#turnToLink(...nodes, nodes.filter((node) => turned.has(node)));
+      turned.delete(nodes[0]);
+    }
+  }
+
+  /** Adds the connector of a Starfall card or removes it, together with its links, as setSpecialOutput() does it with wires. */
+  setLinkConnector(nodeId, enabled) {
+    const entity = this.entities.get(nodeId);
+    if (!entity?.constructor.hasOptionalConnector) return;
+    if (!enabled) {
+      for (const other of [...this.entities.values()]) {
+        if (other.link && (other === entity || other.link === entity)) other.linkTo(null);
+      }
+    }
+    this.updateNode(nodeId, { linkConnector: enabled });
   }
 
   /** How the page calls an entity: like its node. */
@@ -353,7 +437,7 @@ export class CircuitWorld {
     if (srcArr && !dstArr) {
       const arr = Array.isArray(src.inputs.get("In")?.value) ? src.inputs.get("In").value : [];
       for (let i = 0; i < letters.length; i++) {
-        const v = arr[i];
+        const v = arr[i + 1]; // arrays of E2 start with 1
         if (typeof v === "number" && Number.isFinite(v)) {
           dst.setOutput(letters[i], v);
         }
@@ -367,7 +451,7 @@ export class CircuitWorld {
         : [];
       for (let i = 0; i < letters.length; i++) {
         const port = src.inputs.get(letters[i]);
-        if (port !== undefined) cur[i] = port.value;
+        if (port !== undefined) cur[i + 1] = port.value;
       }
       dst.setOutput("Out", cur);
       return;
@@ -394,7 +478,7 @@ export class CircuitWorld {
     socket.linkedPlugId = plugId;
     plug.linkedSocketId = socketId;
 
-    this.syncPlugPair(socket, plug);
+    if (!socket.takePlug?.(plug)) this.syncPlugPair(socket, plug);
     this.emit({ type: "plug:linked", link, socket, plug });
     return link;
   }
@@ -411,12 +495,9 @@ export class CircuitWorld {
     if (socket) {
       socket.linkedPlugId = null;
       socket.cooldownUntil = until;
-      socket.resetValues?.();
     }
-    if (plug) {
-      plug.linkedSocketId = null;
-      plug.resetValues?.();
-    }
+    if (plug) plug.linkedSocketId = null;
+    if (!socket?.losePlug?.(plug)) for (const end of [socket, plug]) end?.resetValues?.();
 
     this.emit({ type: "plug:unlinked", link, socketId: link.socketId, plugId: link.plugId });
   }

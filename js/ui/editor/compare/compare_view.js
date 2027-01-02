@@ -55,13 +55,14 @@ export class CompareView {
    * @param {string} before the original
    * @param {string} after the version of the user
    * @param {object} [names] see highlightE2()
+   * @param {typeof highlightE2} [highlight] of another language
    * @param {string|null} [older] what both come from: then each change says who has made it
    */
-  constructor(before, after, names, older = null) {
+  constructor(before, after, names, older = null, highlight = highlightE2) {
     this.#before = before.split("\n");
     this.#after = after.split("\n");
-    this.#beforeHtml = highlightE2(before, names).split("\n");
-    this.#afterHtml = highlightE2(after, names).split("\n");
+    this.#beforeHtml = highlight(before, names).split("\n");
+    this.#afterHtml = highlight(after, names).split("\n");
     this.#changes = findChanges(this.#before, this.#after);
     this.#authors = older === null ? [] : findAuthors(older.split("\n"), this.#before, this.#after, this.#changes);
     for (const { added, removed } of this.#changes) {

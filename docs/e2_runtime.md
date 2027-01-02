@@ -2,6 +2,9 @@
 
 How a code becomes a chip, and what it works with. The rules that most tasks need are in [AGENTS.md](../AGENTS.md).
 
+**The other E2:** the nodes page can run chips with the original code of Wiremod instead, `entity.chip` is a `LuaChip` then and has no `context`, `vars` or `program`. See
+[original_e2.md](original_e2.md).
+
 ## Programs and Chips
 
 - **From a code to a chip:** `createProgram(code, registry)` does preprocess → tokenize → parse → compile
@@ -25,6 +28,10 @@ How a code becomes a chip, and what it works with. The rules that most tasks nee
 - **Pages ask before a chip sends a web request** (`confirmHttpRequest`, `js/ui/common/web_request_modal.js`). An answer for all requests of a
   chip is only for the code that has asked, with its include files: other chips can give it another one. The import of a blueprint forgets
   all answers. On the editor page the answer is for the tab that runs.
+- **Why a request has failed** (`sendHttpRequest()`, `js/platform/http.js`): the browser only says "Failed to fetch", so a second request with `HEAD` and `no-cors` finds out whether
+  the site is there. If it is, it does not allow other sites (CORS), otherwise there is no connection. Sites with `Cross-Origin-Resource-Policy` refuse the second one
+  too and cannot be told from those that are not there, and the text says so. The chip gets the text in `event httpErrored`, and the console of the page shows it
+  (`withFailureReport()`).
 - **A circuit runs chips** if it has `e2: { registry, loadInclude }`, where `loadInclude` brings the files of
   `#include`. It takes the entities, the players and the constraints from the world of this registry.
 - **Libraries reach the circuit through `registry.world.entities.circuit`**
@@ -54,14 +61,29 @@ How a code becomes a chip, and what it works with. The rules that most tasks nee
 - **An output with an array or a table** goes through its wires in every execution that writes the variable, even the
   same list, or that changes the list in it ("vclk" of the original). A function that changes a list has to call
   `markListChanged(state, list)` for this.
-- **Not ported on purpose:** the E2 libraries `npc`, `hologram`, `find` (for now), `effects` and
-  `constraintcore`, and functions for forces, vehicles, fire and looks of models: the world has
-  nothing they could work with. Of `weapon`, `bone`, `damage` and `prop` there are only the types and
-  events, so that scripts with them compile, and what works without physics. For the same reason 23 of
-  the 292 gates are missing: those about forces, speed, vehicles, weapons, NPCs, water, fire, attachments,
-  parents and the map. A blueprint with one of them says "Invalid gate!".
+- **Not ported on purpose:** the E2 library `npc`, `customPropSpawn()`, and functions for
+  fire, trails and looks of models: the world has nothing they could work with. Of `weapon` and `damage` there are
+  only the types and events, so that scripts with them compile. All 292 gates are there, so that every dupe works: those for weapons, NPCs, water
+  and attachments output what the game does if there are none.
+  What a gate cannot do here is in its `limit`, which the window "Choose a Gate" shows in the color of warnings.
+  The same for functions and events of E2 is in `scripts/e2_limits.mjs`, for the E2 Helper and the suggestions. A function that does less here
+  than in the game, or nothing, needs its line there, and `node scripts/build_e2_docs.mjs` after it. A gate with an id that nobody knows says "Invalid gate!".
+- **Searches for entities** (`ents.Find...()`) are in `js/world/find_entities.js`, for E2, for the gates and for Lua.
 - **E2 source files are `.txt`** with a header block (`@name`, `@persist`, ...). They are
   loaded as text and compiled in the browser.
+
+## What Scripts Spawn
+
+- **This is not a simulator of the game, and must not become one.** There is only what Wiremod and Starfall call, so that their scripts
+  run. Nothing of it is drawn, and there are no files, models or textures of the game in the repository, nor its Lua code.
+- **Props, seats and holograms** of `propSpawn()`, `seatSpawn()` and `holoCreate()` are made by `js/world/spawned.js`, for our E2
+  and for the original one. They are entities with `isSpawned`: no card, no ports, and blueprints do not save them.
+- **What belongs to one is on the entity:** place, angles, scale, color, material, model, parent and `boundsMin`/`boundsMax`. Keep it there: whoever
+  wants to show them later needs nothing else.
+- **Its size comes from the name of its model** (`js/libs/model_boxes.js`), where the name says it, as in those of PHX plates. Others are a box of a usual size.
+- **There is no physics:** nothing falls, and a force changes the speed once (`applyForce()` and others in `entity_methods.js`), as the original does it, without moving anything.
+  `applyAngForce()` is another one, because CD drives turn with it: their gear has the inertia of `getTurnedInertia()`, so that the original code, which pushes at two places, turns it as fast.
+- **Whoever makes them removes them** when the chip goes, also if it makes them for the undo list, which nobody can use here. They go in the tick after `propDelete()`.
 
 ## The World and Its Time
 

@@ -6,9 +6,6 @@ import { normalizeText } from "../../../libs/text_hash.js";
 import { getFileName, isSameFile } from "../files/code_files.js";
 import { TabStore } from "./tab_store.js";
 
-/** The same as in the editor of the game. */
-export const NEW_CODE = "@name \n@inputs \n@outputs \n@persist \n@trigger none \n@strict\n\n";
-
 const WRITE_DELAY = 1000; // ms after the last key
 
 export class EditorTab {
@@ -234,7 +231,7 @@ export class EditorTabs {
   /** A new code, as often as the user wants one. */
   async addNew() {
     await this.ready;
-    const tab = new EditorTab({ title: "untitled", code: NEW_CODE, saved: NEW_CODE });
+    const tab = new EditorTab({ title: "untitled", code: this.#files.language.newCode, saved: this.#files.language.newCode });
     this.list.push(tab);
     await this.activate(tab);
   }
@@ -243,7 +240,7 @@ export class EditorTabs {
   async openNew() {
     await this.ready;
     const known = this.list.find((tab) => tab.isBlank);
-    return this.activate(known ?? this.#add(new EditorTab({ title: "untitled", code: NEW_CODE, saved: NEW_CODE, isNew: true })));
+    return this.activate(known ?? this.#add(new EditorTab({ title: "untitled", code: this.#files.language.newCode, saved: this.#files.language.newCode, isNew: true })));
   }
 
   #add(tab) {

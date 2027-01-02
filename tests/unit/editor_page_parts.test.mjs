@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { getFolders } from "../../js/ui/common/folder_tree.js";
 import { cleanName, drawFiles, formatTime } from "../../js/ui/editor/files/file_list.js";
+import { findErrorPlace, shortenError } from "../../js/ui/editor/expression2/compiler_messages.js";
 import { readIncludeFiles, watchIncludes } from "../../js/ui/editor/expression2/include_files.js";
 import { getShare, SIDE_RANGE } from "../../js/ui/common/side_pane.js";
 import { drawStatus } from "../../js/ui/editor/page/status_line.js";
@@ -97,15 +98,14 @@ test("included files are read with all that they include, each of them once", as
 });
 
 test("the status line says what the chip does and what is wrong", () => {
-  const convars = { getNumber: () => 10000 };
-  const chip = { isRunning: true, context: { prfbench: 2500, prfcount: 0, timebench: 0.00012, quotas: { convars } } };
-  assert.equal(getText(drawStatus({ chip, error: "", compileTime: 12.4, warnings: 2 })),
-    "Running 2500 ops, 25% cpu time: 120us Compiled in 12 ms 2 warnings");
-  assert.equal(getText(drawStatus({ chip: { isRunning: false }, error: "[E2 Error] (a.txt:2) <ups>", compileTime: 0.2, warnings: 1 })),
-    "Error: (a.txt:2) &lt;ups&gt; 1 warning");
-  assert.equal(getText(drawStatus({ chip: { isRunning: false }, error: "", compileTime: 0.2, warnings: 0 })), "Stopped Compiled in &lt; 1 ms");
-  assert.match(getText(drawStatus({ chip: { isRunning: false }, name: "a.txt", error: "ups", compileTime: null, warnings: 0 })), /^Error in a\.txt: ups$/);
-  assert.equal(getText(drawStatus({ chip: { isRunning: false }, error: "", compileTime: null, warnings: 0 })), "Stopped");
+  const stopped = { isRunning: false, findErrorPlace, shortenError }, running = { ...stopped, isRunning: true, describeLoad: () => ["2500 ops, 25%", "cpu time: 120us"] };
+  const draw = (state) => getText(drawStatus({ runner: stopped, error: "", compileTime: null, warnings: 0, ...state }));
+  assert.equal(draw({ runner: running, compileTime: 12.4, warnings: 2 }), "Running 2500 ops, 25% cpu time: 120us Compiled in 12 ms 2 warnings");
+  assert.equal(draw({ error: "[E2 Error] (a.txt:2) <ups>", compileTime: 0.2, warnings: 1 }), "Error: (a.txt:2) &lt;ups&gt; 1 warning");
+  assert.equal(draw({ compileTime: 0.2 }), "Stopped Compiled in &lt; 1 ms");
+  assert.match(draw({ name: "a.txt", error: "ups" }), /^Error in a\.txt: ups$/);
+  assert.equal(draw({}), "Stopped");
+  assert.equal(draw({ runner: { ...stopped, isStarting: true }, name: "<a>" }), "Starting &lt;a&gt;...");
 });
 
 test("included files are read again when the user has changed the lines with #include", async () => {

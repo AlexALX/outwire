@@ -13,6 +13,7 @@ import { ENTITY_CLASSES } from "../../js/entities/index.js";
 import { createCoreRegistry } from "../../js/expression2/core/init.js";
 import { decodeDupe, encodeDupe, encodeDupeCode, readDupeCode, readDupeFile } from "../../js/libs/advdupe2.js";
 import { decodeBase64, encodeBase64 } from "../../js/libs/base64.js";
+import { readStarfallChip, writeStarfallChip } from "../../js/libs/starfall_dupe.js";
 import { hashBytes } from "../../js/libs/text_hash.js";
 import { angleMatrix, localToWorld } from "../../js/libs/transform.js";
 import { ALX_DISC_TYPES, ALX_DRIVES } from "../../js/libs/alx_pc/drives.js";
@@ -368,6 +369,44 @@ test("a chip gets the wirelink of an HDD, here and in the game", async () => {
   const entities = Object.values(write(listDupeChanges(world, null)).Entities), find = (name) => entities.find(({ Class }) => Class === name);
   assert.equal(getWires(find("gmod_wire_expression2")).HDD[1], "wirelink");
   assert.ok(find("gmod_wire_dhdd").EntityMods.CreateWirelinkOutput);
+});
+
+test("Starfall chips go back with their codes, wires and links", async () => {
+  const starfall = writeStarfallChip({ mainFile: "main.lua", files: { "main.lua": "print(1)", "lib.lua": "return 1" }, userdata: "kept" });
+  const dupe = {
+    Entities: {
+      1: { Class: "gmod_wire_button", ...at(0, 0, 0), ...wired({}) },
+      2: { Class: "starfall_processor", ...at(20, 0, 0), _inputs: [["A"], ["NORMAL"]], own: "stays", EntityMods: { SFDupeInfo: { Wires: {}, starfall } } },
+      3: { Class: "starfall_processor", ...at(40, 0, 0), EntityMods: { SFDupeInfo: { Wires: {}, starfall } } },
+      4: { Class: "starfall_screen", ...at(60, 0, 0), EntityMods: { SFLink: { link: 2 } } },
+      5: { Class: "starfall_hud", ...at(80, 0, 0), EntityMods: { SFLink: { link: 2, linkedvehicles: { 1: 99 } } } }
+    },
+    Constraints: []
+  };
+  const bytes = encodeDupe(dupe), world = createWorld(), { blueprint } = readFileCircuit(readDupeFile(bytes), { name: "a.txt", bytes }, CLASSES, "a");
+  const { idMap } = await importBlueprint(world, blueprint); // without Starfall no chip runs, and nothing gets lost
+  const get = (index) => world.entities.get(idMap.get(`dupe_${index}`)), list = () => listDupeChanges(world, world.dupeFile);
+  assert.deepEqual(count(list()), GROUPS);
+  await get(2).upload(world, { "main.lua": "print(2)" }, "main.lua").catch(() => {});
+  world.connect(get(1).id, "Out", get(2).id, "A");
+  get(4).linkTo(get(3));
+  get(5).linkTo(get(3));
+  const changes = list();
+  assert.deepEqual(count(changes), { ...GROUPS, codes: 1, wires: 3 });
+  assert.match(changes.groups.codes[0].note, /^main\.lua, lib\.lua\. /);
+  const { Entities: entities } = write(changes), { SFDupeInfo: info } = entities[2].EntityMods;
+  assert.deepEqual(readStarfallChip(entities[2]), { mainFile: "main.lua", files: { "main.lua": "print(2)" }, userdata: "kept" });
+  assert.deepEqual([info.Wires.A.Src, info.Wires.A.SrcId, entities[2].own, entities[2].EntityMods.WireDupeInfo, entities[4].EntityMods.SFLink.link], [1, "Out", "stays", undefined, 3]);
+  assert.deepEqual(entities[5].EntityMods.SFLink, { link: 3, linkedvehicles: { 1: 99 } }, "seats of a HUD are only known to the game");
+  assert.deepEqual(entities[3].EntityMods.SFDupeInfo, decodeDupe(bytes).Entities[3].EntityMods.SFDupeInfo);
+
+  world.removeEntity(get(3).id);
+  assert.equal(write(list()).Entities[4].EntityMods.SFLink.link, undefined);
+  get(4).linkTo(get(2));
+  const fresh = Object.values(write(listDupeChanges(world, null)).Entities), find = (name) => fresh.find(({ Class }) => Class === name);
+  assert.deepEqual(readStarfallChip(find("starfall_processor")).files, { "main.lua": "print(2)" });
+  assert.equal(fresh.indexOf(find("starfall_processor")) >= 0 && typeof find("starfall_screen").EntityMods.SFLink.link, "number");
+  assert.ok(find("starfall_processor").EntityMods.SFDupeInfo.Wires.A);
 });
 
 test("the window warns first, and is short", () => {

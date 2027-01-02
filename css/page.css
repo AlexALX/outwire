@@ -5,6 +5,7 @@
 :root {
   /* Groups of components, see js/ui/nodes/component_kinds.js: in the headers of cards, in all lists and on the map */
   --kind-e2: #f06060;
+  --kind-starfall: #4f9ff5;
   --kind-logic: #a08cf0;
   --kind-input: #f0a050;
   --kind-screen: #4ac274;
@@ -13,9 +14,14 @@
   --kind-other: #e6cf5c;
   --kind-part: var(--text); /* as own files in the editor */
   --kind-site: #5f9db0; /* files and parts that come with the site */
+  --main-file: var(--kind-e2); /* the icon of the file that a chip runs */
 }
 
+/* Windows with codes say their language, see CodeLanguage */
+[data-language="starfall"] { --main-file: var(--kind-starfall); }
+
 [data-kind="e2"] { --kind: var(--kind-e2); }
+[data-kind="starfall"] { --kind: var(--kind-starfall); }
 [data-kind="logic"] { --kind: var(--kind-logic); }
 [data-kind="input"] { --kind: var(--kind-input); }
 [data-kind="screen"] { --kind: var(--kind-screen); }
@@ -693,7 +699,7 @@ html {
 
 /* The chip of the window runs this file */
 .file-list .side-item.is-main .icon {
-  color: var(--kind-e2);
+  color: var(--main-file);
 }
 
 .saved-file {
@@ -774,7 +780,7 @@ html {
 }
 
 .editor-tab.is-main [role="tab"] .icon {
-  color: var(--kind-e2);
+  color: var(--main-file);
 }
 
 .unsaved-dot {
@@ -1015,6 +1021,10 @@ html {
   text-align: left;
 }
 
+.view-menu > button[hidden] {
+  display: none;
+}
+
 .view-menu > button:hover {
   background: var(--raised);
 }
@@ -1121,6 +1131,18 @@ body[data-status="false"] .status-line {
   border: 0;
   border-radius: 4px;
   font-size: inherit;
+}
+
+.status-line [data-e2-mode] {
+  color: inherit;
+}
+
+.status-line [data-e2-mode="original"] {
+  color: var(--status-warn);
+}
+
+.status-line [data-e2-mode]:hover {
+  background: var(--raised);
 }
 
 .status-line button:hover {

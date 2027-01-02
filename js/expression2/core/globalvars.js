@@ -1,5 +1,6 @@
 import { registerOperator } from "./init.js";
 import { getHash } from "./string.js";
+import { createE2Table } from "../../wire/types.js";
 
 const NON_ALLOWED_TYPES = new Set(["xgt"]);
 
@@ -146,7 +147,7 @@ export function registerGTableLib(registry, options = {}) {
 
   e2.defineFunction({ signature: "gtable:toTable():t", ret: "t", cost: 5 }, (state, args) => {
     const tbl = args?.[0];
-    const ret = { n: {}, ntypes: {}, s: {}, stypes: {}, size: 0 };
+    const ret = createE2Table();
     if (!isGTable(tbl)) return ret;
 
     for (const key of Object.keys(tbl)) {

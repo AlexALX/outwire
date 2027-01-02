@@ -44,7 +44,7 @@ async function canClose(tabs) {
  * @param {HTMLElement} options.menuParent what the menu of a tab is in: outside of an open dialog nothing can be clicked
  * @param {import("../files/code_files.js").CodeFiles} options.files
  * @param {object} options.names see CodeEditor
- * @param {object} options.completion see createCompletion()
+ * @param {object|null} options.completion see createCompletion(), null: there are no suggestions
  * @param {string} options.storageKey
  * @param {boolean} [options.isShownAtOnce] see EditorTabs
  * @param {() => void} options.onInput the user has changed the code that is shown
@@ -57,6 +57,7 @@ async function canClose(tabs) {
 export function createTabView({ el, menuParent, files, names, completion, storageKey, isShownAtOnce, onInput, onCursor, onOpenInclude, onChange, onSaved, onError }) {
   el.classList.add("editor-tab-view");
   el.innerHTML = TEMPLATE;
+  if (files.language.theme) el.classList.add(files.language.theme); // for the background of the opened tab too
   const listEl = el.querySelector(".editor-tab-list"), codesEl = el.querySelector(".editor-tab-codes");
   const menu = new Popup("node-menu");
   menu.el.setAttribute("role", "menu");
@@ -84,7 +85,8 @@ export function createTabView({ el, menuParent, files, names, completion, storag
       return new CodeEditor(editorEl, {
         code: tab.code,
         names,
-        completion: createCompletion({ ...completion, getFiles: () => ({ list: files.list(), path: tab.path }) }),
+        language: files.language,
+        completion: completion && createCompletion({ ...completion, getFiles: () => ({ list: files.list(), path: tab.path }) }),
         onOpenInclude,
         onInput: () => {
           tab.isNew = false;

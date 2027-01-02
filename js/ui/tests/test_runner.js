@@ -3,6 +3,7 @@
 
 import { createCoreRegistry } from "../../expression2/core/init.js";
 import { runE2Test } from "../../expression2/e2tests.js";
+import { createPackedFiles } from "../common/packed_files.js";
 
 /** hint: what brings the tests of a set that are not here, reason: why they cannot be here, for those who only visit the site. */
 export const TEST_SETS = Object.freeze([
@@ -51,19 +52,11 @@ export function readManifest(set, { tests, lua_tests: luaTests, missing_header: 
   ].sort((a, b) => compare(getFolder(a.path), getFolder(b.path)) || compare(a.path, b.path));
 }
 
-const loadFile = (path, options) => fetch(`./${path}`, { cache: "no-store", ...options });
-
-/** The files with E2 tests of a set, null: a clone does not have those of Wiremod yet. */
-async function loadE2Tests({ id, folder }) {
-  const resp = await loadFile(`${folder}manifest.json`);
-  if (resp.status === 404) return null;
-  if (!resp.ok) throw new Error(`${folder}manifest.json HTTP ${resp.status}`);
-  return readManifest(id, await resp.json());
-}
+const askServer = (options) => fetch(`./${UNIT_TESTS_URL}`, { cache: "no-store", ...options });
 
 /** The files with unit tests. Only serve.js knows them, other servers answer with 404 or with a page. */
 async function loadUnitTests() {
-  const resp = await loadFile(UNIT_TESTS_URL).catch(() => null);
+  const resp = await askServer().catch(() => null);
   const paths = resp?.ok ? await resp.json().catch(() => null) : null;
   return paths?.map((path) => makeTest(UNIT, path)) ?? null;
 }
@@ -78,6 +71,7 @@ export class TestRunner {
   #onChange;
   #hasServer;
   #sources = new Map();
+  #folders = new Map(TEST_SETS.map(({ folder }) => [folder, createPackedFiles(folder)]));
   #registry = null;
   #abort = null; // while tests are running
 
@@ -113,9 +107,10 @@ export class TestRunner {
 
   async getSource(path) {
     if (!this.#sources.has(path)) {
-      const resp = await loadFile(path);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      this.#sources.set(path, (await resp.text()).replace(/\r\n?/g, "\n"));
+      const [folder, files] = [...this.#folders].find(([name]) => path.startsWith(name));
+      const source = await files.loadFile(path.slice(folder.length));
+      if (source === null) throw new Error("The file is missing");
+      this.#sources.set(path, source.replace(/\r\n?/g, "\n"));
     }
     return this.#sources.get(path);
   }
@@ -152,8 +147,14 @@ export class TestRunner {
     this.#abort?.abort();
   }
 
+  /** The files with E2 tests of a set, null: a clone does not have those of Wiremod yet. */
+  async #loadE2Tests({ id, folder }) {
+    const manifest = await this.#folders.get(folder).loadList();
+    return manifest && readManifest(id, manifest);
+  }
+
   async #loadFiles() {
-    const found = await Promise.all(TEST_SETS.map((set) => (set.id !== UNIT ? loadE2Tests(set) : this.#hasServer ? loadUnitTests() : null)));
+    const found = await Promise.all(TEST_SETS.map((set) => (set.id !== UNIT ? this.#loadE2Tests(set) : this.#hasServer ? loadUnitTests() : null)));
     const files = new Map();
     this.missingSets.clear();
     TEST_SETS.forEach(({ id }, i) => {
@@ -238,7 +239,7 @@ export class TestRunner {
 
   /** The server runs a few files at once and sends each result as soon as it is there. It stops when nobody listens any more. */
   async #runUnit(paths, signal) {
-    const resp = await loadFile(UNIT_TESTS_URL, { method: "POST", body: JSON.stringify(paths), signal });
+    const resp = await askServer({ method: "POST", body: JSON.stringify(paths), signal });
     if (!resp.ok) throw new Error(await resp.text());
     const counts = new Map(); // path -> how many of its tests have run
     const reader = resp.body.pipeThrough(new TextDecoderStream()).getReader();

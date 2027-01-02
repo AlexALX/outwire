@@ -1,4 +1,5 @@
 import { BaseEntity } from "./base_entity.js";
+import { withOriginalClass } from "./original_class.js";
 
 const PORTS = ["A", "B", "C", "D"];
 
@@ -6,7 +7,7 @@ const PORTS = ["A", "B", "C", "D"];
  * Wire Two-way Radio (lua/entities/gmod_wire_twoway_radio.lua): the inputs of a radio are the outputs of
  * the one that it is paired with, and the other way round.
  */
-export class WireTwoWayRadioEntity extends BaseEntity {
+export class WireTwoWayRadioEntity extends withOriginalClass(BaseEntity) {
   static className = "gmod_wire_twoway_radio";
   static title = "Two-way Radio";
   static printName = "Wire Two-way Radio";
@@ -23,12 +24,31 @@ export class WireTwoWayRadioEntity extends BaseEntity {
   }
 
   onInputChange(name, value) {
-    this.other?.setOutput(name, value);
+    if (this.original) this.original.triggerInput(name);
+    else this.other?.setOutput(name, value);
+  }
+
+  /** Both are in Lua already, each of them tells its partner. */
+  onOriginal(part) {
+    if (part) {
+      part.setUp();
+      if (this.other) this.#callWith("radio_link", this.other, this.pairId);
+    } else if (this.other?.other !== this) Object.assign(this, { other: null, pairId: null });
+  }
+
+  #callWith(name, other, ...args) {
+    return this.original.call(name, this.original.getRealm(0).getEntity(other), ...args);
+  }
+
+  /** ENT:RadioLink() of Lua */
+  onLinked(other, pairId) {
+    Object.assign(this, { other, pairId });
   }
 
   /** ENT:LinkEnt(). A radio that has another partner leaves it. */
   linkTo(other) {
     if (!(other instanceof WireTwoWayRadioEntity) || !other.valid || other === this || other === this.other) return false;
+    if (this.original) return this.#callWith("link_radio", other) === true;
     this.unlink();
     other.unlink();
     const pairIds = this.#getOtherRadios().map(({ pairId }) => pairId ?? 0);
@@ -44,6 +64,10 @@ export class WireTwoWayRadioEntity extends BaseEntity {
   unlink() {
     const { other } = this;
     if (!other) return;
+    if (this.original && this.valid) {
+      this.original.call("unlink_radio");
+      return;
+    }
     Object.assign(this, { other: null, pairId: null });
     Object.assign(other, { other: null, pairId: null });
   }
@@ -58,7 +82,10 @@ export class WireTwoWayRadioEntity extends BaseEntity {
   }
 
   destroy(world) {
-    this.unlink();
+    if (this.original) {
+      // Lua sees in the next Think() that it is gone. One that has found another partner can still send to this one there
+      for (const radio of this.#getOtherRadios()) if (radio.other === this) radio.onLinked(null, null);
+    } else this.unlink();
     super.destroy(world);
   }
 

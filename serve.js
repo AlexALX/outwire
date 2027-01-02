@@ -31,7 +31,8 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml",
   ".mp3": "audio/mpeg",
   ".ogg": "audio/ogg",
-  ".wav": "audio/wav"
+  ".wav": "audio/wav",
+  ".wasm": "application/wasm"
 };
 
 class HttpError extends Error {

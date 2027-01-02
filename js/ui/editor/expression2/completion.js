@@ -2,6 +2,7 @@
 // What the editor suggests while the user types: names of functions, variables, constants, events, types and keywords, as the auto
 // completion of the game. Methods of the type that is before the ":" come first, which the game does not do.
 
+import { ratePath, sortItems } from "../../common/rate_names.js";
 import {
   createReturnTypes, findContext, findIncludedFunctions, findUserFunctions, findValueType, findVariables, hideTexts, returnsValue
 } from "./code_context.js";
@@ -11,7 +12,6 @@ import { DIRECTIVES, KEYWORDS, PP_COMMANDS } from "./keywords.js";
 
 const MAX_ITEMS = 200;
 const MAX_FILES = 500;
-const MIN_LETTERS_INSIDE = 3; // so many are needed to find names that only have them somewhere inside
 const INDENT = "    ";
 // What goes behind a keyword or a directive, if there is always something. The cursor goes into brackets and quotes
 const ENDS = {
@@ -40,34 +40,6 @@ function getKeywordEnd(name, before) {
  * @property {string} [text]
  * @property {string} [end] what is written behind the name
  */
-
-/** How good a name goes with what is typed, less is better, -1: not at all. */
-export function rateName(name, word) {
-  if (name.startsWith(word)) return 0;
-  const lower = name.toLowerCase(), typed = word.toLowerCase();
-  if (lower.startsWith(typed)) return 1;
-  if (word.length < MIN_LETTERS_INSIDE) return -1;
-  const at = lower.indexOf(typed);
-  if (at < 0) return -1;
-  return /[A-Z0-9_]/.test(name[at]) || name[at - 1] === "_" ? 2 : 3; // a word inside of the name begins here
-}
-
-/** @param {{ name: string, isLate?: boolean }[]} items isLate: after all others, but not if it is typed already */
-function sortItems(items, word) {
-  return items.map((item) => ({ item, rate: rateName(item.name, word) }))
-    .filter(({ rate }) => rate >= 0)
-    .map(({ item, rate }) => ({ item, rate: item.name === word ? -1 : rate + (item.isLate ? 10 : 0) }))
-    .sort((a, b) => a.rate - b.rate || (word ? a.item.name.length - b.item.name.length : 0) || a.item.name.localeCompare(b.item.name))
-    .map(({ item }) => item);
-}
-
-/** The same for a path, where every part of it is found. "alx_pc/BIOS": 0: the path begins so, 1: its file, 2: a folder or a word in it, 3: inside */
-export function ratePath(path, word) {
-  const lower = path.toLowerCase(), typed = word.toLowerCase(), at = lower.indexOf(typed);
-  if (at <= 0) return at;
-  if (lower.startsWith(typed, lower.lastIndexOf("/") + 1)) return 1;
-  return /[/_ -]/.test(lower[at - 1]) || lower.includes(`/${typed}`) ? 2 : 3;
-}
 
 const getFolder = (path) => path.slice(0, path.lastIndexOf("/") + 1);
 const cutExtension = (path) => path.replace(/\.txt$/i, "");

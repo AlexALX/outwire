@@ -4,6 +4,7 @@
 export class Chat {
   constructor() {
     this.sayListeners = new Set();
+    this.shownListeners = new Set();
     this.outputListeners = new Set();
   }
 
@@ -16,13 +17,24 @@ export class Chat {
     return () => this.sayListeners.delete(listener);
   }
 
+  /**
+   * Hook "OnPlayerChat": what the player of this page gets to see of a message. The listener gets (ply, text, teamchat) and can return
+   * true to hide it.
+   */
+  onShown(listener) {
+    this.shownListeners.add(listener);
+    return () => this.shownListeners.delete(listener);
+  }
+
   /** A player says something. Returns what others see of it, "" if the message was hidden. */
   say(ply, text, teamchat = false) {
     let shown = String(text ?? "");
     for (const listener of Array.from(this.sayListeners)) {
       shown = listener(ply, shown, Boolean(teamchat)) ?? shown;
     }
-    return shown;
+    if (!shown) return shown;
+    const isHidden = Array.from(this.shownListeners, (listener) => listener(ply, shown, Boolean(teamchat))).includes(true);
+    return isHidden ? "" : shown;
   }
 
   /** The listener gets the texts of addons: { destination: "chat"|"center", text, segments }. */

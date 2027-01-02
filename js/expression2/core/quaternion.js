@@ -3,6 +3,9 @@ import { makeVec } from "../../world/vector.js";
 import { Angle } from "../../world/angle.js";
 import { luaRound } from "../../libs/lua/math.js";
 import { isValidEntity } from "../../world/entities.js";
+import { E2Quat, formatQuat } from "../../wire/quaternion.js";
+
+export { E2Quat };
 
 const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
@@ -21,58 +24,6 @@ function unwrapArgs(a, b) {
     return { state: a, args: b };
   }
   return { state: null, args: [a, b].filter((v) => v !== undefined) };
-}
-
-function formatQuat(q) {
-  const t = toQuat(q);
-  const v1 = t.r, v2 = t.i, v3 = t.j, v4 = t.k;
-  let r = "";
-  let i = "";
-  let j = "";
-  let k = "";
-  let dbginfo = "";
-
-  if (Math.abs(v1) > 0.0005) {
-    r = String(luaRound(v1 * 1000) / 1000);
-  }
-  dbginfo = r;
-  if (Math.abs(v2) > 0.0005) {
-    i = String(luaRound(v2 * 1000) / 1000);
-    if (!i.startsWith("-") && dbginfo !== "") i = `+${i}`;
-    i = `${i}i`;
-  }
-  dbginfo += i;
-  if (Math.abs(v3) > 0.0005) {
-    j = String(luaRound(v3 * 1000) / 1000);
-    if (!j.startsWith("-") && dbginfo !== "") j = `+${j}`;
-    j = `${j}j`;
-  }
-  dbginfo += j;
-  if (Math.abs(v4) > 0.0005) {
-    k = String(luaRound(v4 * 1000) / 1000);
-    if (!k.startsWith("-") && dbginfo !== "") k = `+${k}`;
-    k = `${k}k`;
-  }
-  dbginfo += k;
-  if (dbginfo === "") dbginfo = "0";
-  return dbginfo;
-}
-
-export class E2Quat {
-  constructor(r = 0, i = 0, j = 0, k = 0) {
-    this.r = toNum(r);
-    this.i = toNum(i);
-    this.j = toNum(j);
-    this.k = toNum(k);
-  }
-
-  clone() {
-    return new E2Quat(this.r, this.i, this.j, this.k);
-  }
-
-  toString() {
-    return formatQuat(this);
-  }
 }
 
 export function isQuat(v) {

@@ -2,8 +2,6 @@
 // The list of suggestions at the cursor, with a description of the selected one beside it. Arrows choose, Tab or Enter take one, Escape
 // closes the list, and Ctrl+Space opens it without a word.
 
-import { findSuggestions, getInsertion } from "../expression2/completion.js";
-import { formatEntry } from "../expression2/e2_reference.js";
 import { escapeHtml } from "../../common/escape_html.js";
 import { getLetterPlace } from "../field/text_range.js";
 
@@ -14,7 +12,7 @@ const PAGE = 8; // lines for the keys that go further
 
 const KIND_NAMES = {
   userfunction: "Function of the user", variable: "Variable", constant: "Constant", event: "Event", type: "Type", keyword: "Keyword", directive: "Directive",
-  file: "File"
+  file: "File", library: "Library"
 };
 
 /**
@@ -53,11 +51,13 @@ const drawItem = ({ kind, name, params = "", ret, entries }, word, id) => `
     ${kind === "file" ? drawPath(name, word) : `<span>${markWord(name, word)}<i>${escapeHtml(params)}</i></span>`}<small>${escapeHtml(ret ?? "")}</small>
   </div>`;
 
-function drawInfo({ kind, name, params = "", ret, entries = [], text = "" }) {
-  const [entry, ...others] = entries, returns = (type) => (type ? ` <i>\u2192 ${escapeHtml(type)}</i>` : "");
+function drawInfo({ kind, name, params = "", ret, entries = [], text = "" }, hasLimits, { formatEntry, getNote }) {
+  const [entry, ...others] = entries, limit = hasLimits && entry?.limit ? `<p class="e2-suggestion-limit">${escapeHtml(entry.limit)}</p>` : "";
+  const returns = (type) => (type ? ` <i>\u2192 ${escapeHtml(type)}</i>` : "");
   if (kind !== "function") {
     const note = text || (kind === "variable" && !ret ? "Its type is not known" : "");
-    return `<code>${escapeHtml(`${name}${params}`)}${returns(ret)}</code>${note ? `<p>${escapeHtml(note)}</p>` : ""}<small>${KIND_NAMES[kind]}</small>`;
+    const about = [KIND_NAMES[kind], entry && getNote(entry)].filter(Boolean).join(" \u00b7 ");
+    return `<code>${escapeHtml(`${name}${params}`)}${returns(ret)}</code>${note ? `<p>${escapeHtml(note)}</p>` : ""}${limit}<small>${escapeHtml(about)}</small>`;
   }
   const more = others.slice(0, MAX_OTHERS).map((other) => `<code>${escapeHtml(formatEntry(other))}${returns(other.ret)}</code>`).join("");
   const rest = others.length - MAX_OTHERS;
@@ -65,7 +65,8 @@ function drawInfo({ kind, name, params = "", ret, entries = [], text = "" }) {
     <code>${escapeHtml(formatEntry(entry))}${returns(entry.ret)}</code>
     ${entry.deprecated ? `<p class="e2-suggestion-old">${escapeHtml(entry.deprecated)}</p>` : ""}
     ${entry.text ? `<p>${escapeHtml(entry.text)}</p>` : ""}
-    <small>Cost ${entry.cost}${entry.isHere ? "" : ", only in the game"}</small>
+    ${limit}
+    <small>${escapeHtml(getNote(entry))}</small>
     ${more ? `<hr />${more}` : ""}${rest > 0 ? `<small>and ${rest} more</small>` : ""}`;
 }
 
@@ -88,11 +89,12 @@ export class CompletionList {
    * @param {HTMLElement} options.parent of the list
    * @param {HTMLTextAreaElement} options.textarea
    * @param {HTMLElement} options.highlightEl below it, with an element for each line, see CodeLayer
-   * @param {() => Promise<import("../expression2/e2_reference.js").E2Reference>} options.load
+   * @param {import("../expression2/e2_assist.js").CodeAssist} options.assist the language
+   * @param {() => Promise<object>} options.load its reference
    * @param {() => object|null} options.getIncludes see findSuggestions()
    * @param {() => object|null} [options.getFiles] see findSuggestions()
    * @param {(insertion: { start: number, end: number, text: string, cursor: number }) => void} options.insert see InsertedEnds
-   * @param {boolean} [options.isForGame] see findSuggestions()
+   * @param {boolean} [options.isForGame] see findSuggestions(), without what functions cannot do here
    * @param {() => boolean} [options.isOn] false: only Ctrl+Space opens it
    */
   constructor({ parent, textarea, highlightEl, ...options }) {
@@ -178,7 +180,7 @@ export class CompletionList {
     else if (key === "Enter" && !event.shiftKey) {
       // Whoever has typed a whole name wants a new line, but not in the quotes of a path
       const { items, word } = this.#found, isReady = !word || items.some(({ name }) => name === word);
-      if (isReady && !this.#hasChosen && items[0].kind !== "file") {
+      if (isReady && !this.#hasChosen && items[0].kind !== "file" && !items[0].isInText) {
         this.close();
         return false;
       }
@@ -211,9 +213,9 @@ export class CompletionList {
   }
 
   #find() {
-    const { value: code, selectionStart: position, selectionEnd, readOnly } = this.#textarea, { getIncludes, getFiles, isForGame } = this.#options;
+    const { value: code, selectionStart: position, selectionEnd, readOnly } = this.#textarea, { assist, getIncludes, getFiles, isForGame } = this.#options;
     if (position !== selectionEnd || readOnly) return null;
-    return findSuggestions({
+    return assist.findSuggestions({
       code, position, reference: this.#reference, includes: getIncludes(), files: getFiles?.(), isForGame, isAsked: this.#isAsked
     });
   }
@@ -230,7 +232,7 @@ export class CompletionList {
     const option = this.listEl.children[index];
     option.setAttribute("aria-selected", "true");
     this.#textarea.setAttribute("aria-activedescendant", option.id);
-    this.infoEl.innerHTML = drawInfo(this.#found.items[index]);
+    this.infoEl.innerHTML = drawInfo(this.#found.items[index], !this.#options.isForGame, this.#options.assist);
     this.infoEl.scrollTop = 0;
     option.scrollIntoView({ block: "nearest" });
     this.#place();
@@ -247,11 +249,11 @@ export class CompletionList {
   }
 
   #accept(index) {
-    const { items, start, end } = this.#found, { text, cursor } = getInsertion(items[index], this.#textarea.value.slice(end));
+    const { items, start, end } = this.#found, { text, cursor } = this.#options.assist.getInsertion(items[index], this.#textarea.value.slice(end));
     this.close();
     this.#isInserting = true;
     this.#options.insert({ start, end, text, cursor });
     this.#isInserting = false;
-    this.#isWaiting = /[ :"]$/.test(text.slice(0, cursor)) && (this.#options.isOn?.() ?? true); // "event " and '#include "' have names of their own
+    this.#isWaiting = /[ :".]$/.test(text.slice(0, cursor)) && (this.#options.isOn?.() ?? true); // "event " and '#include "' have names of their own, and so has a library
   }
 }

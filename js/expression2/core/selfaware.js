@@ -5,6 +5,7 @@ import { isEntityOwner, removeEntity } from "./entity.js";
 import { isValidEntity } from "../../world/entities.js";
 import { getHash } from "./string.js";
 import { isVec } from "../../world/vector.js";
+import { createE2Table } from "../../wire/types.js";
 import { getInputSource, getOutputTargets, getPortType, isListType, toE2Array } from "../../wire/wirelib.js";
 
 /** Name of a chip without @name. */
@@ -13,21 +14,22 @@ const NAME_LIMITS = Object.freeze({ changes: 5, length: 200, total: 512 }); // t
 
 /** Extensions of Wiremod, 1: this project has the functions of it. */
 const EXTENSIONS = Object.freeze({
+  __proto__: null, // scripts can ask for any name
   console: 1,
   damage: 0,
   datasignal: 1,
   file: 1,
-  find: 0,
+  find: 1,
   gtable: 1,
-  holo: 0,
+  holo: 1,
   http: 1,
   npc: 0,
   ranger: 1,
   serialization: 1,
   sound: 1,
-  constraintcore: 0,
-  effects: 0,
-  propcore: 0,
+  constraintcore: 1,
+  effects: 1,
+  propcore: 1,
   remoteupload: 1,
   wiring: 1
 });
@@ -282,13 +284,13 @@ export function registerSelfawareLib(registry, options = {}) {
     attrs: { nodiscard: true }
   });
   regFn("getExtensionStatus()", {
-    fn: () => ({
-      n: {},
-      ntypes: {},
-      s: { ...EXTENSIONS },
-      stypes: Object.fromEntries(Object.keys(EXTENSIONS).map((name) => [name, "n"])),
-      size: Object.keys(EXTENSIONS).length
-    }),
+    fn: () => {
+      const table = createE2Table(), names = Object.keys(EXTENSIONS);
+      Object.assign(table.s, EXTENSIONS);
+      for (const name of names) table.stypes[name] = "n";
+      table.size = names.length;
+      return table;
+    },
     ret: "t",
     cost: 60,
     attrs: { nodiscard: true }

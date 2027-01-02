@@ -1,9 +1,10 @@
 // The opened files of an editor: what a click opens, what stays after closing, saving and a reload.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { passCode, takePassedCode } from "../../js/ui/common/passed_code.js";
+import { getEditorPage, passCode, readEditorPage, takePassedCode } from "../../js/ui/common/passed_code.js";
 import { CodeFiles } from "../../js/ui/editor/files/code_files.js";
-import { EditorTabs, NEW_CODE } from "../../js/ui/editor/tabs/editor_tabs.js";
+import { E2_LANGUAGE } from "../../js/ui/editor/languages/e2_language.js";
+import { EditorTabs } from "../../js/ui/editor/tabs/editor_tabs.js";
 import { TabStore, mergeTabSets, readTabSet } from "../../js/ui/editor/tabs/tab_store.js";
 
 const KEY = "tabs", A = "pc/a.txt", B = "pc/b.txt";
@@ -38,7 +39,7 @@ function createPage({ stored = null, saved = [], isShownAtOnce = false } = {}) {
 test("a file has one tab, and a new code without changes gives its place to it", async () => {
   const { tabs, show, type } = createPage();
   await tabs.openNew();
-  assert.equal(tabs.active.code, NEW_CODE);
+  assert.equal(tabs.active.code, E2_LANGUAGE.newCode);
   await tabs.openFile(A);
   assert.equal(show(), `>${A}`);
   await tabs.openFile(B);
@@ -211,9 +212,13 @@ test("the editor page gets a code of the nodes page once", () => {
   createPage();
   globalThis.localStorage.removeItem = (key) => globalThis.localStorage.setItem(key, "null");
   const passed = { code: "A = 1", chipName: "Chip", path: A, isDirty: true };
-  assert.equal(takePassedCode(), null);
-  passCode(passed);
-  assert.deepEqual([takePassedCode(), takePassedCode()], [passed, null]);
+  for (const folder of ["expression2", "starfall"]) {
+    assert.equal(takePassedCode(folder), null);
+    passCode(passed, folder);
+    assert.deepEqual(["starfall", "expression2", "starfall", "expression2"].map(takePassedCode), folder === "starfall" ? [passed, null, null, null] : [null, passed, null, null]);
+    assert.equal(readEditorPage(new URL(getEditorPage(folder), "http://localhost").search), folder);
+  }
+  assert.equal(readEditorPage("?language=lua"), "expression2");
 });
 
 test("tabs from the last time whose file is gone or cannot be read", async () => {

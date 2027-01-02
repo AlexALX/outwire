@@ -8,6 +8,7 @@ import { normalizeDiscSettings, packSectors } from "../../libs/cd/disc.js";
 import { createDiscDupe } from "../../libs/cd/disc_dupe.js";
 import { setDhddData } from "../../libs/dhdd_dupe.js";
 import { dropLostKeys, updateChip } from "../../libs/e2_dupe.js";
+import { readStarfallChip, STARFALL_CHIP, writeStarfallChip } from "../../libs/starfall_dupe.js";
 import { add, angleMatrix, length as getLength, localToWorld, matrixAngles, sub, toTriple } from "../../libs/transform.js";
 import { normalizeIncludeKey } from "../../expression2/base/preprocessor.js";
 import { getCablePlace, getLinkPlace } from "../../wire/plug_models.js";
@@ -15,12 +16,12 @@ import { toGameType } from "../../wire/types.js";
 import { getConnectorColor, getWireColor } from "../../wire/wire_colors.js";
 import { normalizePortName } from "../../wire/wire_entity.js";
 import { SPECIAL_OUTPUTS, toGameName } from "../../wire/wirelib.js";
-import { exportBlueprintNode } from "../blueprint.js";
 import { getPaint } from "../disc_files.js";
 import { readDupeCircuit } from "./dupe_circuit.js";
 import { DriveBuilder } from "./dupe_drive_builder.js";
-import { readGamePlace } from "./dupe_fields.js";
+import { getInfoPath, getWireInfo, listDupedWires, readGamePlace } from "./dupe_fields.js";
 import { createLook, getModelBox, getNewLook } from "./dupe_models.js";
+import { getGameEntity } from "./dupe_motd.js";
 import { writeNotes } from "./dupe_notes.js";
 import { layoutPlate, PLATE_LOOK, PLATE_TOP, toWallBox, WALL_ANGLES } from "./dupe_plate.js";
 import { isLegacyValue, openTable, setFields, toTable, writeSettings } from "./dupe_writers.js";
@@ -29,8 +30,11 @@ import { MARK_LISTS } from "../scene_marks.js";
 const CHIP = "gmod_wire_expression2", DHDD = "gmod_wire_dhdd", DISC = "gmod_wire_cd_disk", PLUG = "gmod_wire_plug", SOCKET = "gmod_wire_socket";
 const FOREIGN = "foreign_entity", PLATE = "prop_physics", TRANSFERER = "gmod_wire_data_transferer", VALUE = "gmod_wire_value", HYDRAULIC = "gmod_wire_hydraulic", KEYBOARD = "gmod_wire_keyboard";
 const INFO = "EntityMods.WireDupeInfo";
-/** What an entity can be connected to without a wire: the name of the field, and what it is now. */
+const STARFALL_LINK = Object.freeze({ info: "EntityMods", field: "SFLink.link", getId: ({ link }) => link?.id });
+/** What an entity can be connected to without a wire: the name of the field, in "info" if that is not INFO, and what it is now. */
 const LINKS = Object.freeze({
+  starfall_screen: STARFALL_LINK,
+  starfall_hud: STARFALL_LINK,
   [SOCKET]: { field: "Socket.Plug", none: -1, getId: ({ linkedPlugId }) => linkedPlugId },
   gmod_wire_data_satellitedish: { field: "Transmitter", getId: (entity) => entity.buildDupeInfo()?.Transmitter },
   gmod_wire_twoway_radio: { field: "Other", getId: (entity) => entity.buildDupeInfo()?.Other }
@@ -101,13 +105,15 @@ class KnownEntity {
   constructor(index, record, entityClasses, source) {
     Object.assign(this, { index, record, source });
     const Cls = entityClasses.get(record.className);
-    this.sample = new Cls({ id: record.id, ...Cls.dupeSpawnOptions(record) });
+    const entity = new Cls({ id: record.id, ...Cls.dupeSpawnOptions(record) });
+    this.sample = getGameEntity(entity, entityClasses);
+    this.wireName = this.sample === entity ? record.wireName : this.sample.wireName;
     this.config = this.sample.getDupeSpawnData({ saveE2Vars: false }).config;
   }
 
   get name() {
-    const { record, sample } = this;
-    return record.wireName || (record.className === CHIP ? sample.getName() : record.className === FOREIGN ? record.config.gameClass : sample.constructor.title);
+    const { record, sample, wireName } = this;
+    return wireName || (record.className === CHIP ? sample.getName() : record.className === FOREIGN ? record.config.gameClass : sample.constructor.title);
   }
 
   /** Did it have this one of SPECIAL_OUTPUTS when it came into the circuit? The sample is in no world, and has only those of its class. */
@@ -155,26 +161,20 @@ class CircuitExport {
     let last = Math.max(0, ...Object.keys(this.entities).map(Number).filter(Number.isFinite));
     const takeIndex = this.takeIndex = () => String(last += 1);
     this.newOnes = [];
-    this.pageRecords = [];
     const present = new Set();
     for (const [id, node] of this.world.nodes) {
-      const { entity } = node;
-      if (!entity || entity.constructor.isContraption) continue;
-      if (!entity.constructor.isInWorld) {
-        this.skipped.push({ title: node.displayName, note: "It is only for this page, there is nothing like it in the game" });
-        this.pageRecords.push(exportBlueprintNode(node));
-        continue;
-      }
+      if (!node.entity || node.entity.constructor.isContraption) continue;
+      const entity = getGameEntity(node.entity, this.world.entityClasses), className = classOf(node.entity);
       const { gamePlace } = node, isOwn = gamePlace && this.file && gamePlace.file === this.file.id;
       const known = isOwn ? this.known.get(gamePlace.id) : null;
-      if (known && !present.has(known.record.id) && known.record.className === classOf(entity)) {
+      if (known && !present.has(known.record.id) && known.record.className === className) {
         present.add(known.record.id);
         this.cards.set(id, { index: known.index, entity, node, known });
         this.#checkPart(entity, node, known);
         continue;
       }
       // Of an entity that nobody knows here only the file has what the game needs
-      const template = known?.record.className === classOf(entity) ? known.source : null;
+      const template = known?.record.className === className ? known.source : null;
       if (classOf(entity) === FOREIGN && !template) {
         this.skipped.push({ title: node.displayName, note: "Only the AdvDupe2 file that it comes from has what the game needs" });
         continue;
@@ -215,6 +215,7 @@ class CircuitExport {
     for (const card of this.cards.values()) {
       if (!card.known) continue;
       if (classOf(card.entity) === CHIP) this.#listCode(card);
+      else if (classOf(card.entity) === STARFALL_CHIP) this.#listStarfall(card);
       else this.#listSettings(card);
       this.#listMemory(card);
     }
@@ -236,8 +237,8 @@ class CircuitExport {
     const works = ["codes", "settings", "memory", "removed", "added", "wires"].flatMap((group) => (chosen.has(group) ? this.#work[group] : []));
     for (const work of works) work();
     // Without a change the file stays as it is
-    if (works.length) writeNotes(this.world, [...this.cards.values()].flatMap(({ index, node }) => (this.entities[index] ? [{ target: this.entities[index], node }] : [])), this.pageRecords);
-    if (isWireHidden) for (const entity of Object.values(this.entities)) for (const [, wire] of listEntries(entity?.EntityMods?.WireDupeInfo?.Wires)) wire.Width = 0;
+    if (works.length) writeNotes(this.world, [...this.cards.values()].flatMap(({ index, node }) => (this.entities[index] ? [{ target: this.entities[index], node }] : [])));
+    if (isWireHidden) for (const entity of Object.values(this.entities)) for (const [, wire] of listDupedWires(entity)) wire.Width = 0;
     if (!Object.keys(this.entities).length) throw new Error("There would be nothing in the file");
     return this.dupe;
   }
@@ -264,8 +265,29 @@ class CircuitExport {
     else target.filepath ??= "";
   }
 
+  #listStarfall({ entity, known, node }) {
+    const { config: { files, mainFile }, dupeInfo } = known.record, { source } = known, userdata = entity.userdata ?? "";
+    const paths = [...new Set([...Object.keys(files), ...Object.keys(entity.files)])].filter((path) => files[path] !== entity.files[path]);
+    if (paths.length || mainFile !== entity.mainFile) this.#add("codes", node.displayName, [paths.join(", "), entity.lastError && "It has errors here"].filter(Boolean).join(". "), () => this.#writeStarfallCode(source, entity));
+    if ((dupeInfo?.userdata ?? "") !== userdata) this.#add("memory", node.displayName, "What it has saved with setUserdata()", () => this.#writeStarfall(source, { userdata }));
+  }
+
+  /** @param {Partial<import("../../libs/starfall_dupe.js").DupedStarfallChip>} changes what is not in there stays */
+  #writeStarfall(target, changes) {
+    openTable(target, getInfoPath(target)).starfall = writeStarfallChip({ userdata: "", ...readStarfallChip(target), ...changes });
+  }
+
+  #writeStarfallCode(target, entity) {
+    const { files, mainFile } = entity;
+    this.#writeStarfall(target, { files, mainFile });
+    for (const kind of ["inputs", "outputs"]) {
+      const ports = [...entity[kind]].filter(([name]) => kind === "inputs" || !entity.hasSpecialOutput(name));
+      target[`_${kind}`] = [ports.map(([name]) => name), ports.map(([, { type }]) => toGameType(type))];
+    }
+  }
+
   #listSettings({ entity, known, node }) {
-    const className = classOf(entity), { source, record } = known, fields = {}, names = [];
+    const className = classOf(entity), { source } = known, fields = {}, names = [];
     const isWired = (input) => Boolean(input && this.world.getInputWire(entity.id, input));
     const [old, now] = [known.config, entity.getDupeSpawnData({ saveE2Vars: false }).config].map((config) => writeSettings({ className, config }, { isWired, isLegacy: isLegacyValue(source) }));
     for (const [name, value] of Object.entries(now)) {
@@ -273,7 +295,7 @@ class CircuitExport {
       fields[name] = value;
       if (!name.startsWith("DT.") || !Object.hasOwn(now, name.slice(3))) names.push(name.split(".").pop());
     }
-    if ((record.wireName ?? "") !== (entity.wireName ?? "")) names.push(entity.wireName ? `name "${entity.wireName}"` : "no name");
+    if ((known.wireName ?? "") !== (entity.wireName ?? "")) names.push(entity.wireName ? `name "${entity.wireName}"` : "no name");
     const outputs = SPECIAL_OUTPUTS.filter((output) => entity.hasSpecialOutput(output.name) !== known.hasSpecialOutput(output));
     names.push(...outputs.map(({ name }) => `output ${name}`));
     if (!names.length) return;
@@ -342,10 +364,11 @@ class CircuitExport {
     }
     for (const entity of Object.values(this.entities)) {
       if (isIt(entity.BuildDupeInfo?.DupeParentID)) delete entity.BuildDupeInfo.DupeParentID;
-      const info = entity.EntityMods?.WireDupeInfo;
+      if (isIt(entity.EntityMods?.SFLink?.link)) delete entity.EntityMods.SFLink.link;
+      const info = getWireInfo(entity);
       if (!info) continue;
-      if (listEntries(info.Wires).some(([, wire]) => isIt(wire?.Src))) {
-        openTable(entity, INFO).Wires = Object.fromEntries(listEntries(info.Wires).filter(([, wire]) => !isIt(wire?.Src)));
+      if (listDupedWires(entity).some(([, wire]) => isIt(wire?.Src))) {
+        openTable(entity, getInfoPath(entity)).Wires = Object.fromEntries(listDupedWires(entity).filter(([, wire]) => !isIt(wire?.Src)));
       }
       if (isIt(info.Socket?.Plug)) info.Socket.Plug = -1;
       for (const field of ["Transmitter", "Other"]) if (isIt(info[field])) delete info[field];
@@ -359,7 +382,7 @@ class CircuitExport {
   #listNew() {
     if (!this.newOnes.length) return;
     for (const { entity, node, template } of this.newOnes) {
-      this.groups.added.push({ title: node.displayName, note: template ? "A copy" : "", kind: entity.constructor.title });
+      this.groups.added.push({ title: node.displayName, note: template ? "A copy" : entity === node.entity ? "" : "A Constant Value with its text, output 1 is always 1 (Closed)", kind: entity.constructor.title });
     }
     this.#work.added.push(() => this.#addNew());
     const loose = new Set(this.newOnes.filter(({ entity }) => classOf(entity) !== DISC && !this.drives.has(entity.hostNodeId)).map(({ entity }) => entity.hostNodeId));
@@ -391,11 +414,16 @@ class CircuitExport {
       Object.assign(openTable(target, "EntityMods"), createLook(look));
     } else setFields(target, writeSettings({ className, config }, { isLegacy: isLegacyValue(template) }));
     target.BuildDupeInfo = { IsNPC: false, IsVehicle: false };
-    const info = openTable(target, INFO);
+    const info = openTable(target, getInfoPath(target));
     info.Wires = {};
+    if (target.EntityMods.SFLink) delete target.EntityMods.SFLink;
     for (const field of ["Transmitter", "Other"]) delete info[field];
     if (info.Socket) info.Socket.Plug = -1;
     if (className === CHIP) this.#writeCode(target, entity);
+    if (className === STARFALL_CHIP) {
+      this.#writeStarfallCode(target, entity);
+      this.#writeStarfall(target, { userdata: entity.userdata ?? "" });
+    }
     if (className === DHDD) this.#writeMemory(target, entity);
     if (className === HYDRAULIC) target.MyId = Number(card.index); // without it the game cannot find what it pulls
     if (className === DISC) this.#writeDisc(target, entity, getPaint(normalizeDiscSettings(entity.config)));
@@ -576,7 +604,7 @@ class CircuitExport {
     for (const card of this.cards.values()) {
       const { entity, known, node } = card, link = LINKS[classOf(entity)];
       if (!link) continue;
-      const { field, none, getId } = link, other = this.cards.get(getId(entity)), isPlug = classOf(entity) === SOCKET;
+      const { info = INFO, field, none, getId } = link, other = this.cards.get(getId(entity)), isPlug = classOf(entity) === SOCKET;
       const oldId = field.split(".").reduce((table, key) => table?.[key], known?.record.dupeInfo), old = this.known.get(oldId);
       if ((other?.known?.record.id ?? other?.index) === oldId) continue;
       // What goes away or is new takes its connections along
@@ -587,7 +615,7 @@ class CircuitExport {
           if (other) this.#plugIn(other, card);
           return;
         }
-        const at = field.lastIndexOf("."), table = openTable(this.entities[card.index], at < 0 ? INFO : `${INFO}.${field.slice(0, at)}`);
+        const at = field.lastIndexOf("."), table = openTable(this.entities[card.index], at < 0 ? info : `${info}.${field.slice(0, at)}`);
         if (other) table[field.slice(at + 1)] = Number(other.index);
         else if (none === undefined) delete table[field.slice(at + 1)];
       };
@@ -604,7 +632,7 @@ class CircuitExport {
 
   /** How the wires of this dupe look, as most of them do. */
   #getWireLook() {
-    const wires = Object.values(this.entities).flatMap((entity) => listEntries(entity?.EntityMods?.WireDupeInfo?.Wires).map(([, wire]) => wire));
+    const wires = Object.values(this.entities).flatMap((entity) => listDupedWires(entity).map(([, wire]) => wire));
     const looks = Map.groupBy(wires.filter((wire) => typeof wire?.Material === "string"), ({ Width, Material }) => `${Width} ${Material}`);
     const [usual] = [...looks.values()].sort((a, b) => b.length - a.length)[0] ?? [USUAL_WIRE];
     return Object.fromEntries(Object.entries({ ...USUAL_WIRE, Material: usual.Material, Width: usual.Width }).filter(isDefined));
@@ -637,7 +665,7 @@ class CircuitExport {
     // Names of ports as the game has them, they can begin with a small letter there
     const inputNames = new Map(), outputNames = new Map();
     for (const [index, entity] of Object.entries(this.entities)) {
-      for (const [name, wire] of listEntries(entity?.EntityMods?.WireDupeInfo?.Wires)) {
+      for (const [name, wire] of listDupedWires(entity)) {
         inputNames.set(`${index} ${normalizePortName(name)}`, name);
         if (wire?.SrcId !== undefined) outputNames.set(`${wire.Src} ${normalizePortName(wire.SrcId)}`, String(wire.SrcId));
       }
@@ -659,7 +687,7 @@ class CircuitExport {
     const createWriter = (Src, SrcId, { entity, index: own }, port, name, Color, isRope) => {
       const { index, input } = this.drives.get(entity.hostNodeId)?.getInput(entity, port) ?? { index: own, input: name };
       return () => {
-        const wires = openTable(this.entities[index], `${INFO}.Wires`);
+        const wires = openTable(this.entities[index], `${getInfoPath(this.entities[index])}.Wires`);
         wires[input] = { StartPos: "[0 0 0]", ...look, ...wires[input], Color, Src: Number(Src), SrcId, SrcPos: "[0 0 0]", Path: [], ...(isRope ? { Width: 0 } : {}) };
       };
     };
@@ -700,7 +728,7 @@ class CircuitExport {
       // Without both of its ports it could not be here from the start: a chip that does not compile has no ports
       if (kept.has(key) || !from || !to || (classOf(from.entity) !== VALUE && !from.entity.outputs.has(fromPort)) || !to.entity.inputs.has(toPort)) continue;
       this.#add("wires", describe(from, fromPort, to, toPort), "Removed", () => {
-        delete openTable(this.entities[to.index], `${INFO}.Wires`)[getName(to, toPort)];
+        delete openTable(this.entities[to.index], `${getInfoPath(this.entities[to.index])}.Wires`)[getName(to, toPort)];
       });
     }
   }

@@ -16,11 +16,19 @@ How things stand together on the canvas, and what ALX PC adds. The rules that mo
   fixed width there, in `nodes.css`, or it would lose its place when it shows something else.
 - **Connectors with a type are an extension for ALX PC** (`config.connector` of plugs and sockets, `""` by default):
   SATA, HDMI, PCI... Without a type everything works as in Wiremod, and this has to stay so: the card has the usual connector
-  (type `""` in `connector_shapes.js`, `"dish"` for Transferers and dishes) and ports at both edges. With one, the plug
+  (type `""` in `connector_shapes.js`, `"dish"` for Transferers and dishes, `"starfall"` for Starfall chips with their screens and HUDs) and ports at both edges. With one, the plug
   only fits into a socket of the same type (and key), what is plugged in changes the type together, the card shows a
   picture of its own, and all its ports are at the other edge (`ports-inward`), so ask
   `view._getPortDirection()` where a wire leaves a card. `CONNECTOR_TYPES` (`js/libs/alx_pc/`) also has the model and the
   colors that stand for a type in the dupes of ALX PC; the inspector shows them, the entities do not have them.
+- **Cards that are linked can stand together** (`LinkDocks`, `js/ui/nodes/canvas/link_docks.js`): a card that is dropped beside its host is linked to it
+  and moves with it, but the link stays when it is taken away. There are two kinds (`KINDS`), each with a connector of its own, and they never take each other:
+  Satellite Dishes at a Transferer, and Starfall screens and HUDs at a chip. A host has as many of them as the user wants, each of them has one host.
+- **Starfall cards get their connector from the user** ("Starfall Link" beside the extra outputs in the inspector): `static hasOptionalConnector` of the entity and
+  `linkConnector` of the node, without it `connectorSide` is null. Only two cards with a connector click together. A link is never
+  hidden: whoever makes one (a dupe, an old blueprint, the inspector, the code of a chip), `CircuitWorld` adds the missing connectors on "entity:linked", at the sides
+  where the cards look at each other, or both at the left if one is above the other
+  (`turnLinks()` does it again after the cards of a dupe have got their places). So taking a connector away (`setLinkConnector()`) takes its links away too, as with the wires of an extra output.
 - **A socket takes a free plug that is near**, as in `ENT:Think()` of the original, also when it is the socket that is moved.
   Here both only click together when the dragged card is dropped (`PlugDocks.findHost()` and `findPlug()`), or a card would
   collect every plug on its way. The plug always comes to the socket.

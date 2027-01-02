@@ -361,7 +361,7 @@ function printTableLimited(state, tbl, maxItems = 200, abortAfter = 200, maxLine
 export function registerTableCore(registry) {
   const e2 = registry?.__e2;
   if (e2?.registerType) {
-    e2.registerType("table", "t", createE2Table(), (v) => !isE2Table(v));
+    e2.registerType("table", "t", createE2Table, (v) => !isE2Table(v));
   }
 
   // Operator is
@@ -445,11 +445,7 @@ export function registerTableCore(registry) {
   registerMethod(registry, "table", "clear()", (_state, args) => {
     const tbl = args?.[0];
     if (!isE2Table(tbl)) return;
-    tbl.n = {};
-    tbl.ntypes = {};
-    tbl.s = {};
-    tbl.stypes = {};
-    tbl.size = 0;
+    Object.assign(tbl, createE2Table());
   }, 3, "");
 
   registerMethod(registry, "table", "count()", (_state, args) => (isE2Table(args?.[0]) ? args[0].size : 0), 1, "n");

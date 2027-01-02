@@ -71,29 +71,29 @@ const withType = (Connector) => class extends Connector {
 /** @param {Function} Socket class of the entity gmod_wire_socket */
 export const extendSocket = (Socket) => class extends withType(Socket) {
   /** The plug on its cord, null: it is a usual socket. */
-  #getCordPlug() {
+  getCordPlug() {
     return this._world?.cables.getCordPlug(this.id) ?? null;
   }
 
   canLink(plug, now) {
-    return !this.#getCordPlug() && super.canLink(plug, now) && this.config.connector === plug.config.connector;
+    return !this.getCordPlug() && super.canLink(plug, now) && this.config.connector === plug.config.connector;
   }
 
   // With a cord it is the plug at the other end: what comes in here goes in there, see also extendPlug()
   onInputChange(name, value, previous, world) {
     super.onInputChange(name, value, previous, world);
-    const plug = this.#getCordPlug();
+    const plug = this.getCordPlug();
     if (plug) world.cables.passToInput(plug.id, name);
   }
 
   writeCell(address, value) {
-    const plug = this.#getCordPlug();
+    const plug = this.getCordPlug();
     return plug ? plug.writeCell(address, value) : super.writeCell(address, value);
   }
 
   renderCardPreview() {
     const card = super.renderCardPreview();
-    const plug = this.#getCordPlug();
+    const plug = this.getCordPlug();
     if (!plug) return card;
     const [status, ...rest] = card.children;
     const text = plug.linkedSocketId ? `Cord -> ${plug.linkedSocketId}` : "Cord is not plugged in";
@@ -104,7 +104,7 @@ export const extendSocket = (Socket) => class extends withType(Socket) {
 /** @param {Function} Plug class of the entity gmod_wire_plug */
 export const extendPlug = (Plug) => class extends withType(Plug) {
   /** The socket that gets what comes in here: the one at the other end of a cable, or the one of the cord. Null: none. */
-  #getFarSocket() {
+  getFarSocket() {
     const partner = getRopePartner(this);
     return isPlug(partner) ? getPartner(partner, this._world) : partner;
   }
@@ -118,15 +118,16 @@ export const extendPlug = (Plug) => class extends withType(Plug) {
 
   resetValues() {
     super.resetValues();
+    if (this.original) return; // its class does the same, see js/wiremod/lua_part.js
     // What the rope has brought from here
-    const farSocket = this.#getFarSocket();
+    const farSocket = this.getFarSocket();
     if (farSocket) farSocket.memory = Object.create(null);
   }
 
   /** The rope brings a cell to the socket at the other end. */
   receiveCell(address, value) {
     super.receiveCell(address, value);
-    const farSocket = this.#getFarSocket();
+    const farSocket = this.getFarSocket();
     if (farSocket) farSocket.memory[Math.floor(Number(address) || 0)] = Number(value) || 0;
   }
 

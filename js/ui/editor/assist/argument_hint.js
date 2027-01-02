@@ -1,8 +1,6 @@
 // js/ui/editor/assist/argument_hint.js
 // The arguments of the function whose brackets the cursor is in, above the line, while the user types them. Escape closes it.
 
-import { formatArg } from "../expression2/e2_reference.js";
-import { findSignatures } from "../expression2/signatures.js";
 import { escapeHtml } from "../../common/escape_html.js";
 import { getLetterPlace } from "../field/text_range.js";
 
@@ -25,7 +23,7 @@ export function placeHint(line, size, { width, height, top = 0 }, list = null) {
   return !isListBelow && fits ? { left, top: line.bottom + GAP } : null;
 }
 
-function drawSignature({ entry, active }) {
+function drawSignature({ entry, active }, formatArg) {
   const args = entry.args.map((arg, i) => (i === active ? `<b>${escapeHtml(formatArg(arg))}</b>` : escapeHtml(formatArg(arg)))).join(", ");
   return `<code><span>${escapeHtml(entry.name)}</span>(${args})${entry.ret ? ` <i>\u2192 ${escapeHtml(entry.ret)}</i>` : ""}</code>`;
 }
@@ -44,7 +42,8 @@ export class ArgumentHint {
    * @param {HTMLElement} options.parent of the hint
    * @param {HTMLTextAreaElement} options.textarea
    * @param {HTMLElement} options.highlightEl below it, with an element for each line, see CodeLayer
-   * @param {() => Promise<import("../expression2/e2_reference.js").E2Reference>} options.load
+   * @param {import("../expression2/e2_assist.js").CodeAssist} options.assist the language
+   * @param {() => Promise<object>} options.load its reference
    * @param {() => object|null} options.getIncludes see findSuggestions()
    * @param {() => { top: number }|null} options.getListPlace where the suggestions are, null: they are closed
    * @param {() => boolean} [options.isOn] false: only Ctrl+Space opens it
@@ -105,7 +104,7 @@ export class ArgumentHint {
   }
 
   async #show() {
-    const textarea = this.#textarea, { load, getIncludes } = this.#options;
+    const textarea = this.#textarea, { assist, load, getIncludes } = this.#options;
     if (!this.#reference) {
       try {
         this.#reference = await load();
@@ -115,14 +114,15 @@ export class ArgumentHint {
       if (document.activeElement !== textarea) return;
     }
     const { value: code, selectionStart: position, selectionEnd } = textarea;
-    const found = position !== selectionEnd || textarea.readOnly ? null : findSignatures({
+    const found = position !== selectionEnd || textarea.readOnly ? null : assist.findSignatures({
       code, position, reference: this.#reference, includes: getIncludes()
     });
     if (found?.start !== this.#closedAt) this.#closedAt = -1;
     if (!found || this.#closedAt >= 0) return this.close();
     this.#found = found;
-    const { items } = found, more = items.length - MAX_ITEMS, [{ entry: { text } }] = items;
-    this.el.innerHTML = `${items.slice(0, MAX_ITEMS).map(drawSignature).join("")}${more > 0 ? `<small>and ${more} more</small>` : ""}${text ? `<p>${escapeHtml(text)}</p>` : ""}`;
+    const { items } = found, more = items.length - MAX_ITEMS, [{ entry, active }] = items;
+    const text = entry.args[active]?.text || entry.text; // what the argument is for, if somebody has written it
+    this.el.innerHTML = `${items.slice(0, MAX_ITEMS).map((item) => drawSignature(item, assist.formatArg)).join("")}${more > 0 ? `<small>and ${more} more</small>` : ""}${text ? `<p>${escapeHtml(text)}</p>` : ""}`;
     this.el.hidden = false;
     this.#place();
   }

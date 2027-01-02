@@ -17,6 +17,20 @@ export function bytesToString(bytes) {
   return text;
 }
 
+const EXTENDER_LIMITS = [50000000, 15000, 500, 150, 70, 40]; // for a pattern with none, one, two...
+
+/** WireLib.CheckRegex(): would it take too long to search for a pattern of Lua in a text of this length? */
+export function isPatternTooComplex(textLength, pattern) {
+  let escaped = 0;
+  const count = () => {
+    escaped += 1;
+    return "";
+  };
+  const rest = pattern.replace(/%[^]/g, count).replace(/\[[^]*?\]/g, count).replace(/[()]/g, "");
+  const extenders = rest.match(/[+*-]/g)?.length ?? 0;
+  return !(textLength * (rest.length + escaped - extenders) <= EXTENDER_LIMITS[extenders]);
+}
+
 /** An array or a table: an output with one of them also triggers when it gets the same one again. */
 export const isListType = (typeId) => typeId === "r" || typeId === "t";
 
@@ -39,11 +53,14 @@ export const SPECIAL_OUTPUTS = Object.freeze([
   { name: WIRELINK_OUTPUT_NAME, gameName: "wirelink", type: "xwl" }
 ]);
 
-/** Name of an output here by its name in the game, and the other way round. */
+/**
+ * Name of an output here by its name in the game, and the other way round. An entity whose outputs have other names here knows them by itself, see
+ * getOwnOutputName() and getGameOutputName() of wire_entity.js.
+ */
 export const toPortName = (ent, gameName) =>
-  SPECIAL_OUTPUTS.find((output) => output.gameName === gameName && ent.hasSpecialOutput(output.name))?.name ?? gameName;
+  SPECIAL_OUTPUTS.find((output) => output.gameName === gameName && ent.hasSpecialOutput(output.name))?.name ?? ent.getOwnOutputName?.(gameName) ?? gameName;
 export const toGameName = (ent, name) =>
-  (ent.hasSpecialOutput(name) ? SPECIAL_OUTPUTS.find((output) => output.name === name).gameName : name);
+  (ent.hasSpecialOutput(name) ? SPECIAL_OUTPUTS.find((output) => output.name === name).gameName : ent.getGameOutputName?.(name) ?? name);
 
 /**
  * Names of the ports of an entity, null if it cannot have any (ENT.Inputs is nil).

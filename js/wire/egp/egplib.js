@@ -625,10 +625,11 @@ const PARENT_KEYS = ["_x", "_y", "_angle", "_x2", "_y2", "_vertices"];
  * "draw from top left" and resolved to global positions through their parents,
  * like the Wiremod client does with the objects it receives.
  * @param {object} ent the EGP screen
- * @param {{cursor?: number[]|null, objects?: object[]}} [options]
+ * @param {{cursor?: number[]|null, objects?: object[], stretch?: number[]}} [options]
  *   cursor: egpCursor() of the local player, used for objects parented to it
+ *   stretch: [width, height] that 512 units get, see the input "0 to 512" of an EGP HUD
  */
-export function buildRenderView(ent, { cursor = null, objects = null } = {}) {
+export function buildRenderView(ent, { cursor = null, objects = null, stretch = null } = {}) {
   // Objects look for their parents in it, so it has to be a valid screen with the limits of the real one
   const view = {
     IsEGP: true,
@@ -654,6 +655,10 @@ export function buildRenderView(ent, { cursor = null, objects = null } = {}) {
   if (!objects) {
     if (view.Scaling) for (const v of view.RenderTable) scaleObject(view, v);
     if (view.TopLeft) for (const v of view.RenderTable) moveTopLeft(view, v);
+    if (stretch) {
+      const [xScale, yScale] = stretch.map((size) => [0, 512 * 512 / size]);
+      for (const v of view.RenderTable) scaleObject({ xScale, yScale }, v);
+    }
   }
 
   const parented = view.RenderTable.filter((v) => v.parent && v.parent !== 0);

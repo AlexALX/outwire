@@ -1,6 +1,6 @@
 // js/ui/nodes/cables/connector_shapes.js
 // Pictures of connectors, as SVG: the usual one of plugs and sockets (type ""), the one of Data Transferers and Satellite Dishes
-// (type "dish"), and those of js/libs/alx_pc/connector_types.js. The edge of the card is at x = 0 and the card is to the left
+// (type "dish"), the one of Starfall chips with their screens and HUDs (type "starfall"), and those of js/libs/alx_pc/connector_types.js. The edge of the card is at x = 0 and the card is to the left
 // of it. CSS mirrors the picture for a connector at the left edge.
 
 import { CONNECTOR_TYPES } from "../../../libs/alx_pc/connector_types.js";
@@ -8,8 +8,9 @@ import { getConnectorColor } from "../../../wire/wire_colors.js";
 
 /** How far a card with a plug stands from the one with its socket. Plugs are drawn as seen from the socket. */
 export const CONNECTOR_GAP = 16;
-/** The same for a Satellite Dish and its Data Transferer, the knob of the dish needs some of it. */
-export const DISH_GAP = 24;
+/** The same for cards that are linked, see LinkDocks: the knob of a dish needs some of it, and the star of Starfall. */
+export const LINK_GAP = 24;
+const LINK_TYPES = ["dish", "starfall"];
 
 const HOLE = "#0d0e11";
 const GOLD = "#e2b84a";
@@ -39,6 +40,9 @@ const SOCKETS = {
   dish: (box) => `<path d="M-1,-13H3a2,2 0 0 1 2,2V11a2,2 0 0 1 -2,2H-1z" ${box}/><path d="M6,-7H16l1.5,1.5V5.5L16,7H6z" ${METAL}/>
     <path d="M8.5,-7v14M11,-7v14M13.5,-7v14" stroke="#747a88" stroke-width="1.2"/>
     <path d="M6.5,-4.6H16" stroke="#fff" stroke-width="1.2" opacity="0.6"/><path d="M17.5,-2H9a2,2 0 0 0 0,4H17.5z" fill="${HOLE}"/>`,
+  // A notch for the tip of an arrow
+  starfall: (box) => `<path d="M-1,-16H9a3,3 0 0 1 3,3V-9L3,0L12,9V13a3,3 0 0 1 -3,3H-1z" ${box} stroke-linejoin="round"/>
+    <path d="M11,-5.6L5.4,0L11,5.6" fill="none" stroke="${GOLD}" stroke-width="2"/>`,
   cpu: (box, color) => `<rect x="-1" y="-35" width="14" height="70" rx="2" fill="#504d73" stroke="${color}" stroke-width="2"/>
     <rect x="4" y="-30" width="10" height="60" fill="${HOLE}"/>${drawContacts(5, -28, -5, 3, 4)}${drawContacts(5, 5, 27, 3, 4)}
     <rect x="4" y="-2" width="10" height="4" fill="${color}"/>`,
@@ -76,6 +80,10 @@ const PLUGS = {
     <path d="M11.5,-9L13,-10.5H18.5L20,-9V9L18.5,10.5H13L11.5,9z" fill="${getConnectorColor("dish")}" stroke="#8f5a30"/>
     <path d="M11.5,-4H20M11.5,4.4H20" stroke="#8f5a30" stroke-width="1.2"/>
     <path d="M13.4,-7.2H18" stroke="#ffd9b5" stroke-width="1.5" stroke-linecap="round"/>`,
+  // An arrow with a star, its point is in the notch
+  starfall: () => `<path d="M5.5,0L14,-8.5H21a2,2 0 0 1 2,2V6.5a2,2 0 0 1 -2,2H14z" fill="${getConnectorColor("starfall")}" stroke="#2a62a8" stroke-linejoin="round"/>
+    <path d="M12.6,-5L7.6,0L12.6,5" fill="none" stroke="${GOLD}" stroke-width="1.8"/>
+    <path d="M16.5,-5L17.7,-1.6L21.3,-1.5L18.4,0.6L19.4,4L16.5,2L13.6,4L14.6,0.6L11.7,-1.5L15.3,-1.6z" fill="#fff"/>`,
   cpu: () => drawBoardEdges([-29, 26], [3, 26]),
   pcie: () => drawBoardEdges([-29, 14], [-10, 39]),
   pci: () => drawBoardEdges([-24, 31], [12, 12]),
@@ -100,12 +108,12 @@ export const drawPlugTip = (type) => PLUGS[type]();
 
 /** A plug at the edge of its card. A board goes into a slot by itself, other plugs have a mount in their color. */
 function drawPlug(type) {
-  const gap = type === "dish" ? DISH_GAP : CONNECTOR_GAP;
+  const gap = LINK_TYPES.includes(type) ? LINK_GAP : CONNECTOR_GAP;
   const mount = CONNECTOR_TYPES[type]?.isSlot ? "" : `<rect x="${gap - 2}" y="-11" width="3" height="22" fill="${getConnectorColor(type)}"/>`;
   return `<g transform="translate(${gap} 0) scale(-1 1)">${PLUGS[type]()}${mount}</g>`;
 }
 
-/** The picture for the card of a plug or a socket, or of a dish (it is the plug) or a Transferer. */
+/** The picture for the card of a plug or a socket, or of a link: dishes and Starfall screens are plugs, Transferers and chips sockets. */
 export function drawConnector(type, isPlug) {
   return `<svg class="connector-picture" width="1" height="1" aria-hidden="true">${isPlug ? drawPlug(type) : drawSocket(type)}</svg>`;
 }

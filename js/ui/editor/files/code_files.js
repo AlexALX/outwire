@@ -1,14 +1,13 @@
 // js/ui/editor/files/code_files.js
-// The E2 files that the pages know, one tree of paths as the folder expression2/ of the game: those of the site, which nobody can
-// change, and above them those of the user. Of two files with the same path the one of the user counts, for the editor and for
-// #include. So a changed file of the site is a file of the user under the same path, and without it the original is back.
+// The files with codes that the pages know, for each language there is one of these. They are one tree of paths, as the folder expression2/
+// or starfall/ of the game: those of the site, which nobody can change, and above them those of the user. Of two files with the same path the
+// one of the user counts, for the editor and for includes. So a changed file of the site is a file of the user under the same path, and
+// without it the original is back.
 
 import { normalizeIncludeKey } from "../../../expression2/base/preprocessor.js";
 import { getTextSize, hashText, normalizeText } from "../../../libs/text_hash.js";
-import { getIncludes } from "../expression2/include_files.js";
+import { E2_LANGUAGE } from "../languages/e2_language.js";
 import { createSiteFiles } from "./site_files.js";
-
-const NAME = /^[ \t]*@name[ \t]+(.+?)[ \t]*$/m; // as in scripts/manifests.mjs
 
 /**
  * @typedef {object} CodeFile
@@ -34,15 +33,14 @@ const NAME = /^[ \t]*@name[ \t]+(.+?)[ \t]*$/m; // as in scripts/manifests.mjs
 
 /** The game does not care about upper and lower case, but the server of the site does. */
 const getKey = (path) => path.toLowerCase();
-const getIncludeKeys = (paths) => [...new Set(paths.map((path) => getKey(normalizeIncludeKey(path))))].filter(Boolean);
 
 /**
  * A path that the user has typed: "/" divides folders, and characters that files of the game cannot have are left out, as in its
- * editor. "": there is no name in it.
+ * editor. "": there is no name in it. complete: completePath() of its language
  */
-export function cleanPath(text) {
-  const path = normalizeIncludeKey(String(text ?? "").replace(/[*?<>|":]/g, "").trim().replace(/\s+/g, "_"));
-  return /(^|\/)\.(txt|e2)$/i.test(path) ? "" : path;
+export function cleanPath(text, complete = normalizeIncludeKey) {
+  const path = complete(String(text ?? "").replace(/[*?<>|":]/g, "").trim().replace(/\s+/g, "_"));
+  return /(^|\/)\.(txt|e2|lua)$/i.test(path) ? "" : path;
 }
 
 /** A path for a code that has none yet, without the extension. @param {string} name of the chip, its "/" makes no folder */
@@ -66,7 +64,7 @@ export function getShortName(path, paths) {
 }
 
 /** What a file is called if its code has no name. */
-export const getFileTitle = (path) => getFileName(path).replace(/\.(txt|e2)$/i, "");
+export const getFileTitle = (path) => getFileName(path).replace(/\.(txt|e2|lua)$/i, "");
 
 export class CodeFiles {
   /** Codes of files that #include has brought, for readProgram(). Files that change leave it. */
@@ -86,9 +84,12 @@ export class CodeFiles {
   /**
    * @param {object} options
    * @param {CodeStore} options.store
+   * @param {import("../languages/e2_language.js").CodeLanguage} [options.language]
    * @param {{ loadFile: (path: string) => Promise<string|null>, loadList: () => Promise<object[]> }} [options.site] null: no such file
    */
-  constructor({ store, site = createSiteFiles() }) {
+  constructor({ store, language = E2_LANGUAGE, site = createSiteFiles() }) {
+    /** What everything around the files has to know of their language. */
+    this.language = language;
     this.#store = store;
     this.#site = site;
     this.#loading = this.#loadSaved();
@@ -109,13 +110,17 @@ export class CodeFiles {
     }
   }
 
+  #getIncludeKeys(paths) {
+    return [...new Set(paths.map((path) => getKey(this.language.normalizePath(path))))].filter(Boolean);
+  }
+
   #describe(file) {
     return {
       ...file,
-      name: file.code.match(NAME)?.[1] ?? "",
+      name: this.language.getName(file.code),
       size: getTextSize(file.code),
       originalHash: file.original === null ? "" : hashText(file.original),
-      includes: getIncludeKeys(getIncludes(file.code))
+      includes: this.#getIncludeKeys(this.language.getIncludes(file.code, file.path))
     };
   }
 
@@ -125,7 +130,7 @@ export class CodeFiles {
       const [list] = await Promise.all([this.#site.loadList(), this.#loading]);
       // A label that only repeats the path is no name
       this.#siteFiles = new Map(list.map(({ file, label, hash = "", size, includes = [] }) => [
-        getKey(file), { path: file, name: label === file ? "" : label ?? "", hash, size, includes: getIncludeKeys(includes) }
+        getKey(file), { path: file, name: label === file ? "" : label ?? "", hash, size, includes: this.#getIncludeKeys(includes) }
       ]));
       this.isListed = true;
       await this.#removeCopies();
@@ -172,7 +177,7 @@ export class CodeFiles {
 
   /** @returns {CodeFile|null} null: there is no such file, or the list has not come yet */
   find(path) {
-    const key = getKey(normalizeIncludeKey(path));
+    const key = getKey(this.language.normalizePath(path));
     return this.#saved.has(key) || this.#siteFiles.has(key) ? this.#list(key) : null;
   }
 
@@ -182,7 +187,7 @@ export class CodeFiles {
 
   /** Is this the code of the file? It is known without reading it. @returns {boolean|null} null: there is no such file, or its hash is missing */
   hasCode(path, code) {
-    const file = this.#get(getKey(normalizeIncludeKey(path)));
+    const file = this.#get(getKey(this.language.normalizePath(path)));
     if (!file) return null;
     if (file.code !== undefined) return file.code === normalizeText(code);
     return file.hash ? file.hash === hashText(code) : null;
@@ -222,7 +227,7 @@ export class CodeFiles {
   /** The code of a file, null: there is none. */
   async read(path) {
     await this.#loading;
-    const cleaned = normalizeIncludeKey(path);
+    const cleaned = this.language.normalizePath(path);
     if (!cleaned) return null;
     const saved = this.#saved.get(getKey(cleaned));
     return saved ? saved.code : this.#readOriginal(cleaned);

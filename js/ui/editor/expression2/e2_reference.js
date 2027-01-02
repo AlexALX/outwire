@@ -11,12 +11,13 @@
  * @property {number} cost
  * @property {string} extension the file of Wiremod that it is in
  * @property {boolean} isHere does it work in this project, or only in the game?
+ * @property {string} limit what it cannot do in this project although it does it in the game, "": nothing is known
  * @property {string} deprecated why it should not be used any more, "": it can be
  * @property {string} text
  * @property {string} value of a constant
  */
 
-const EMPTY = Object.freeze({ self: "", args: [], ret: "", cost: 0, deprecated: "", text: "", value: "" });
+const EMPTY = Object.freeze({ self: "", args: [], ret: "", cost: 0, limit: "", deprecated: "", text: "", value: "" });
 
 /** "nxv2..." -> ["n", "xv2", "..."] */
 export const splitTypeIds = (text) => text.match(/\.\.\.|x\w\w|\w/g) ?? [];
@@ -42,26 +43,27 @@ export class E2Reference {
   /** @type {E2Entry[]} */ constants = [];
   /** @type {Map<string, E2Entry[]>} all functions with a name */ byName = new Map();
 
-  /** @param {{ TYPES: object, FUNCTIONS: object, EVENTS: object, CONSTANTS: object }} docs see e2_docs.js */
-  constructor({ TYPES, FUNCTIONS, EVENTS, CONSTANTS }) {
+  /** @param {{ TYPES: object, LIMITS: string[], FUNCTIONS: object, EVENTS: object, CONSTANTS: object }} docs see e2_docs.js */
+  constructor({ TYPES, LIMITS, FUNCTIONS, EVENTS, CONSTANTS }) {
     const names = new Map(); // id -> name, the first one: "number" and not "normal"
     for (const [name, id] of Object.entries(TYPES)) if (!names.has(id)) names.set(id, name);
     const getName = (id) => names.get(id) ?? id;
+    const readPlace = (flag) => ({ isHere: flag !== "game", limit: LIMITS[flag] ?? "" });
     const readLines = (groups, count, read) => Object.entries(groups).flatMap(([extension, lines]) => (
       lines.map((line) => ({ ...EMPTY, extension, ...read(splitLine(line, count)) }))
     ));
 
     /** Names of all types. */
     this.types = [...names.values()].filter((name) => name !== "void");
-    this.functions = readLines(FUNCTIONS, 7, ([key, argNames, ret, cost, game, deprecated, text]) => {
+    this.functions = readLines(FUNCTIONS, 7, ([key, argNames, ret, cost, flag, deprecated, text]) => {
       const [, name, self = "", ids] = key.match(/^(\w+)\((?:(\w+):)?(.*)\)$/), list = argNames.split(",");
       return {
-        kind: "function", name, self: self && getName(self), ret: ret && getName(ret), cost: Number(cost), isHere: !game, deprecated, text,
+        kind: "function", name, self: self && getName(self), ret: ret && getName(ret), cost: Number(cost), ...readPlace(flag), deprecated, text,
         args: splitTypeIds(ids).map((id, i) => ({ name: list[i] ?? "", type: getName(id) }))
       };
     });
-    this.events = readLines(EVENTS, 3, ([name, args, game]) => ({
-      kind: "event", name, isHere: !game,
+    this.events = readLines(EVENTS, 3, ([name, args, flag]) => ({
+      kind: "event", name, ...readPlace(flag),
       args: args.split(",").filter(Boolean).map((arg) => arg.split(":")).map(([argName, id]) => ({ name: argName, type: getName(id) }))
     }));
     this.constants = readLines(CONSTANTS, 5, ([name, type, value, game, text]) => (

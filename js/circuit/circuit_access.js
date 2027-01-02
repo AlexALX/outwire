@@ -1,7 +1,7 @@
 // js/circuit/circuit_access.js
 // The wires of the circuit for the libraries of E2. Outputs have the names of the game here, see wirelib.js.
 import { normalizeIncludeKey } from "../expression2/base/preprocessor.js";
-import { getPortType, toGameName, toPortName, WIRELINK_OUTPUT_NAME } from "../wire/wirelib.js";
+import { getPortType, SPECIAL_OUTPUTS, toGameName, toPortName } from "../wire/wirelib.js";
 
 export class CircuitAccess {
   /** @param {import("./circuit_world.js").CircuitWorld} world */
@@ -12,6 +12,11 @@ export class CircuitAccess {
   /** Is this an entity of the circuit? Others, as players and the world itself, have no wires. */
   has(ent) {
     return ent != null && this.world.entities.get(ent.id) === ent;
+  }
+
+  /** Is this a component of the circuit, which only the circuit can make? */
+  hasClass(className) {
+    return this.world.entityClasses.has(className);
   }
 
   /** What an input is wired to: { ent, port }, or null. */
@@ -46,8 +51,14 @@ export class CircuitAccess {
   }
 
   createWirelink(ent) {
-    if (!this.has(ent) || ent.hasSpecialOutput(WIRELINK_OUTPUT_NAME)) return;
-    ent.setSpecialOutput(WIRELINK_OUTPUT_NAME, true);
+    this.createSpecialOutput(ent, "wirelink");
+  }
+
+  /** WireLib.CreateWirelinkOutput() and WireLib.CreateEntityOutput() @param {"wirelink"|"entity"} gameName */
+  createSpecialOutput(ent, gameName) {
+    const { name } = SPECIAL_OUTPUTS.find((output) => output.gameName === gameName);
+    if (!this.has(ent) || ent.hasSpecialOutput(name)) return;
+    ent.setSpecialOutput(name, true);
     this.world.emit({ type: "entity:ports-changed", entityId: ent.id, entity: ent });
   }
 

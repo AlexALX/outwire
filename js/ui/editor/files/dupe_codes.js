@@ -1,16 +1,11 @@
 // js/ui/editor/files/dupe_codes.js
 // The codes of the chips in an AdvDupe2 file: which ones there are, which of them the user has changed since the import, and how they get
-// back into it. This file knows nothing of the page.
+// back into it. Which chips it is about and what they have says the language of the codes. This file knows nothing of the page.
 
-import { normalizeIncludeKey } from "../../../expression2/base/preprocessor.js";
-import { createProgram, readHeader } from "../../../expression2/base/program.js";
-import { dropLostKeys, listWiredInputs, readChip, listChips, updateChip } from "../../../libs/e2_dupe.js";
 import { normalizeText } from "../../../libs/text_hash.js";
-import { toGameType } from "../../../wire/types.js";
-import { readIncludeFiles } from "../expression2/include_files.js";
+import { cleanForeignPath } from "./foreign_files.js";
 
-/** Files can be in the folder of the game, or in others above it: their paths start after "expression2/". "": there is none. */
-export const getForeignPath = (path) => normalizeIncludeKey(path.replace(/^(?:.*?\/)??expression2\//i, "").replace(/[*?<>|":]/g, ""));
+/** @typedef {import("../languages/e2_language.js").CodeLanguage} CodeLanguage */
 
 /** The same code under the same path is one file, also for chips that call it in another way. */
 const getKey = (path, code) => `${path.toLowerCase()}\n${normalizeText(code)}`;
@@ -28,9 +23,10 @@ const getKey = (path, code) => `${path.toLowerCase()}\n${normalizeText(code)}`;
  * The codes of all chips in a dupe and what they include. Chips can have been uploaded on different days, so a path can be there with several
  * codes: first the one that most chips have.
  * @param {object} dupe see decodeDupe()
+ * @param {CodeLanguage} language
  * @returns {DupedCode[]}
  */
-export function listDupedCodes(dupe) {
+export function listDupedCodes(dupe, language) {
   const found = new Map();
   const add = (path, text, chip, isMain) => {
     const key = getKey(path, text), file = found.get(key) ?? { path, code: normalizeText(text), isMain: false, chips: [], label: "" };
@@ -38,9 +34,9 @@ export function listDupedCodes(dupe) {
     if (!file.chips.includes(chip)) file.chips.push(chip);
     found.set(key, file);
   };
-  for (const { name, path, code, includes } of listChips(dupe).map(readChip)) {
-    add(getForeignPath(path), code, name, true);
-    for (const [include, text] of includes) add(getForeignPath(include), text, name, false);
+  for (const { name, path, code, includes } of language.dupes.listChips(dupe).map(language.dupes.readChip)) {
+    add(cleanForeignPath(path, language), code, name, true);
+    for (const [include, text] of includes) add(cleanForeignPath(include, language), text, name, false);
   }
   const list = [...found.values()].sort((a, b) => b.chips.length - a.chips.length), labels = new Set();
   for (const file of list) {
@@ -82,7 +78,7 @@ export async function readCurrent(path, { files, tabs }) {
  * @returns {Promise<ChangedCode[]>} the chips first
  */
 export async function listChanges(dupe, kept, { files, tabs }) {
-  const list = await Promise.all(listDupedCodes(dupe).map(async (file) => {
+  const list = await Promise.all(listDupedCodes(dupe, files.language).map(async (file) => {
     const note = getDupeNote(file.label, kept.name), tab = tabs.list.findLast((one) => !one.path && one.note === note && one.code !== null);
     const linked = kept.paths[file.label] ?? "", source = tab ? "" : linked || file.path;
     let now = null;
@@ -98,67 +94,37 @@ export async function listChanges(dupe, kept, { files, tabs }) {
   return list.sort((a, b) => b.isMain - a.isMain || a.label.localeCompare(b.label));
 }
 
-const describePorts = (ports) => ports.map(({ name, type }) => ({ name, type: toGameType(type) }));
-
 /**
  * Puts codes into the chips of a dupe, for all that have them. Everything else stays as it is, chips without a new code too.
  * @param {object} dupe see decodeDupe(), it is changed
+ * @param {CodeLanguage} language
  * @param {object} options
  * @param {ChangedCode[]} options.chosen codes that get the ones from here
  * @param {boolean} options.keepVars chips with new codes keep the values of their variables
  * @param {(path: string) => Promise<string|null>} options.readFile files that a new code includes and that the chip did not have
- * @param {object} options.registry the functions of E2
+ * @param {() => string[]} [options.listFiles] @param {any} options.checker see ChangedChip in e2_dupes.js
  * @returns {Promise<{ updated: number, errors: string[], lostWires: string[] }>} updated: chips with new codes, errors: codes that do not
  *   compile, they are in the dupe too. lostWires: inputs that had a wire and are not there any more
  */
-export async function updateDupe(dupe, { chosen, keepVars, readFile, registry }) {
-  const replaced = new Map(chosen.map(({ path, code, now }) => [getKey(path, code), now]));
+export async function updateDupe(dupe, language, { chosen, listFiles = () => [], ...options }) {
+  const { dupes } = language, replaced = new Map(chosen.map(({ path, code, now }) => [getKey(path, code), now]));
   const result = { updated: 0, errors: [], lostWires: [] };
-  dropLostKeys(dupe);
-  for (const entity of listChips(dupe)) {
-    const chip = readChip(entity), path = getForeignPath(chip.path);
+  dupes.prepare?.(dupe);
+  for (const entity of dupes.listChips(dupe)) {
+    const chip = dupes.readChip(entity), path = cleanForeignPath(chip.path, language);
     const getNew = (filePath, text) => replaced.get(getKey(filePath, text));
-    const old = new Map([...chip.includes].map(([include, text]) => [getForeignPath(include).toLowerCase(), text]));
+    const old = new Map([...chip.includes].map(([include, text]) => [cleanForeignPath(include, language).toLowerCase(), text]));
     const isTouched = getNew(path, chip.code) !== undefined || [...old].some(([include, text]) => getNew(include, text) !== undefined);
     if (!isTouched) continue;
 
-    const code = getNew(path, chip.code) ?? chip.code;
-    const includes = await readIncludeFiles(code, async (include) => {
-      const key = getForeignPath(include), known = old.get(key.toLowerCase());
-      return known === undefined ? readFile(normalizeIncludeKey(include)) : getNew(key, known) ?? known;
-    });
-    const texts = new Map([...includes].map(([include, text]) => [normalizeIncludeKey(include).toLowerCase(), text]));
-    const loadInclude = (key) => {
-      const text = texts.get(normalizeIncludeKey(key).toLowerCase());
-      if (text === undefined) throw new Error(`Could not find include '${key}'`);
-      return text;
+    const getOld = (include) => {
+      const key = cleanForeignPath(include, language).toLowerCase(), known = old.get(key);
+      return known === undefined ? undefined : getNew(key, known) ?? known;
     };
-    let program;
-    try {
-      program = await createProgram(code, registry, { entryFile: path || chip.name, loadInclude });
-    } catch (err) {
-      result.errors.push(`${chip.name}: ${err?.message || err}`);
-      program = readHeaderOf(code);
-    }
-    updateChip(entity, {
-      code, includes, keepVars,
-      name: program ? program.name || "generic" : chip.name,
-      ...(program ? { inputs: describePorts(program.inputs), outputs: describePorts(program.outputs) } : {})
-    });
-    if (program) {
-      const names = new Set(program.inputs.map(({ name }) => name));
-      result.lostWires.push(...listWiredInputs(entity).filter((name) => !names.has(name)).map((name) => `${name} of ${chip.name}`));
-    }
+    const { error, lostWires } = await dupes.updateChip(entity, { ...options, chip, path, getOld, listFiles, code: getNew(path, chip.code) ?? chip.code });
+    if (error) result.errors.push(`${chip.name}: ${error}`);
+    result.lostWires.push(...lostWires.map((name) => `${name} of ${chip.name}`));
     result.updated++;
   }
   return result;
-}
-
-/** null: not even its first lines can be read. */
-function readHeaderOf(code) {
-  try {
-    return readHeader(code);
-  } catch {
-    return null;
-  }
 }

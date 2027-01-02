@@ -1,8 +1,9 @@
 import { BaseEntity } from "../entities/base_entity.js";
 import { ENTITY_OUTPUT_NAME } from "../wire/wirelib.js";
+import { getTurnedInertia } from "../world/entity_methods.js";
 import { CdDriveCard } from "./cd_drive_card.js";
 import { DriveLayout, getMatrix, getPartKind } from "../libs/cd/layout.js";
-import { forEachStep, stepSlide, stepSpin } from "../libs/cd/drive_physics.js";
+import { forEachStep, stepSlide, stepSpin, UnevenFriction } from "../libs/cd/drive_physics.js";
 import {
   add,
   angleMatrix,
@@ -67,6 +68,7 @@ export class CdDriveNode extends BaseEntity {
     this.layout = new DriveLayout([]);
     this.value = null; // the Constant Value
     this.disc = null; // CD Disk that is inside, held by the CD Lock or not
+    this.friction = new UnevenFriction();
     this.spin = { gearSpeed: 0, lockSpeed: 0, gearAngle: 0, lockAngle: 0 };
     this.slides = new Map(); // ray id -> { offset, velocity }
     this.drivenTime = 0;
@@ -287,6 +289,10 @@ export class CdDriveNode extends BaseEntity {
     const { gear, lock } = this.layout;
     const { spin } = this;
 
+    // It turns the holder and the disc too. As light as it looks it would be exactly as fast as the firmware wants in the original E2: at 500 degrees per second
+    // a turn has 48 ticks then, the CD Ray sees the same sectors in every turn and has to wait very long for those between them
+    if (gear) gear.inertia = getTurnedInertia(gear);
+
     // E2 may have pushed the gear or the holder since the last step
     if (gear && gear.angVel[1] !== spin.gearSpeed) {
       spin.gearSpeed = gear.angVel[1];
@@ -300,10 +306,12 @@ export class CdDriveNode extends BaseEntity {
       const state = {
         joined: this.layout.joined,
         driven: this.drivenTime > 0,
+        friction: this.friction.value,
         gearFrozen: !gear || gear.frozen,
         lockFrozen: !lock || lock.frozen
       };
       stepSpin(spin, state, seconds);
+      this.friction.turn(spin.gearSpeed * seconds);
       turned += spin.lockSpeed * seconds;
       gearTurned += spin.gearSpeed * seconds;
       this.drivenTime = Math.max(0, this.drivenTime - seconds);

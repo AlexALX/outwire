@@ -2,7 +2,6 @@
 // Everything that helps while the user types, as one option of CodeEditor: suggestions, the arguments of a function, and brackets that do
 // not come twice. The editor does not import it, so whoever does not want it does not load it.
 
-import { loadE2Reference } from "../expression2/e2_reference.js";
 import { ArgumentHint } from "./argument_hint.js";
 import { CompletionList } from "./completion_list.js";
 import { InsertedEnds } from "./inserted_ends.js";
@@ -16,22 +15,23 @@ import { InsertedEnds } from "./inserted_ends.js";
  */
 
 /**
- * @param {object} [options]
+ * @param {object} options
+ * @param {import("../expression2/e2_assist.js").CodeAssist} options.assist the language
  * @param {boolean} [options.isForGame] also what this project does not have
  * @param {() => boolean} [options.isOn] false: only Ctrl+Space shows something
  * @param {() => object|null} [options.getFiles] for the path of an #include, see findSuggestions()
- * @param {() => Promise<import("../expression2/e2_reference.js").E2Reference>} [options.load] the functions, events and constants
+ * @param {() => Promise<object>} [options.load] the functions, events and constants, if not those of "assist"
  * @returns {(field: { parent: HTMLElement, textarea: HTMLTextAreaElement, highlightEl: HTMLElement, getIncludes: () => object|null, onMove: () => void }) => Completion}
  *   for the option "completion" of CodeEditor, onMove: the cursor went over a sign without writing it
  */
-export function createCompletion({ load = loadE2Reference, ...options } = {}) {
+export function createCompletion({ assist, load = assist.load, ...options }) {
   return ({ onMove, ...field }) => {
-    const all = { ...options, load, ...field };
+    const all = { ...options, assist, load, ...field };
     const ends = new InsertedEnds(field.textarea, () => {
       list.close();
       hint.refresh();
       onMove();
-    });
+    }, assist);
     const list = new CompletionList({ ...all, insert: (insertion) => ends.insert(insertion) });
     const hint = new ArgumentHint({ ...all, getListPlace: () => (list.isOpen ? list.el.getBoundingClientRect() : null) });
     return {

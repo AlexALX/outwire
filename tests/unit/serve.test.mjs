@@ -82,11 +82,29 @@ test("a new example is in the list at once, an old manifest.json does not matter
   ]);
 });
 
+test("codes of Starfall are in a list of their own", async () => {
+  await write("samples/starfall/pc/main.txt", "--@name Reader\n--@include lib.txt");
+  assert.deepEqual(await readJson("samples/starfall/manifest.json"), [
+    { file: "pc/main.txt", label: "Reader", hash: hashText("--@name Reader\n--@include lib.txt"), size: 33, includes: ["pc/lib.txt", "lib.txt"] }
+  ]);
+});
+
 test("parts are in the list only if the codes of their chips are there", async () => {
   await write("samples/parts/my_pc/cables/hdmi.json", JSON.stringify({ info: { name: "HDMI" }, entities: [] }));
   assert.deepEqual(await readJson("samples/parts/manifest.json"), []);
   await write("samples/expression2/my_pc/CPU.txt", "@name CPU");
   assert.deepEqual(await readJson("samples/parts/manifest.json"), [{ file: "my_pc/cables/hdmi.json", name: "HDMI", nodes: 0, isCircuit: false }]);
+});
+
+test("parts with a Starfall chip are in the list only if its files and its Lua are there", async () => {
+  const getFiles = async () => (await readJson("samples/parts/manifest.json")).map(({ file }) => file).filter((file) => file.startsWith("my_sf/"));
+  await write("samples/expression2/my_sf/CPU.txt", "@name CPU");
+  await write("samples/parts/my_sf/reader.json", JSON.stringify({ entities: [{ id: "a", className: "starfall_processor" }] }));
+  assert.deepEqual(await getFiles(), []);
+  await write("external/starfallex/starfall/sflib.lua", "");
+  assert.deepEqual(await getFiles(), []);
+  await write("external/lua51/lua51.mjs", "");
+  assert.deepEqual(await getFiles(), ["my_sf/reader.json"]);
 });
 
 test("the list of E2 tests tells what they expect", async () => {

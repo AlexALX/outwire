@@ -3,6 +3,8 @@ import { getPartModel, PART_MODELS } from "../libs/cd/models.js";
 import { angleMatrix, localToWorld, toTriple, worldToLocal } from "../libs/transform.js";
 import { traceLine } from "../libs/trace.js";
 import { makeVec } from "../world/vector.js";
+import { setColor } from "../world/entity_methods.js";
+import { withOriginalClass } from "./original_class.js";
 import {
   BYTES_PER_BLOCK,
   TAU,
@@ -54,8 +56,10 @@ const CMD = Object.freeze({
  * Difference from Wiremod: the game server thinks every 15 ms, this world may be
  * slower, and a fast disc would skip sectors. A job that waits for a sector is
  * therefore also done when the sector passed the beam since the last think.
+ *
+ * While the original code of Wiremod runs, its class does all of it without this difference. Then this one only knows where the beam ends, for the picture.
  */
-export class WireCdRayEntity extends BaseWireEntity {
+export class WireCdRayEntity extends withOriginalClass(BaseWireEntity) {
   static className = "gmod_wire_cd_ray";
   static title = "CD Ray";
   static printName = "Wire CD Ray";
@@ -63,6 +67,7 @@ export class WireCdRayEntity extends BaseWireEntity {
   static spawnable = false; // makes sense only as a part of a CD drive
   static mainPorts = ["Wirelink", "LocalPos"];
   static customPorts = ["LocalPos"];
+  static hasOwnColor = true; // that of its beam
 
   constructor(opts = {}) {
     super(opts);
@@ -101,17 +106,31 @@ export class WireCdRayEntity extends BaseWireEntity {
 
   /** Beam colour: write (blue), read (red) or idle. */
   getBeamMode() {
-    if (this.command[CMD.WRITE] === 1) return "write";
-    if (this.command[CMD.WRITE] !== 0 || this.command[CMD.READ] !== 0) return "read";
-    return "idle";
+    const write = this.readCell(CMD.WRITE);
+    if (write === 1) return "write";
+    return write !== 0 || this.readCell(CMD.READ) !== 0 ? "read" : "idle";
+  }
+
+  /** The registers and the buffer stay. What is in them when Lua goes is lost, as chips start again then, but the wires still say what to do. */
+  onOriginal(part) {
+    if (part) {
+      part.call("set_registers", this.command, Array.from(this.writeBuffer, (value) => value ?? 0), this.beamLength);
+      return;
+    }
+    this.command.fill(0);
+    this.writeBuffer = [];
+    this.loseDisk();
+    for (const [name, { value }] of this.inputs) if (this._world.getInputWire(this.id, name)) this.onInputChange(name, value);
   }
 
   readCell(address) {
+    if (this.original) return this.original.readCell(address);
     if (address < COMMAND_CELLS) return this.command[address];
     return this.writeBuffer[address - COMMAND_CELLS] ?? 0;
   }
 
   writeCell(address, value) {
+    if (this.original) return this.original.writeCell(address, value);
     if (address < COMMAND_CELLS) {
       this.command[address] = value;
       if (address === CMD.READY) this.doJob();
@@ -128,6 +147,11 @@ export class WireCdRayEntity extends BaseWireEntity {
     const number = Number(value) || 0;
     if (name === "Range") {
       this.beamLength = Math.max(0, Math.min(32000, number));
+      this.original?.triggerInput(name);
+      return;
+    }
+    if (this.original) {
+      this.original.triggerInput(name);
       return;
     }
     if (name === "Write") this.command[CMD.WRITE] = number;
@@ -174,7 +198,10 @@ export class WireCdRayEntity extends BaseWireEntity {
     const trace = traceLine(world.entityWorld?.entities.values() ?? [], this.pos, end, [this]);
     const disk = trace.entity?.className === "gmod_wire_cd_disk" ? trace.entity : null;
     this.beam = { fraction: trace.fraction, disk };
+    if (this.original) return;
 
+    const [r, g, b] = { write: [0, 0, 255], read: [255, 0, 0], idle: [255, 255, 255] }[this.getBeamMode()];
+    setColor(this, r, g, b, 255);
     if (disk) this.scanDisk(disk, trace.pos, dt / 1000);
     else this.loseDisk();
     this.updateOutputs();

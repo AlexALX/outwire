@@ -9,7 +9,6 @@ import { pickSaveTarget, saveBlob } from "../../common/save_file.js";
 import { createCompareDialog } from "../compare/compare_dialog.js";
 import { CompareView } from "../compare/compare_view.js";
 import { decodeDupe, encodeDupe } from "../../../libs/advdupe2.js";
-import { listChips } from "../../../libs/e2_dupe.js";
 import { getFileName } from "./code_files.js";
 import { listChanges, readCurrent, updateDupe } from "./dupe_codes.js";
 
@@ -63,11 +62,13 @@ const describeCount = (count, word) => `${count} ${word}${count === 1 ? "" : "s"
  * @param {import("./kept_dupe.js").KeptDupe} options.kept
  * @param {import("./code_files.js").CodeFiles} options.files
  * @param {import("../tabs/editor_tabs.js").EditorTabs} options.tabs
- * @param {object} options.registry the functions of E2
+ * @param {object} options.names see highlightE2()
+ * @param {any} options.checker finds mistakes in the codes, see ChangedChip in ../languages/e2_dupes.js
  * @param {(text: string) => void} options.showNote
  * @param {(text: string) => void} options.showError
  */
-export function createExportDupeModal({ kept, files, tabs, registry, showNote, showError }) {
+export function createExportDupeModal({ kept, files, tabs, names, checker, showNote, showError }) {
+  const { language } = files;
   let dialog = null, compare = null, listEl = null, allBtn = null;
   /** @type {ChangedCode[]} */
   let codes = [];
@@ -82,8 +83,10 @@ export function createExportDupeModal({ kept, files, tabs, registry, showNote, s
 
   function build() {
     dialog = createDialog("window pick-modal", TITLE, TEMPLATE);
+    dialog.dataset.language = language.folder;
     closeOnBackdrop(dialog);
-    compare = createCompareDialog("Compare with the AdvDupe2 File");
+    dialog.querySelector(".export-dupe-vars").hidden = !language.dupes.hasVars;
+    compare = createCompareDialog("Compare with the AdvDupe2 File", { theme: language.theme });
     listEl = dialog.querySelector(".pick-list");
     allBtn = dialog.querySelector("[data-action=all]");
     listEl.addEventListener("change", update);
@@ -95,7 +98,7 @@ export function createExportDupeModal({ kept, files, tabs, registry, showNote, s
     listEl.addEventListener("click", (e) => {
       const file = codes[e.target.closest("[data-compare]")?.dataset.compare];
       if (!file) return;
-      compare.show(new CompareView(file.code, file.now, registry), file.label, "Red lines are in the AdvDupe2 file, green ones are here.");
+      compare.show(new CompareView(file.code, file.now, names, null, language.highlight), file.label, "Red lines are in the AdvDupe2 file, green ones are here.");
       openDialog(compare.dialog);
       compare.viewEl.focus();
       compare.viewEl.scrollTo(0, 0);
@@ -118,7 +121,7 @@ export function createExportDupeModal({ kept, files, tabs, registry, showNote, s
 
   async function save(name, dupe, { chosen, keepVars }) {
     const readFile = (path) => readCurrent(path, { files, tabs });
-    const { updated, errors, lostWires } = await updateDupe(dupe, { chosen, keepVars, readFile, registry });
+    const { updated, errors, lostWires } = await updateDupe(dupe, language, { chosen, keepVars, readFile, checker, listFiles: () => files.list().map(({ path }) => path) });
     if (errors.length && !await askConfirm({
       title: "Export with Errors?", text: `Not all chips can be compiled here. ${errors.join(". ")}`, apply: "Export", icon: "save", isDanger: true
     })) return;
@@ -126,7 +129,7 @@ export function createExportDupeModal({ kept, files, tabs, registry, showNote, s
     const target = await pickSaveTarget({ fileName: name, id: "e2-dupe", types: TYPES });
     if (target === null) return;
     const savedName = await saveBlob(blob, name, target);
-    showNote(`Exported "${savedName}", ${updated} of ${describeCount(listChips(dupe).length, "chip")} with new codes`
+    showNote(`Exported "${savedName}", ${updated} of ${describeCount(language.dupes.listChips(dupe).length, "chip")} with new codes`
       + (lostWires.length ? `. Wires of inputs that are not there any more get lost: ${lostWires.join(", ")}` : ""));
   }
 

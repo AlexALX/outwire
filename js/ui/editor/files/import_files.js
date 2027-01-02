@@ -3,23 +3,23 @@
 // chooses what to save or to open.
 
 import { decodeDupe, isDupeFile } from "../../../libs/advdupe2.js";
-import { listChips } from "../../../libs/e2_dupe.js";
 import { isZip, readZip } from "../../../libs/zip.js";
+import { E2_LANGUAGE } from "../languages/e2_language.js";
 import { getFileName } from "./code_files.js";
-import { getDupeNote, getForeignPath, listDupedCodes } from "./dupe_codes.js";
+import { getDupeNote, listDupedCodes } from "./dupe_codes.js";
 import { saveForeignFiles } from "./file_questions.js";
-import { compareWithFiles } from "./foreign_files.js";
+import { cleanForeignPath, compareWithFiles } from "./foreign_files.js";
 import { createPickFilesModal } from "./pick_files_modal.js";
 
 /**
  * All codes in a zip file. It fails if one of them is damaged.
- * @param {Uint8Array} bytes
+ * @param {Uint8Array} bytes @param {import("../languages/e2_language.js").CodeLanguage} language
  * @returns {Promise<{ path: string, code: string }[]>} no two with the same path
  */
-export async function readZippedCodes(bytes) {
-  const found = readZip(bytes).filter(({ path }) => /[^/]\.(txt|e2)$/i.test(path) && !path.startsWith("__MACOSX/")); // macOS adds copies
+export async function readZippedCodes(bytes, language = E2_LANGUAGE) {
+  const found = readZip(bytes).filter(({ path }) => /[^/]\.(txt|e2|lua)$/i.test(path) && !path.startsWith("__MACOSX/")); // macOS adds copies
   const decoder = new TextDecoder();
-  const list = await Promise.all(found.map(async ({ path, read }) => ({ path: getForeignPath(path), code: decoder.decode(await read()) })));
+  const list = await Promise.all(found.map(async ({ path, read }) => ({ path: cleanForeignPath(path, language), code: decoder.decode(await read()) })));
   return [...new Map(list.map((file) => [file.path.toLowerCase(), file])).values()];
 }
 
@@ -72,7 +72,7 @@ export function createFileImport({ files, tabs, names, openTab, showNote, showEr
       showNote(`There is nothing to import from "${name}": ${list.length === 1 ? "you have the same file" : `you have the same ${list.length} files`} here`);
       return { list, saved: new Map() };
     }
-    modals[source] ??= createPickFilesModal({ names, title: "Import", icon: "open", source, mainAction: "save", saveNote });
+    modals[source] ??= createPickFilesModal({ names, language: files.language, title: "Import", icon: "open", source, mainAction: "save", saveNote });
     const { action, chosen } = await modals[source].open(name, list) ?? {};
     if (action === "save") {
       const others = chosen.filter(({ state }) => state !== "same");
@@ -92,14 +92,14 @@ export function createFileImport({ files, tabs, names, openTab, showNote, showEr
   }
 
   async function importZip(name, bytes) {
-    const codes = await readZippedCodes(bytes);
+    const codes = await readZippedCodes(bytes, files.language);
     if (!codes.length) throw new Error("there are no .txt files in it");
     await importCodes(name, codes, { source: "zip file", label: "zip" });
   }
 
   async function importDupe(name, bytes) {
-    const dupe = decodeDupe(bytes), codes = listDupedCodes(dupe);
-    if (!codes.length) throw new Error("there are no E2 chips with a code in this AdvDupe2 file");
+    const dupe = decodeDupe(bytes), { language } = files, codes = listDupedCodes(dupe, language);
+    if (!codes.length) throw new Error(`there are no ${language.title} chips with a code in this AdvDupe2 file`);
     const imported = await importCodes(name, codes, { source: "AdvDupe2 file", label: "AdvDupe2", saveNote: "Those of the chips are opened in tabs too" });
     if (!imported) return;
     const { list, saved } = imported, known = {};
@@ -107,7 +107,7 @@ export function createFileImport({ files, tabs, names, openTab, showNote, showEr
     for (const [file, path] of saved) known[path.toLowerCase()] = file.code;
     const { current } = keptDupe, isSameDupe = current?.name === name && current.bytes.length === bytes.length && bytes.every((byte, i) => byte === current.bytes[i]);
     const paths = { ...(isSameDupe ? current.paths : {}), ...Object.fromEntries([...saved].filter(([file]) => !file.path).map(([file, path]) => [file.label, path])) };
-    await keptDupe.keep({ name, bytes, chips: listChips(dupe).length, paths, known });
+    await keptDupe.keep({ name, bytes, chips: language.dupes.listChips(dupe).length, paths, known });
   }
 
   return {

@@ -45,7 +45,7 @@ function createElements() {
 test("a code layer shows the same after changes as if it was made anew", () => {
   const registry = createCoreRegistry();
   const { highlightEl, gutterEl, getChanged } = createElements();
-  const layer = new CodeLayer({ highlightEl, gutterEl });
+  const layer = new CodeLayer({ highlightEl, gutterEl, highlight: highlightE2 });
   const check = (code, message) => {
     layer.show(code, registry, null);
     const expected = highlightE2(code, registry, null).split("\n").map((line) => `<span>${line}\n</span>`);

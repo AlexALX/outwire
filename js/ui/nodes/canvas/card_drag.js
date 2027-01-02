@@ -17,13 +17,13 @@ const getCordPlugs = (world, entities) => entities.map(({ id }) => world.cables.
 
 /**
  * The nodes of these entities and of what goes with their cards: a plug goes with its socket, also a loose one on its cord, and a
- * dish with its Transferer.
+ * dish or a Starfall screen with what it is linked to.
  */
-export function getMovedNodes({ world, dishDocks }, entities) {
-  const dishes = entities.flatMap((entity) => dishDocks.getDocked(entity));
+export function getMovedNodes({ world, linkDocks }, entities) {
+  const linked = entities.flatMap((entity) => linkDocks.getDocked(entity));
   const loose = getCordPlugs(world, entities).filter(({ linkedSocketId }) => !linkedSocketId);
   const ids = new Set([
-    ...[...dishes, ...loose].map(({ id }) => id), ...entities.flatMap(({ id, linkedPlugId }) => [linkedPlugId, id])
+    ...[...linked, ...loose].map(({ id }) => id), ...entities.flatMap(({ id, linkedPlugId }) => [linkedPlugId, id])
   ]);
   return [...ids].map((id) => world.nodes.get(id)).filter(Boolean);
 }
@@ -49,7 +49,7 @@ export class CardDrag {
    * @param {object} options
    * @param {import("../../../circuit/circuit_world.js").CircuitWorld} options.world
    * @param {import("./plug_docks.js").PlugDocks} options.plugDocks
-   * @param {import("./dish_docks.js").DishDocks} options.dishDocks
+   * @param {import("./link_docks.js").LinkDocks} options.linkDocks
    * @param {(clientX: number, clientY: number) => { x: number, y: number }} options.toCanvas
    * @param {(id: string) => object} options.getCardBox see ReteWorldView.getCardBox()
    * @param {(id: string) => { x: number, y: number }} options.getRopeEnd where the rope of a plug or a socket begins

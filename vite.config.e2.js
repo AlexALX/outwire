@@ -4,6 +4,7 @@
 import { cp, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { defineConfig } from "vite";
+import { copyLicenses } from "./scripts/build_licenses.mjs";
 import { makeHelperStyles } from "./scripts/helper_styles.mjs";
 
 const ROOT = import.meta.dirname;
@@ -19,10 +20,10 @@ export default defineConfig({
   publicDir: false,
   plugins: [{
     name: "copy-files",
-    async writeBundle({ dir }) {
+    async writeBundle({ dir }, bundle) {
       for (const name of ["e2_editor.css", "e2_editor_completion.css"]) await cp(join(ROOT, "css/expression2", name), join(dir, name));
       await writeFile(join(dir, "e2_editor_helper.css"), makeHelperStyles(ROOT));
-      for (const item of ["LICENSE", "licenses"]) await cp(join(ROOT, item), join(dir, item), { recursive: true });
+      await copyLicenses(ROOT, dir, bundle);
     }
   }],
   build: {

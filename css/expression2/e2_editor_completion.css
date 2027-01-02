@@ -48,6 +48,7 @@
 .e2-suggestion[data-kind="userfunction"] { --e2-kind: #9ab89a; }
 .e2-suggestion[data-kind="variable"] { --e2-kind: var(--e2-variable); }
 .e2-suggestion[data-kind="constant"] { --e2-kind: var(--e2-constant); }
+.e2-suggestion[data-kind="library"] { --e2-kind: var(--e2-function); }
 .e2-suggestion[data-kind="event"] { --e2-kind: var(--e2-eventname); }
 .e2-suggestion[data-kind="type"] { --e2-kind: var(--e2-typename); }
 .e2-suggestion[data-kind="keyword"] { --e2-kind: var(--e2-keyword); }
@@ -132,6 +133,7 @@
 
 .e2-suggestion-info p {
   margin: 6px 0;
+  white-space: pre-line;
 }
 
 .e2-suggestion-info small {
@@ -147,7 +149,7 @@
   border-top: 1px solid #333333;
 }
 
-.e2-suggestion-info .e2-suggestion-old {
+.e2-suggestion-info :is(.e2-suggestion-old, .e2-suggestion-limit) {
   color: var(--e2-directive);
 }
 

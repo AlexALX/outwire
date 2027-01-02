@@ -8,6 +8,8 @@ that most tasks need; the details of each area are in `docs/`.
 | What you work on | Read first |
 | --- | --- |
 | Compiler, chips, E2 functions, the world, entities, wires, gates | [docs/e2_runtime.md](docs/e2_runtime.md) |
+| Starfall, Lua in the browser, its chips on the page | [docs/starfall.md](docs/starfall.md) |
+| E2 chips that run the original Lua code of Wiremod | [docs/original_e2.md](docs/original_e2.md) |
 | E2 editor on both pages: files, tabs, E2 window, errors and warnings, page of the tests | [docs/editor.md](docs/editor.md) |
 | Any window, menu, hint, text size, phones and touch screens | [docs/ui.md](docs/ui.md) |
 | Canvas of the nodes page: cards, zoom, undo, port values, beams, keyboard | [docs/canvas.md](docs/canvas.md) |
@@ -33,10 +35,14 @@ npm run serve                     # dev server, http://127.0.0.1:8080/editor.htm
 npm test                          # all unit tests, up to eight files at once
 npm test cables touch             # only files with these words in their names
 node scripts/run_e2_tests.mjs     # E2 tests
+node scripts/compare_e2.mjs       # the same codes in the original E2 of Wiremod and in ours: results and costs
 node scripts/build_e2_names.mjs   # after new functions of E2: writes js/ui/editor/expression2/e2_names.js
 node scripts/build_e2_docs.mjs    # after them too: writes js/ui/editor/expression2/e2_docs.js
 npm run build                     # dist/ for a static host, only this needs npm install
 npm run fetch                     # brings the folders of other repositories (needs git)
+npm run fetch-sf                  # brings what Starfall chips need, without it there are none
+npm run fetch-wire                # brings the original E2 for the slow mode of the nodes page and for compare_e2.mjs
+npm run fetch-all                 # all three of them together
 ```
 
 ## Target Architecture
@@ -49,12 +55,14 @@ The folders of `js/` are layers, so that E2 can run without the pages. From the 
 | `world/` | What the game does for its addons: entities, players, constraints, time and timers, chat, convars, names of keys |
 | `wire/` | The common part of Wiremod: ports and their types, wirelinks, EGP, fonts, gates |
 | `expression2/` | The language (`base/`), its functions (`core/`) and the chip (`chip/`) |
+| `glua/` | Lua as WebAssembly with the functions of the game, for original addons. `expression2/` does not know it |
+| `starfallex/`, `wiremod/` | What runs the original code of StarfallEx and of the E2 of Wiremod in it. They, `glua/` and `expression2/` do not know each other, only `glua/` is known to both |
 | `entities/`, `contraptions/` | Components: ports and cards |
 | `circuit/` | Wires, nodes and blueprints, without drawing them |
-| `ui/` | Pages (`*_page.js`), `common/`, `editor/` (E2 code, what it knows of the language is in `editor/expression2/`), `tests/` and `nodes/` (canvas and its windows) |
+| `ui/` | Pages (`*_page.js`), `common/`, `editor/` (codes, what it knows of a language is in `editor/languages/`, `editor/expression2/` and `editor/starfall/`), `tests/` and `nodes/` (canvas and its windows) |
 
 Beside them are `platform/` (sound, files, IndexedDB, HTTP and the keyboard of the browser), `vendor/`, and `index.js`, `editor.js`,
-`editor_completion.js` and `editor_helper.js` for other projects, which nothing in `js/` imports. Outside of `js/`: `css/`, `samples/`, `tests/unit/`, `tests/expression2/`, `scripts/`.
+`editor_completion.js`, `editor_helper.js` and the same three as `starfall_editor*.js` for other projects, which nothing in `js/` imports. Outside of `js/`: `css/`, `samples/`, `tests/unit/`, `tests/expression2/`, `scripts/`.
 
 - **Imports go down only:** a file imports from its own layer or from those above it in the table.
   `tests/unit/layers.test.mjs` checks this rule and the next four. If it fails, the code is in a wrong
@@ -74,7 +82,7 @@ Beside them are `platform/` (sound, files, IndexedDB, HTTP and the keyboard of t
 
 E2 and the world, see [docs/e2_runtime.md](docs/e2_runtime.md):
 
-- **Match the original.** `original_sources/lua_wire/` is the Lua code of Wiremod, the source of truth. `js/expression2/core/` has the same
+- **Match the original.** `original_sources/wire/lua/` is the Lua code of Wiremod, the source of truth. `js/expression2/core/` has the same
   files as its `core/`, with the same signatures, return types and costs: no other files there, helpers go to `js/wire/`, `js/world/`
   or `js/libs/`. `original_sources/` is read-only, git-ignored, and nothing may need it to run.
 - **Cost:** that of `__e2setcost()`, 10 more for functions that Lua makes with `registerFunction()`, 1 more for `registerOperator()`.
@@ -97,14 +105,15 @@ Pages, see [docs/ui.md](docs/ui.md), [docs/canvas.md](docs/canvas.md) and [docs/
 - **What changes a card or the place of its ports** calls `refreshReadouts()` or `redrawWires()`. Never use `display: none` for cards off
   the screen or for tabs with code, and never set the transform of the canvas by yourself.
 - **A code by its path** comes from `read()` or `readInclude()` of `CodeFiles`, never from `fetch()`; look for its opened tab first.
+- **Files and windows around a code** ask `files.language` and never call functions of E2 by themselves: Starfall uses them too.
 - **A new component** needs a line in `component_kinds.js`.
 
 Everything else, see [docs/build_and_tests.md](docs/build_and_tests.md):
 
 - **Code has to work on a static host too:** no features of Vite in `js/`, paths relative to the page (`./samples/...`, not
   `import.meta.url`), nothing may need `serve.js`, and the case of file names matters.
-- **`external/`, `samples/discs/` and `samples/expression2/alx_pc/`** are git-ignored copies of other repositories: changes have to be made
-  there, `npm run fetch` replaces them here. Discs and dupes are binary, although they are called `.txt`.
+- **`external/`, `samples/discs/`, `samples/expression2/alx_pc/` and `samples/starfall/alx_pc/`** are git-ignored copies of other repositories: changes have to be made
+  there, `npm run fetch` (`npm run fetch-sf` for Starfall, `npm run fetch-wire` for the original E2) replaces them here. Discs and dupes are binary, although they are called `.txt`.
 - **Security:** `serve.js` validates e2files paths, and runs unit tests only for its own page and only files of `tests/unit/`. Keep that.
 - **Tests:** what a script can check with `assert()` in its first execution is an E2 test in `tests/expression2/` and has to pass in the
   game too. The rest (ticks, inputs, other entities, the page) is a unit test in `tests/unit/`.

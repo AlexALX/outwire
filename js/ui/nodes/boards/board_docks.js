@@ -136,13 +136,13 @@ export class BoardLayout {
    */
   getContent(boards) {
     if (!boards.length) return { entities: [], boards };
-    const { plugDocks, dishDocks } = this.#docks;
+    const { plugDocks, linkDocks } = this.#docks;
     const found = new Set(boards);
     // The lower ones come first, so it is already known whether they belong to it
     for (const board of this.#boards) if (found.has(this.#under.get(board))) found.add(board);
     const getHost = (entity) => {
       if (this.getUnit(entity)) return entity;
-      return plugDocks.getHost(entity) ?? dishDocks.getHost(entity) ?? entity;
+      return plugDocks.getHost(entity) ?? linkDocks.getHost(entity) ?? entity;
     };
     return { entities: this.#entities.filter((entity) => found.has(this.#under.get(getHost(entity)))), boards: [...found] };
   }
@@ -173,12 +173,12 @@ export class BoardDocks {
    * @param {object} options
    * @param {import("../../../circuit/circuit_world.js").CircuitWorld} options.world
    * @param {import("../canvas/plug_docks.js").PlugDocks} options.plugDocks
-   * @param {import("../canvas/dish_docks.js").DishDocks} options.dishDocks
+   * @param {import("../canvas/link_docks.js").LinkDocks} options.linkDocks
    * @param {(id: string) => object} options.getCardBox see ReteWorldView.getCardBox()
    * @param {() => object[]} options.getEntities those with a card of their own on the canvas
    */
-  constructor({ world, plugDocks, dishDocks, getCardBox, getEntities }) {
-    Object.assign(this, { world, plugDocks, dishDocks, getEntities });
+  constructor({ world, plugDocks, linkDocks, getCardBox, getEntities }) {
+    Object.assign(this, { world, plugDocks, linkDocks, getEntities });
     this.#getCardBox = getCardBox;
   }
 

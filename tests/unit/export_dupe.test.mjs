@@ -7,6 +7,9 @@ import { decodeDupe, encodeDupe, encodeDupeCode, readDupeCode } from "../../js/l
 import { CodeFiles } from "../../js/ui/editor/files/code_files.js";
 import { EditorTabs } from "../../js/ui/editor/tabs/editor_tabs.js";
 import { getDupeNote, listChanges, listDupedCodes, updateDupe } from "../../js/ui/editor/files/dupe_codes.js";
+import { E2_LANGUAGE } from "../../js/ui/editor/languages/e2_language.js";
+import { STARFALL_LANGUAGE } from "../../js/ui/editor/languages/starfall_language.js";
+import { readStarfallChip, writeStarfallChip } from "../../js/libs/starfall_dupe.js";
 import { KeptDupe } from "../../js/ui/editor/files/kept_dupe.js";
 
 const registry = createCoreRegistry(), NAME = "pc.txt";
@@ -27,7 +30,7 @@ async function createSource(codes, tabs = []) {
 }
 
 const createKept = (options = {}) => ({ name: NAME, bytes: new Uint8Array(), chips: 1, paths: {}, known: {}, ...options });
-const update = (dupe, chosen, options = {}) => updateDupe(dupe, { chosen, keepVars: false, readFile: async () => null, registry, ...options });
+const update = (dupe, chosen, options = {}) => updateDupe(dupe, E2_LANGUAGE, { chosen, keepVars: false, readFile: async () => null, checker: registry, ...options });
 
 test("only what the user has changed since the import is chosen", async () => {
   const dupe = { Entities: {
@@ -59,7 +62,7 @@ test("chips without a name are found under whatever name they are saved", async 
   const list = async () => (await listChanges(dupe, kept.current, { files, tabs })).map(({ label, source, now, isChanged }) => [label, source, now, isChanged]);
   assert.deepEqual(await list(), [["generic", "", null, false], ["generic (2)", "", null, false]], "a file that is only called so is another one");
 
-  const codes = listDupedCodes(dupe).map(({ label, code }) => ({ title: label, note: getDupeNote(label, NAME), code, isDirty: true }));
+  const codes = listDupedCodes(dupe, E2_LANGUAGE).map(({ label, code }) => ({ title: label, note: getDupeNote(label, NAME), code, isDirty: true }));
   await tabs.openCodes(codes);
   tabs.active.editor.code = "B = 2";
   await tabs.save(tabs.active, "my/second.txt");
@@ -83,7 +86,7 @@ test("a chip gets its code, its ports and its includes, and starts again", async
     2: createChip("C = 1"), 3: { Class: "prop_physics", Model: "x.mdl" }
   } }, untouched = structuredClone(dupe.Entities);
   const code = '@name New "one"\n@inputs In V:vector\n@outputs T:table\n#include "lib/a"\n#include "lib/new"\nprint("я")';
-  const chosen = listDupedCodes(dupe).filter(({ path }) => path === "a.txt").map((file) => ({ ...file, now: code }));
+  const chosen = listDupedCodes(dupe, E2_LANGUAGE).filter(({ path }) => path === "a.txt").map((file) => ({ ...file, now: code }));
   const result = await update(dupe, chosen, { readFile: async (path) => (path === "lib/new.txt" ? "N = 1" : null) });
   assert.deepEqual(result, { updated: 1, errors: [], lostWires: ["Gone of Old"] });
   const { Entities: { 1: chip, 2: other, 3: prop } } = decodeDupe(encodeDupe(dupe));
@@ -115,7 +118,7 @@ test("codes with errors are said, and are in the file too", async () => {
 test("a file of the game with one changed code is the same in everything else", async () => {
   const bytes = new Uint8Array(readFileSync(new URL("../../samples/dupes/alx_pc/flash_drive.txt", import.meta.url)));
   const dupe = decodeDupe(bytes), before = decodeDupe(bytes);
-  const file = listDupedCodes(dupe).find(({ path }) => path === "alx_pc/USB_Device.txt");
+  const file = listDupedCodes(dupe, E2_LANGUAGE).find(({ path }) => path === "alx_pc/USB_Device.txt");
   const { updated, errors, lostWires } = await update(dupe, [{ ...file, now: `${file.code}\n# changed` }]);
   assert.deepEqual([updated, errors, lostWires], [1, [], []]);
   const after = decodeDupe(encodeDupe(dupe)), sort = ([names, types]) => names.map((name, i) => `${name}:${types[i]}`).sort();
@@ -129,6 +132,29 @@ test("a file of the game with one changed code is the same in everything else", 
     assert.deepEqual(now, entity);
   }
   assert.deepEqual([after.Constraints, after.HeadEnt, after.Description], [before.Constraints, before.HeadEnt, before.Description]);
+});
+
+test("chips of Starfall get their codes in the same way", async () => {
+  const files = { "my/a.txt": '--@name One\n--@include lib.txt\n--@include https://x.y/net.txt as net.txt', "my/lib.txt": "return 1", "net.txt": "return 2" };
+  const createSf = (chip) => ({ Class: "starfall_processor", EntityMods: { SFDupeInfo: { Wires: {}, starfall: writeStarfallChip({ userdata: "kept", ...chip }) } } });
+  const dupe = { Entities: { 1: createSf({ mainFile: "my/a.txt", files }), 2: createSf({ mainFile: "main", files: { main: "x = 1" } }), 3: createChip("A = 1") } };
+  const untouched = structuredClone(dupe.Entities);
+  const list = listDupedCodes(dupe, STARFALL_LANGUAGE);
+  assert.deepEqual(list.map(({ path, label, isMain, chips }) => [path, label, isMain, chips]), [
+    ["my/a.txt", "my/a.txt", true, ["One"]], ["my/lib.txt", "my/lib.txt", false, ["One"]], ["net.txt", "net.txt", false, ["One"]], ["", "generic", true, ["generic"]]
+  ]);
+  const checked = [], checker = { check: async (codes) => void checked.push(Object.keys(codes)) ?? "" };
+  const change = (label, now, options) => updateDupe(dupe, STARFALL_LANGUAGE, {
+    chosen: [{ ...list.find((file) => file.label === label), now }], keepVars: false, checker, readFile: async (path) => ({ "new.txt": "return 3" })[path] ?? null, ...options
+  });
+  assert.deepEqual(await change("my/lib.txt", "--@include new.txt\nreturn 9"), { updated: 1, errors: [], lostWires: [] });
+  const { files: now, userdata } = readStarfallChip(dupe.Entities[1]);
+  assert.deepEqual([now, userdata], [{ ...files, "my/lib.txt": "--@include new.txt\nreturn 9", "new.txt": "return 3" }, "kept"]);
+  assert.equal(checked[0].length, 4);
+  const { errors } = await change("generic", "--@include none.txt");
+  assert.match(errors[0], /^generic: Bad include/);
+  assert.equal(readStarfallChip(dupe.Entities[2]).files.main, "--@include none.txt");
+  assert.deepEqual(dupe.Entities[3], untouched[3]);
 });
 
 test("the file stays until the user puts it away, also if the browser keeps nothing", async () => {

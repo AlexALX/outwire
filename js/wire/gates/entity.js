@@ -1,16 +1,20 @@
 // js/wire/gates/entity.js
-// Port of wire/gates/entity.lua. Left out is what our world does not have: speed, forces (but for those that turn
-// something, as a CD Disk), children, attachments, water, fire, weapons, vehicles and creatures.
+// Port of wire/gates/entity.lua. There is no physics: a force changes the speed of an entity, but only CD Disks and the parts of their drives
+// turn. Nothing here has attachments, and there is no water, and no weapons and creatures: gates for them output what the game says then.
 import { angleMatrix, length, scale, toTriple } from "../../libs/transform.js";
 import { Angle } from "../../world/angle.js";
 import { entityToLocal, entityToWorld, isValidEntity } from "../../world/entities.js";
 import {
   applyAngForce,
+  applyForce,
+  applyForceOffset,
+  applyTorque,
   canChangeEntity,
   getAngleVelocity,
   getBoundingRadius,
   getCenter,
   getColor,
+  getInertia,
   getMatrix,
   getMoveType,
   getOwner,
@@ -21,12 +25,15 @@ import {
   setAngleVelocity,
   setColor,
   setMass,
+  setVelocity,
   toLocalAngles,
+  toLocalAxis,
   toWorldAngles
 } from "../../world/entity_methods.js";
 import { isValidPlayer, TEAM_NAMES } from "../../world/players.js";
 import { getEyeTrace } from "../../world/util_trace.js";
 import { makeVec } from "../../world/vector.js";
+import { toE2Array } from "../wirelib.js";
 import { eight, numbers } from "./gate_helpers.js";
 
 const DEG = 180 / Math.PI;
@@ -68,13 +75,16 @@ const makeAxisGate = (name, type, get, description) => ({
 const makeChangeGate = (name, functionName, inputs, action, parts) => ({
   name,
   inputs,
-  output(gate, ent, value) {
-    if (hasPhysics(ent) && canChangeEntity(gate.entity, ent)) action(ent, value);
+  output(gate, ent, ...values) {
+    if (hasPhysics(ent) && canChangeEntity(gate.entity, ent)) action(ent, ...values);
     return 0;
   },
-  label: (_out, ent, value) => `(${ent}):${functionName}(${value})`,
+  label: (_out, ent, ...values) => `(${ent}):${functionName}(${values})`,
   ...parts
 });
+
+/** One that asks for something that nobody has here. */
+const makeNeverGate = (name, limit, parts) => makeReadGate(name, "n", () => 0, { limit, ...parts });
 
 const getBearing = ([x, y]) => DEG * Math.atan2(y, x);
 const getElevation = (local) => DEG * Math.asin(local[2] / length(local));
@@ -92,15 +102,28 @@ const makeDirectionGate = (name, description, get, parts) => ({
 
 const getAimDirection = (ply) => toVec(angleMatrix(ply.eyeAngles)[0]);
 
+const PUSH_LIMIT = "Nothing moves from it: there is no physics here. It only changes the speed that chips and gates read.";
+const TURN_LIMIT = "Only a CD Disk and the parts of its drive turn here. For everything else it only changes the speed that chips and gates read.";
+const NO_ATTACHMENTS = "Does nothing here: models have no attachments.";
+const NO_WEAPONS = "Does nothing here: nobody has weapons.";
+
 export const ENTITY_GATES = {
+  entity_applyf: makeChangeGate("Apply Force", "applyForce", { Ent: "e", Vec: "v" }, applyForce, { limit: PUSH_LIMIT, timed: true }),
+  entity_applyof: makeChangeGate("Apply Offset Force", "applyForceOffset", { Ent: "e", Vec: "v", Offset: "v" }, applyForceOffset, {
+    limit: PUSH_LIMIT,
+    timed: true
+  }),
+  entity_applytorq: makeChangeGate("Apply Torque", "applyTorque", { Ent: "e", Vec: "v" }, applyTorque, { limit: PUSH_LIMIT, timed: true }),
+  entity_setvelocity: makeChangeGate("Set Velocity", "setVelocity", { Ent: "e", Vec: "v" }, setVelocity, { limit: PUSH_LIMIT, timed: true }),
   entity_applyaf: makeChangeGate("Apply Angular Force", "applyAngForce", { Ent: "e", Ang: "a" }, applyAngForce, {
-    description: "Turns an entity all the time. Here this only does something for a CD Disk and the parts of its drive.",
+    description: "Turns an entity all the time.",
+    limit: TURN_LIMIT,
     timed: true
   }),
   entity_setanglevelocity: makeChangeGate(
     "Set Angle Velocity", "setAngleVelocity", { Ent: "e", Vec: "v" }, setAngleVelocity, {
-      description: "How fast an entity turns: roll, pitch and yaw in degrees per second. "
-        + "Here this only does something for a CD Disk and the parts of its drive.",
+      description: "How fast an entity turns: roll, pitch and yaw in degrees per second.",
+      limit: TURN_LIMIT,
       timed: true
     }
   ),
@@ -139,6 +162,8 @@ export const ENTITY_GATES = {
     inputs: { A: "e" },
     label: (out, a) => `isValid(${a}) = ${out}`
   }),
+  entity_vell: makeReadGate("Velocity (local)", "v", (ent) => toVec(toLocalAxis(ent, ent.vel))),
+  entity_vel: makeReadGate("Velocity", "v", (ent) => toVec(ent.vel)),
   entity_angvel: makeReadGate("Angular Velocity", "a", (ent) => toAngle(ent.angVel), { isFor: hasPhysics }),
   entity_angvelvec: makeReadGate("Angular Velocity (vector)", "v", (ent) => toVec(getAngleVelocity(ent)), {
     isFor: hasPhysics
@@ -166,6 +191,17 @@ export const ENTITY_GATES = {
     isFor: hasPhysics
   }),
   entity_isplayer: makeReadGate("Is Player", "n", (ent) => Number(Boolean(ent.isPlayer))),
+  entity_isnpc: makeNeverGate("Is NPC", "Always 0 here: there are no NPCs."),
+  entity_isvehicle: makeReadGate("Is Vehicle", "n", (ent) => Number(Boolean(ent.isVehicle))),
+  entity_isworld: makeNeverGate("Is World", "Always 0, in the game too: the world is not a valid entity."),
+  entity_isunderwater: makeNeverGate("Is Under Water", "Always 0 here: there is no water."),
+  entity_isheld: makeNeverGate("Is Player Holding", "Always 0 here: nobody can hold something.", {
+    description: "Outputs 1 if a player is holding the object with the physgun, gravgun, or use key."
+  }),
+  entity_isonfire: makeReadGate("Is On Fire", "n", (ent) => Number(ent.onFire), {
+    limit: "Nearly always 0 here: only Lua can set something on fire."
+  }),
+  entity_isweapon: makeNeverGate("Is Weapon", "Always 0 here: there are no weapons."),
   entity_isongrnd: makeReadGate("Is On Ground", "n", (ent) => Number(isOnGround(ent))),
   entity_angles: makeReadGate("Angles", "a", (ent) => toAngle(ent.angles)),
   entity_material: makeReadGate("Material", "s", (ent) => ent.material),
@@ -179,6 +215,53 @@ export const ENTITY_GATES = {
     output: ({ entity, world }, ent) => (isValidEntity(ent) ? getOwner(world, ent) : null) ?? getOwner(world, entity),
     label: (out, ent) => `owner(${ent}) = ${out}`
   },
+  player_invehicle: makeReadGate("Is In Vehicle", "n", (ent) => Number(Boolean(ent.isPlayer && ent.vehicle))),
+  entity_inertia: makeReadGate("Inertia", "v", (ent) => toVec(getInertia(ent)), { isFor: hasPhysics }),
+  entity_driver: makeReadGate("Driver", "e", (ent, { world }) => (ent.isVehicle ? world.players.getDriver(ent) : null), {
+    label: (out) => `Driver: ${out}`
+  }),
+  entity_vehicle: makePlayerGate("Vehicle", "e", (ply) => ply.vehicle, {
+    description: "Outputs the vehicle that the player is sitting in, and no entity if there is none."
+  }),
+  entity_getattachments: {
+    name: "Attachments",
+    description: "Returns an array of all attachment IDs for the entity's model.",
+    limit: NO_ATTACHMENTS,
+    inputs: { Ent: "e" },
+    outputs: { IDs: "r", Names: "r" },
+    output: () => null,
+    label: () => "Attachments: 0 found"
+  },
+  entity_getattachment: {
+    name: "Attachment",
+    description: "Gets the position and angle of a specific attachment by ID or Name.",
+    limit: NO_ATTACHMENTS,
+    inputs: { Ent: "e", ID: "n", Name: "s", "Return Position": "n", "Return Angles": "n" },
+    outputs: { Position: "v", Angles: "a" },
+    timed: true,
+    output: () => null,
+    label: (out, ent, id, name) => `attachment(${ent}, id=${id}, name=${name}) Pos=${out.Position} Ang=${out.Angles}`
+  },
+  entity_getchildren: {
+    name: "Children",
+    description: "Returns an array of all children entities parented to the given entity.",
+    inputs: { Ent: "e" },
+    outputs: { Children: "r", Count: "n" },
+    output({ world }, ent) {
+      if (!isValidEntity(ent)) return null;
+      const children = world.constraints.getChildren(ent, world.entities);
+      return [toE2Array(children), children.length];
+    },
+    label: (out) => `Children: ${out.Count} found`
+  },
+  entity_activeweapon: makePlayerGate("Weapon", "e", () => null, {
+    description: "Returns the weapon the player is currently holding.",
+    limit: NO_WEAPONS
+  }),
+  entity_weapons: makePlayerGate("Weapons", "r", () => [], {
+    description: "Returns an array of all weapons in the player's inventory.",
+    limit: NO_WEAPONS
+  }),
   entity_iscrouching: makePlayerGate("Is Crouching", "n", (ply) => Number(ply.crouching)),
   player_armor: makePlayerGate("Armor", "n", (ply) => ply.armor),
   player_kd: {

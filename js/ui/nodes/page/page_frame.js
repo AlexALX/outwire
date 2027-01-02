@@ -23,6 +23,7 @@ const PANELS = ["library", "map", "inspector", "status", "names"]; // switches t
 
 /**
  * @param {object} options
+ * @param {import("../../common/e2_mode.js").E2Mode} options.e2Mode
  * @param {object} options.view ReteWorldView
  * @param {import("../canvas/viewport.js").Viewport} options.viewport
  * @param {object} options.clock of the world
@@ -34,7 +35,7 @@ const PANELS = ["library", "map", "inspector", "status", "names"]; // switches t
  * @param {() => boolean} options.isWindowOpen a window is above the page and gets the keys
  * @param {{ exportDupe: () => void, forgetDupe: () => void }} options.blueprints from createBlueprintWindows()
  */
-export function createPageFrame({ view, viewport, clock, chat, getComponents, edits, history, scene, isWindowOpen, blueprints }) {
+export function createPageFrame({ e2Mode, view, viewport, clock, chat, getComponents, edits, history, scene, isWindowOpen, blueprints }) {
   const find = (id) => document.getElementById(id);
   const app = document.querySelector(".nodes-app");
   const canvas = view.container;
@@ -92,9 +93,9 @@ export function createPageFrame({ view, viewport, clock, chat, getComponents, ed
   const nodeMenu = createNodeMenu({
     view, edits, openPalette: palette.open, showAll, selectSeveral: () => tools.setSelecting(true)
   });
-  const viewMenu = createNodesViewMenu({ button: viewBtn, settings, chat });
+  const viewMenu = createNodesViewMenu({ button: viewBtn, settings, chat, e2Mode });
   const map = createCanvasMap({ el: find("canvasMap"), view, viewport, settings });
-  const status = createStatusLine({ el: find("statusLine"), view, clock, settings, showNode });
+  const status = createStatusLine({ el: find("statusLine"), view, clock, settings, showNode, e2Mode });
   const selectionBtn = createSelectionButton({
     el: find("selectionBar"), view, settings, openMenu: (place) => nodeMenu.open({ items: view.getSelected() }, place)
   });

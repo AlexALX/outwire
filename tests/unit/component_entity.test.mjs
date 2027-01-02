@@ -38,7 +38,8 @@ Pos = Ent:pos()`);
     assert.equal(entity.id, `${className}_${env.Id}`);
     const { x, y } = Cls.cardAnchor;
     assert.deepEqual([env.Pos.x, env.Pos.y, env.Pos.z], [20 + 2 * x, 0 - 2 * y, 64], className);
-    if (className !== "gmod_wire_expression2") assert.equal(env.Name, Cls.printName, className);
+    // Chips have the name of their code
+    if (entity.gateName === undefined) assert.equal(env.Name, Cls.printName, className);
   }
 });
 

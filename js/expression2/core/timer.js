@@ -2,6 +2,7 @@
 // Port of timer.lua: timers of chips on the clock of the world, and what time it is.
 
 import { registerFunction } from "./init.js";
+import { createE2Table } from "../../wire/types.js";
 import { toE2Array } from "../../wire/wirelib.js";
 
 const TIMER_LIMIT = 100; // lambda timers of a chip
@@ -10,7 +11,7 @@ const NAME_COST = 5;
 
 function datePartsToE2Table(date, utc = false) {
   const get = (fnName) => date[utc ? `getUTC${fnName}` : `get${fnName}`]();
-  const ret = { n: {}, ntypes: {}, s: {}, stypes: {}, size: 0 };
+  const ret = createE2Table();
   const fields = {
     year: get("FullYear"),
     month: get("Month") + 1,
@@ -33,7 +34,7 @@ function datePartsToE2Table(date, utc = false) {
 /** The timers of a chip, "self.data.timer". */
 const createTimerData = () => ({
   timers: new Map(), // name -> Timer of the clock: these run the main code
-  lambdas: new Map(), // name -> { timer, callback, delay }, delay: as the chip has given it, in seconds
+  lambdas: new Map(), // name -> { timer, callback, delay, reps }, delay and reps: as the chip has given them, in seconds
   runner: null, // name of the timer that has started this execution
   count: 0 // of the lambda timers without a name so far
 });
@@ -114,9 +115,9 @@ export function registerTimerCore(registry) {
 
     const timer = clock.createTimer(toDelayMs(delay), () => {
       if (callback) state.chip.execute(() => callback.fn([]));
-      if (timer.repsLeft <= 1 && lambdas.get(name)?.timer === timer) lambdas.delete(name);
+      if (timer.repsLeft <= 0 && lambdas.get(name)?.timer === timer) lambdas.delete(name);
     }, toReps(reps));
-    lambdas.set(name, { timer, callback, delay });
+    lambdas.set(name, { timer, callback, delay, reps });
     return name;
   };
   const getNewName = ({ data: { timer } }) => `simpletimer_${++timer.count}`;
@@ -147,16 +148,18 @@ export function registerTimerCore(registry) {
   };
 
   defineForLambda("timerSetDelay(s,n)", 5, "", null, setDelay);
-  defineForLambda("timerSetReps(s,n)", 5, "n", 0, ({ timer }, reps) => {
-    timer.repsLeft = toReps(reps);
-    return fromReps(timer.repsLeft);
+  defineForLambda("timerSetReps(s,n)", 5, "n", 0, (lambda, reps) => {
+    lambda.reps = reps;
+    lambda.timer.repsLeft = toReps(reps);
+    return fromReps(lambda.timer.repsLeft);
   });
   defineForLambda("timerAdjust(s,n,n)", 5, "", null, (lambda, delay, reps) => {
     setDelay(lambda, delay);
+    lambda.reps = reps;
     lambda.timer.repsLeft = toReps(reps);
   });
   defineForLambda("timerGetDelay(s)", 1, "n", 0, ({ delay }) => delay);
-  defineForLambda("timerGetReps(s)", 1, "n", 0, ({ timer }) => fromReps(timer.repsLeft));
+  defineForLambda("timerGetReps(s)", 1, "n", 0, ({ reps }) => reps);
   defineForLambda("timerGetCallback(s)", 1, "f", null, ({ callback }) => callback);
   defineForLambda("timerRestart(s)", 5, "", null, ({ timer }) => timer.restart());
   defineForLambda("timerPause(s)", 1, "", 0, ({ timer }) => timer.pause());

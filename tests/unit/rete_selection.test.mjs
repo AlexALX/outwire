@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ENTITY_CLASSES } from "../../js/entities/index.js";
 import { ReteWorldView } from "../../js/ui/nodes/rete_adapter.js";
 import { BoardDocks } from "../../js/ui/nodes/boards/board_docks.js";
-import { DishDocks } from "../../js/ui/nodes/canvas/dish_docks.js";
+import { LinkDocks } from "../../js/ui/nodes/canvas/link_docks.js";
 import { PlugDocks } from "../../js/ui/nodes/canvas/plug_docks.js";
 import { attachSelectionFrame } from "../../js/ui/nodes/canvas/selection_frame.js";
 import { CircuitHistory } from "../../js/ui/nodes/circuit_history.js";
@@ -23,7 +23,7 @@ function createView(world, props = {}) {
     _snapGuide: { setAttribute() {} },
     _blockedGuide: { setAttribute() {} },
     _plugDocks: new PlugDocks({ world, getCardBox: (id) => view.getCardBox(id) }),
-    _dishDocks: new DishDocks({ world, getCardBox: (id) => view.getCardBox(id) }),
+    _linkDocks: new LinkDocks({ world, getCardBox: (id) => view.getCardBox(id) }),
     canvas: { x: 0, y: 0, zoom: 0.5 }, // its place on the screen
     _clientToArea: (x, y) => ({ x: (x - view.canvas.x) / view.canvas.zoom, y: (y - view.canvas.y) / view.canvas.zoom }),
     refreshReadouts() {},
@@ -31,7 +31,7 @@ function createView(world, props = {}) {
     ...props
   });
   view._boardDocks = new BoardDocks({
-    world, plugDocks: view._plugDocks, dishDocks: view._dishDocks,
+    world, plugDocks: view._plugDocks, linkDocks: view._linkDocks,
     getCardBox: (id) => view.getCardBox(id), getEntities: () => view.getCanvasEntities()
   });
   return view;

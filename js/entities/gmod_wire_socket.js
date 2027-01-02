@@ -1,7 +1,12 @@
 import { BaseEntity } from "./base_entity.js";
+import { withOriginalClass } from "./original_class.js";
 import { adjustPlugPorts, describePlug, PLUG_LETTERS } from "./gmod_wire_plug.js";
 
-export class WireSocketEntity extends BaseEntity {
+/**
+ * Wire Socket (lua/entities/gmod_wire_socket.lua). The user plugs in what he wants on the page, so its class in Lua does not look for plugs that are near. It welds
+ * the plug as in the game, and if a chip breaks the weld the plug comes out.
+ */
+export class WireSocketEntity extends withOriginalClass(BaseEntity) {
   static className = "gmod_wire_socket";
   static title = "Wire Socket";
   static printName = "Wire Socket";
@@ -29,8 +34,48 @@ export class WireSocketEntity extends BaseEntity {
     adjustPlugPorts(this);
   }
 
-  onInputChange(_name, _value, _prev, world) {
-    world?.sendToPartner(this);
+  onInputChange(name, _value, _prev, world) {
+    if (this.original) this.original.triggerInput(name);
+    else world?.sendToPartner(this);
+  }
+
+  onOriginal(part) {
+    this.memory = Object.create(null);
+    if (!part) return;
+    part.setUp(this.config.arrayInput);
+    const plug = this._world.entities.get(this.linkedPlugId);
+    if (plug) this.takePlug(plug);
+  }
+
+  /** Lets go of Lua: its weld is not there in the other mode. */
+  releaseOriginal() {
+    this.original.call("let_go");
+  }
+
+  /** The class in Lua takes a plug. False: Lua does not run, or it does not have the plug yet. */
+  takePlug(plug) {
+    if (!this.original || !plug.original) return false;
+    this.original.call("plug_in", this.original.getRealm(0).getEntity(plug));
+    return true;
+  }
+
+  /** The plug comes out, as if a hand has pulled: the weld breaks, and the class in Lua hears of it. False: Lua does not run. */
+  losePlug(plug) {
+    if (!this.original || !plug?.original) return false;
+    const graph = this._world.constraintGraph;
+    const weld = graph.constraints.find(({ type, ents }) => type === "Weld" && ents.includes(this) && ents.includes(plug));
+    if (weld) graph.removeConstraint(weld);
+    return true;
+  }
+
+  /** The weld of Lua is gone. */
+  onWeldBroken() {
+    this._world.unlinkPlugBySocketId(this.id);
+  }
+
+  /** The plug at the other end of a cord that the socket has, null: it is a usual one. For subclasses. */
+  getCordPlug() {
+    return null;
   }
 
   shouldRebuildNodeForConfig(key) {
@@ -48,7 +93,8 @@ export class WireSocketEntity extends BaseEntity {
       this.config.socketKey = String(patch.socketKey ?? "default").trim() || "default";
     }
     adjustPlugPorts(this);
-    if (this.linkedPlugId && world) {
+    this.original?.setUp(this.config.arrayInput);
+    if (!this.original && this.linkedPlugId && world) {
       const plug = world.entities.get(this.linkedPlugId);
       if (plug) world.syncPlugPair(this, plug);
     }
@@ -92,6 +138,10 @@ export class WireSocketEntity extends BaseEntity {
   }
 
   resetValues() {
+    if (this.original) {
+      this.original.call("reset_values");
+      return;
+    }
     if (this.config.arrayInput) {
       this.setOutput("Out", []);
     } else {
@@ -103,12 +153,14 @@ export class WireSocketEntity extends BaseEntity {
   }
 
   readCell(address) {
+    if (this.original) return this.original.readCell(address);
     const addr = Math.floor(Number(address) || 0);
     return this.memory[addr] ?? 0;
   }
 
   /** What is written into a socket can be read from its plug, and the other way round. */
   writeCell(address, value) {
+    if (this.original) return this.original.writeCell(address, value);
     const plug = this._world?.entities.get(this.linkedPlugId);
     if (!plug) return false;
     plug.receiveCell(address, value);

@@ -5,6 +5,15 @@
 import { normalizeText } from "../../../libs/text_hash.js";
 
 /**
+ * Files can be in the folder of the game, or in others above it: their paths start after "expression2/" or "starfall/".
+ * @param {import("../languages/e2_language.js").CodeLanguage} language @returns {string} "": there is none
+ */
+export function cleanForeignPath(path, { folder, normalizePath }) {
+  const parts = path.split("/"), start = parts.findIndex((part, i) => i < parts.length - 1 && part.toLowerCase() === folder);
+  return normalizePath(parts.slice(start + 1).join("/").replace(/[*?<>|":]/g, ""));
+}
+
+/**
  * @typedef {object} ForeignFile
  * @property {string} path "": the code is from no file
  * @property {string} code
@@ -12,8 +21,12 @@ import { normalizeText } from "../../../libs/text_hash.js";
  * @property {string[]} [chips] names of the chips in an AdvDupe2 file that have it
  * @property {string} [label] see DupedCode in dupe_codes.js
  * @property {string|null} local the file of the user or of the site with this path, null: there is none
- * @property {"same"|"different"|"missing"|"unknown"} state against that file. "unknown": it cannot be read now
+ * @property {"same"|"different"|"missing"|"unknown"|"web"} state against that file. "unknown": it cannot be read now,
+ *   "web": there is none, and there does not have to be one, as the chip gets it from the Internet
  */
+
+/** Is it news for the user that the code is not here? @param {ForeignFile} file */
+export const isOther = ({ state }) => state !== "same" && state !== "web";
 
 /**
  * @param {{ path: string, code: string, isMain?: boolean, chips?: string[], label?: string }[]} list

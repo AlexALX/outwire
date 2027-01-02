@@ -1,5 +1,5 @@
-import { BaseEntity } from "./base_entity.js";
 import { drawTextAt, fontMetrics } from "../wire/fonts.js";
+import { ScreenEntity } from "./screen_entity.js";
 
 const COLUMNS = 30;
 const ROWS = 18;
@@ -100,7 +100,7 @@ const SPECIAL_CHARACTERS = {
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export class WireConsoleScreenEntity extends BaseEntity {
+export class WireConsoleScreenEntity extends ScreenEntity {
   static className = "gmod_wire_consolescreen";
   static title = "Console Screen";
   static printName = "Wire Console Screen";
@@ -129,7 +129,30 @@ export class WireConsoleScreenEntity extends BaseEntity {
     this.defineOutput("Memory", "n"); // only for wires of a CPU or a GPU, chips need the wirelink of the entity
   }
 
+  /** What wires have written before any chip ran goes to Lua. */
+  onLuaScreen(screen) {
+    if (!screen) return;
+    for (const name of ["CharX", "CharY", "Char", "CharParam"]) if (this.inputs.get(name)?.value) screen.triggerInput(name);
+    // While Clk is 0 writes are not shown, so it comes last. Registers below the shifts only keep their value, the others do something
+    for (const [cell, value] of this.memory.entries()) {
+      const isCommand = cell === CLEAR_VIEWPORT_ADDRESS || (cell >= SHIFT_COLUMNS_ADDRESS && cell <= CLEAR_SCREEN_ADDRESS);
+      if (!isCommand && cell !== SCREEN_RATIO_ADDRESS && cell !== CLOCK_ADDRESS && value !== screen.readCell(cell)) screen.writeCell(cell, value);
+    }
+    if (this.memory[CLOCK_ADDRESS] === 0) screen.writeCell(CLOCK_ADDRESS, 0);
+  }
+
+  /** See CircuitWorld.setWiremod(). */
+  clearScreen() {
+    this.writeCell(CLOCK_ADDRESS, 1);
+    this.writeCell(CLEAR_SCREEN_ADDRESS, 0);
+    for (let cell = TEXT_CELLS; cell < MEMORY_SIZE; cell += 1) this.memory[cell] = 0;
+    for (const [address, value] of DEFAULT_REGISTERS) this.memory[address] = value;
+    this.visibleMemory.set(this.memory);
+    this.previewRevision += 1;
+  }
+
   readCell(address) {
+    if (this.luaScreen) return this.luaScreen.readCell(address);
     const cell = Math.floor(Number(address));
     if (!(cell >= 0 && cell < MEMORY_SIZE)) return null;
     // Belongs to the model of the screen in the game; ours is a square
@@ -138,6 +161,7 @@ export class WireConsoleScreenEntity extends BaseEntity {
   }
 
   writeCell(address, value) {
+    if (this.luaScreen) return this.luaScreen.writeCell(address, value);
     const cell = Math.floor(Number(address));
     const number = Number(value ?? 0);
     if (!Number.isFinite(number) || !(cell >= 0 && cell < MEMORY_SIZE)) return false;
@@ -232,6 +256,10 @@ export class WireConsoleScreenEntity extends BaseEntity {
   }
 
   onInputChange(name, value) {
+    if (this.luaScreen) {
+      this.luaScreen.triggerInput(name);
+      return;
+    }
     const number = Number(value);
     if (name === "CharX") {
       this.charX = number;
@@ -344,6 +372,7 @@ export class WireConsoleScreenEntity extends BaseEntity {
   }
 
   renderCardPreview() {
+    if (this.luaScreen) return this.renderLuaPicture("wire-consolescreen-box");
     this._paintPreview();
     return {
       tag: "canvas",

@@ -40,7 +40,8 @@ export class PlayerWorld {
     return ply.timeConnected + (this.clock?.nowSec() ?? 0) - ply.createdAt;
   }
 
-  /** Subscribe to a player hook: key, use, connected, disconnected, death, spawn, changedTeam, move. */
+  /** Subscribe to a player hook: key, use, connected, disconnected, death, spawn, changedTeam, move,
+   * enteredVehicle, leftVehicle. */
   on(name, listener) {
     if (typeof listener !== "function") return () => {};
     if (!this.hooks.has(name)) this.hooks.set(name, new Set());
@@ -211,7 +212,30 @@ export class PlayerWorld {
   useEntity(ply, ent) {
     if (!isValidPlayer(ply) || !ent) return false;
     this.runHook("use", ply, ent);
+    if (ent.isVehicle) this.enterVehicle(ply, ent);
     return true;
+  }
+
+  /** Player:EnterVehicle(): only one can sit there, and nobody in a locked one. */
+  enterVehicle(ply, seat) {
+    if (!isValidPlayer(ply) || !seat?.isVehicle || seat.isLocked || ply.vehicle === seat || this.getDriver(seat)) return false;
+    this.leaveVehicle(ply);
+    Object.assign(ply, { vehicle: seat, inVehicle: true });
+    this.runHook("enteredVehicle", ply, seat);
+    return true;
+  }
+
+  /** Player:ExitVehicle() */
+  leaveVehicle(ply) {
+    const { vehicle } = ply;
+    if (!vehicle) return false;
+    Object.assign(ply, { vehicle: null, inVehicle: false });
+    this.runHook("leftVehicle", ply, vehicle);
+    return true;
+  }
+
+  getDriver(seat) {
+    return this.getAll().find(({ vehicle }) => vehicle && vehicle === seat) ?? null;
   }
 
   killPlayer(victim, inflictor = null, attacker = null) {

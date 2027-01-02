@@ -380,7 +380,8 @@
   margin-top: 1px;
 }
 
-.export-files-modal :is(.window-choice, .window-field)[hidden] {
+.export-files-modal :is(.window-choice, .window-field)[hidden],
+.export-dupe-vars[hidden] {
   display: none;
 }
 
@@ -526,7 +527,7 @@
 }
 
 .pick-file.is-main label .icon {
-  color: var(--kind-e2);
+  color: var(--main-file);
 }
 
 .pick-file :is(small, em) {
@@ -999,4 +1000,14 @@ body[data-code-text="l"] .compare-view { font-size: 17px; }
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* What runs E2 chips */
+
+.e2-mode-modal {
+  width: min(560px, calc(100vw - 24px));
+}
+
+.e2-mode-modal fieldset {
+  gap: 6px;
 }

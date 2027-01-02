@@ -2,6 +2,7 @@ import { add, sub, toTriple } from "../libs/transform.js";
 import { ENTITY_OUTPUT_NAME, WIRELINK_OUTPUT_NAME } from "../wire/wirelib.js";
 import { WireEntity } from "../wire/wire_entity.js";
 import { SOLID_TYPES } from "../world/entities.js";
+import { placeEntity } from "../world/entity_methods.js";
 
 /** Base of the components: entities that have a node in a circuit. */
 export class BaseEntity extends WireEntity {
@@ -16,6 +17,8 @@ export class BaseEntity extends WireEntity {
   static capabilities = {
     codeEditor: false
   };
+  /** What runs its code, the name of an option of the circuit: a new one is only started, see compile(), if the circuit has it. "": it has no code. */
+  static runtime = "";
   /** The card is bigger than others, and its minimal view is only the picture, without a header. */
   static isScreen = false;
   /** Where the entity stands, seen from the left top corner of its card, in pixels of the canvas. */
@@ -24,6 +27,8 @@ export class BaseEntity extends WireEntity {
   static rightCardAnchor = null;
   /** The edge of its card with the connector for another card, "left" or "right". Null: it has none. */
   static connectorSide = null;
+  /** True: the user has to add this connector, see linkConnector in circuit_node.js. */
+  static hasOptionalConnector = false;
   /** It moves together with its card, not only when the card is dropped, see CircuitWorld.updateNode(). */
   static movesWhileDragged = false;
   /** Whether an entity has an "Entity" output from the start. In the game the player has to add it. */
@@ -90,7 +95,9 @@ export class BaseEntity extends WireEntity {
   /** How far E2 has moved it stays the same. */
   shift(delta) {
     this.worldOrigin = add(this.worldOrigin, delta);
-    this.pos = add(this.pos, delta);
+    const pos = add(this.pos, delta), world = this._world?.e2?.registry.world;
+    if (world) placeEntity(world, this, { pos });
+    else this.pos = pos;
   }
 
   getInspectorActions() {
@@ -194,7 +201,7 @@ export class BaseEntity extends WireEntity {
   /**
    * Runs once every entity of the blueprint went through finishDupePaste()
    * (Wiremod: AdvDupe_FinishPasting), in blueprint order.
-   * @param {{ world, record }} _ctx
+   * @param {{ world, record, entities: BaseEntity[] }} _ctx entities: all of this paste
    * @returns {{ error?: string }|null}
    */
   onDupeFinished(_ctx) {

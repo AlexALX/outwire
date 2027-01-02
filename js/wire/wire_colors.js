@@ -12,6 +12,7 @@ const OTHER_TYPES = "#a0a0f0"; // --accent
 const CONNECTOR_COLORS = Object.freeze({
   "": "#a0a0f0", // --accent of the page
   dish: "#f0a060", // --e2-typename
+  starfall: "#4f9ff5", // --kind-starfall
   cpu: "#b2abff",
   pcie: "#d9a441",
   pci: "#d9d4c4",
@@ -28,5 +29,5 @@ const CONNECTOR_COLORS = Object.freeze({
 /** @param {string} type of the output @returns {string} "#rrggbb" */
 export const getWireColor = (type) => TYPE_COLORS[type] ?? OTHER_TYPES;
 
-/** @param {string} type "": the usual one of plugs and sockets, "dish": Data Transferers and Satellite Dishes, or one of ALX PC */
+/** @param {string} type "": the usual one of plugs and sockets, "dish": Data Transferers and Satellite Dishes, "starfall": Starfall chips and screens, or one of ALX PC */
 export const getConnectorColor = (type) => CONNECTOR_COLORS[type];

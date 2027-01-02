@@ -633,7 +633,15 @@ export function registerEgpFunctions(registry, { getScreenSize = null } = {}) {
       return;
     }
     e2.triggerEvent("egpHudConnect", [screen, ply, connect ? 1 : 0]);
+    if (ply === registry.world.localPlayer) {
+      const text = `[EGP] EGP HUD ${connect ? "Connected" : "Disconnected"}.`;
+      registry.world.chat.emitOutput({ destination: "chat", segments: [{ color: null, text }], text });
+    }
   };
+  // ENT:Use() of an EGP HUD
+  registry.world.players.on("use", (ply, ent) => {
+    if (ent.IsEGPHUD && !ent.luaScreen) hudConnect(ent, !ent.Users?.has(ply), ply);
+  });
   const hudAction = (s, ref, decide) => {
     const { screen } = screenOrThrow(s, ref, undefined);
     if (!screen) return;

@@ -6,9 +6,10 @@ import { readZip } from "../../libs/zip.js";
 
 const MAX_UNPACKED = 300 * 1024 * 1024; // of one zip file, sounds are big
 
-/** The two lists of the window. root: their folder in UserFiles, start: what is before the paths in the folders of the game */
+/** The lists of the window. root: their folder in UserFiles, start: what is before the paths in the folders of the game */
 export const KINDS = {
   files: { root: "e2files/", start: /^(?:.*?\/)?e2files\//i, isAllowed: isDataFile },
+  starfall: { root: "sf_filedata/", start: /^(?:.*?\/)?sf_filedata\//i, isAllowed: isDataFile },
   sounds: { root: "sound/", start: /^(?:.*?\/)?sound\//i, isAllowed: isSoundFile }
 };
 

@@ -1,4 +1,5 @@
 import { BaseWireEntity } from "./base_wire_entity.js";
+import { withOriginalClass } from "./original_class.js";
 import { BEAM_TARGET, WireDataTransfererEntity } from "./gmod_wire_data_transferer.js";
 import { SOLID_TYPES } from "../world/entities.js";
 
@@ -12,7 +13,7 @@ const DEFAULT_MODEL = "models/props_wasteland/prison_lamp001c.mdl";
  *
  * It has no ports, so unlike in Wiremod its "Entity" output is there from the start.
  */
-export class WireDataSatelliteDishEntity extends BaseWireEntity {
+export class WireDataSatelliteDishEntity extends withOriginalClass(BaseWireEntity) {
   static className = "gmod_wire_data_satellitedish";
   static title = "Satellite Dish";
   static printName = "Wire Data Satellite Dish";
@@ -54,12 +55,24 @@ export class WireDataSatelliteDishEntity extends BaseWireEntity {
   linkTo(transmitter) {
     if (!(transmitter instanceof WireDataTransfererEntity) || !transmitter.valid) return false;
     this.transmitterId = transmitter.id;
+    this.#tellLua();
     return true;
+  }
+
+  /** Lua is also told with each beam that hits the dish: undo changes the link and brings removed Transferers back. */
+  #tellLua() {
+    const { original, transmitter } = this;
+    original?.call("link_dish", transmitter ? original.getRealm(0).getEntity(transmitter) : undefined);
+  }
+
+  onOriginal(part) {
+    if (part) this.#tellLua();
   }
 
   /** ENT:UnlinkEnt() */
   unlink() {
     this.transmitterId = null;
+    this.#tellLua();
   }
 
   buildDupeInfo() {

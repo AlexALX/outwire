@@ -4,6 +4,7 @@
 
 import { isValidEntity } from "../../world/entities.js";
 import { registerFunction, registerMethod, registerOperator } from "./init.js";
+import { createE2Table } from "../../wire/types.js";
 import { makeVec } from "../../world/vector.js";
 import { getEyeTrace, normalize, sizeToHull, traceEntities } from "../../world/util_trace.js";
 import {
@@ -220,7 +221,7 @@ const TABLE_FIELDS = Object.freeze({
 });
 
 function toTable(ranger) {
-  const table = { s: {}, stypes: {}, n: {}, ntypes: {}, size: 0 };
+  const table = createE2Table();
   for (const [name, type] of Object.entries(ranger ? TABLE_FIELDS : {})) {
     const value = ranger[name];
     table.s[name] = type === "v" ? makeVec(...value) : type === "n" ? Number(value) : value;

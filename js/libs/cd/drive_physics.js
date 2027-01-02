@@ -10,6 +10,8 @@ export const PHYSICS_STEP = 0.015;
 // Share of the speed that is left after a step
 const DRIVEN_DRAG = 0.9991;
 const COASTING_DRAG = 0.985;
+// The friction of a driven gear is up to this share lower or higher, another one in each turn
+const UNEVENNESS = 0.5;
 // How much of the speed difference the friction between gear and holder removes in a step
 const GRIP = 0.3;
 
@@ -17,14 +19,14 @@ const GRIP = 0.3;
  * Turns the gear and the holder for one step.
  * @param {{ gearSpeed, lockSpeed, gearAngle, lockAngle }} spin degrees and degrees per second
  * @param {{ joined: boolean, driven: boolean, gearFrozen?: boolean, lockFrozen?: boolean }} state
- *   driven: something is pushing the gear right now
+ *   driven: something is pushing the gear right now. friction: of a driven gear, see UnevenFriction
  */
 export function stepSpin(
   spin,
-  { joined, driven, gearFrozen = false, lockFrozen = false },
+  { joined, driven, gearFrozen = false, lockFrozen = false, friction = 1 },
   seconds = PHYSICS_STEP
 ) {
-  spin.gearSpeed = gearFrozen ? 0 : spin.gearSpeed * (driven ? DRIVEN_DRAG : COASTING_DRAG);
+  spin.gearSpeed = gearFrozen ? 0 : spin.gearSpeed * (driven ? 1 - (1 - DRIVEN_DRAG) * friction : COASTING_DRAG);
   if (lockFrozen) spin.lockSpeed = 0;
   else if (joined) spin.lockSpeed += (spin.gearSpeed - spin.lockSpeed) * GRIP;
   else spin.lockSpeed *= COASTING_DRAG;
@@ -32,6 +34,30 @@ export function stepSpin(
   if (Math.abs(spin.lockSpeed) < 0.05 && spin.gearSpeed === 0) spin.lockSpeed = 0;
   spin.gearAngle = (spin.gearAngle + spin.gearSpeed * seconds) % 360;
   spin.lockAngle = (spin.lockAngle + spin.lockSpeed * seconds) % 360;
+}
+
+/**
+ * Nothing turns perfectly evenly in the game. If a disc does, a CD Ray sees the same places again after a few turns, and the original one, which only sees
+ * what is under it in a tick, waits for minutes for a narrow sector between them, such as the last one of a track.
+ */
+export class UnevenFriction {
+  #random;
+  #degrees = 0; // since the last change
+  /** How strong it is now, 1: as usual. */
+  value = 1;
+
+  /** @param {() => number} [random] from 0 to 1 */
+  constructor(random = Math.random) {
+    this.#random = random;
+  }
+
+  /** The gear has turned by this angle in degrees. */
+  turn(degrees) {
+    this.#degrees += Math.abs(degrees);
+    if (this.#degrees < 360) return;
+    this.#degrees %= 360;
+    this.value = 1 + (this.#random() * 2 - 1) * UNEVENNESS;
+  }
 }
 
 /**
